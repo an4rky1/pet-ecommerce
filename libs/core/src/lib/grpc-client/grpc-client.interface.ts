@@ -8,7 +8,7 @@ export const grpcClientSchema = z.object({
 
 export type GrpcClientConfig = z.infer<typeof grpcClientSchema>;
 
-export interface GrpcModuleOptions {
+export interface GrpcClientModuleOptions {
   name: string;
   package: string;
   protoPath: string;

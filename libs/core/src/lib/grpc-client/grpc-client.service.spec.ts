@@ -1,4 +1,4 @@
-import { GrpcClientService } from './grpc.service';
+import { GrpcClientService } from './grpc-client.service';
 import { of } from 'rxjs';
 
 describe('GrpcClientService', () => {

@@ -1,11 +1,11 @@
 import { DynamicModule, Module } from '@nestjs/common';
 import { ClientsModule, Transport, ClientProviderOptions } from '@nestjs/microservices';
-import { GrpcClientService } from './grpc.service';
-import { GrpcModuleOptions, GRPC_CLIENT_OPTIONS } from './grpc.interface';
+import { GrpcClientService } from './grpc-client.service';
+import { GrpcClientModuleOptions, GRPC_CLIENT_OPTIONS } from './grpc-client.interface';
 
 @Module({})
-export class GrpcModule {
-  static forRoot(options: GrpcModuleOptions): DynamicModule {
+export class GrpcClientModule {
+  static forRoot(options: GrpcClientModuleOptions): DynamicModule {
     const clientOptions: ClientProviderOptions = {
       name: options.name,
       transport: Transport.GRPC,
@@ -24,7 +24,7 @@ export class GrpcModule {
     };
 
     return {
-      module: GrpcModule,
+      module: GrpcClientModule,
       imports: [ClientsModule.register([clientOptions])],
       providers: [
         {
@@ -44,7 +44,7 @@ export class GrpcModule {
     };
   }
 
-  static forFeature(options: GrpcModuleOptions): DynamicModule {
+  static forFeature(options: GrpcClientModuleOptions): DynamicModule {
     const clientOptions: ClientProviderOptions = {
       name: options.name,
       transport: Transport.GRPC,
@@ -57,7 +57,7 @@ export class GrpcModule {
     };
 
     return {
-      module: GrpcModule,
+      module: GrpcClientModule,
       imports: [ClientsModule.register([clientOptions])],
       exports: [ClientsModule],
     };
