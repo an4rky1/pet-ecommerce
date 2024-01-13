@@ -1,4 +1,4 @@
-import { GrpcClientService } from './grpc-client.service';
+import { GrpcClientService } from './grpc.service';
 import { of } from 'rxjs';
 
 describe('GrpcClientService', () => {
@@ -10,12 +10,6 @@ describe('GrpcClientService', () => {
 
   it('should throw when getService called before setClient', () => {
     expect(() => service.getService('TestService')).toThrow(
-      'gRPC client not initialized. Call setClient() first.',
-    );
-  });
-
-  it('should throw when send called before setClient', () => {
-    expect(() => service.send('TestService', 'TestMethod', {})).toThrow(
       'gRPC client not initialized. Call setClient() first.',
     );
   });

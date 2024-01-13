@@ -1,11 +1,19 @@
 import { DynamicModule, Module } from '@nestjs/common';
-import { ClientsModule, Transport, ClientProviderOptions } from '@nestjs/microservices';
-import { GrpcClientService } from './grpc-client.service';
-import { GrpcClientModuleOptions, GRPC_CLIENT_OPTIONS } from './grpc-client.interface';
+import { ClientsModule, MicroserviceModule, Transport, ClientProviderOptions } from '@nestjs/microservices';
+import { GrpcClientService } from './grpc.service';
+import { GrpcClientOptions, GrpcServerOptions, GRPC_CLIENT_OPTIONS, GRPC_SERVER_OPTIONS } from './grpc.interface';
+
+const defaultLoader = {
+  keepCase: true,
+  longs: String,
+  enums: String,
+  defaults: true,
+  oneofs: true,
+};
 
 @Module({})
-export class GrpcClientModule {
-  static forRoot(options: GrpcClientModuleOptions): DynamicModule {
+export class GrpcModule {
+  static forClient(options: GrpcClientOptions): DynamicModule {
     const clientOptions: ClientProviderOptions = {
       name: options.name,
       transport: Transport.GRPC,
@@ -13,18 +21,12 @@ export class GrpcClientModule {
         package: options.package,
         protoPath: options.protoPath,
         url: options.url,
-        loader: options.loader ?? {
-          keepCase: true,
-          longs: String,
-          enums: String,
-          defaults: true,
-          oneofs: true,
-        },
+        loader: options.loader ?? defaultLoader,
       },
     };
 
     return {
-      module: GrpcClientModule,
+      module: GrpcModule,
       imports: [ClientsModule.register([clientOptions])],
       providers: [
         {
@@ -44,22 +46,27 @@ export class GrpcClientModule {
     };
   }
 
-  static forFeature(options: GrpcClientModuleOptions): DynamicModule {
-    const clientOptions: ClientProviderOptions = {
-      name: options.name,
+  static forServer(options: GrpcServerOptions): DynamicModule {
+    const transportOptions = {
       transport: Transport.GRPC,
       options: {
         package: options.package,
         protoPath: options.protoPath,
         url: options.url,
-        loader: options.loader,
+        loader: options.loader ?? defaultLoader,
       },
     };
 
     return {
-      module: GrpcClientModule,
-      imports: [ClientsModule.register([clientOptions])],
-      exports: [ClientsModule],
+      module: GrpcModule,
+      imports: [MicroserviceModule.register(transportOptions)],
+      providers: [
+        {
+          provide: GRPC_SERVER_OPTIONS,
+          useValue: options,
+        },
+      ],
+      exports: [MicroserviceModule],
     };
   }
 }
