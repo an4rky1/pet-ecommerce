@@ -3,7 +3,8 @@
     "allow": [
       "Bash(git commit *)",
       "Bash(git add *)",
-      "Bash(cp *)"
+      "Bash(cp *)",
+      "Bash(pnpm remove *)"
     ]
   },
   "$version": 3
