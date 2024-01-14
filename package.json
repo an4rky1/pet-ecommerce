@@ -68,6 +68,7 @@
     "@nestjs/graphql": "^13.2.4",
     "@nestjs/microservices": "^11.1.18",
     "@nestjs/platform-express": "^11.0.0",
+    "@nestjs/terminus": "^11.1.1",
     "axios": "^1.6.0",
     "graphql": "^16.13.2",
     "graphql-tools": "^9.0.26",
