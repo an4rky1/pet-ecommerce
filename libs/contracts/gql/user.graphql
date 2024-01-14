@@ -1,0 +1,31 @@
+type Query {
+  user(id: ID!): User
+  users(page: Int!, limit: Int!): UsersResponse!
+}
+
+type Mutation {
+  updateUser(id: ID!, input: UpdateUserInput!): User!
+  deleteUser(id: ID!): Boolean!
+}
+
+type User @key(fields: "id") @extends {
+  id: ID! @external
+  email: String!
+  name: String!
+  avatar: String
+  createdAt: String!
+  updatedAt: String!
+}
+
+type UsersResponse {
+  users: [User!]!
+  total: Int!
+  page: Int!
+  limit: Int!
+}
+
+input UpdateUserInput {
+  name: String
+  email: String
+  avatar: String
+}
