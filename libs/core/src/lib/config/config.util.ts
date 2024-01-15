@@ -1,5 +1,5 @@
 import { existsSync } from 'fs';
-import { resolve, dirname } from 'path';
+import { resolve } from 'path';
 
 export function resolveEnvPath(filePath?: string): string {
   if (filePath && existsSync(filePath)) {
@@ -29,8 +29,8 @@ export function parseEnvFile(filePath: string): Record<string, string> {
 
   return content
     .split('\n')
-    .filter((line) => line.trim() && !line.trim().startsWith('#'))
-    .reduce<Record<string, string>>((acc, line) => {
+    .filter((line: string) => line.trim() && !line.trim().startsWith('#'))
+    .reduce<Record<string, string>>((acc: Record<string, string>, line: string) => {
       const delimiter = line.indexOf('=');
       if (delimiter === -1) return acc;
 

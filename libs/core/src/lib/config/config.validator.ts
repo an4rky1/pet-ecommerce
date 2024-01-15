@@ -15,8 +15,8 @@ export function validateEnv(
   const result = schema.safeParse(mergedEnv);
 
   if (!result.success) {
-    const missingVars = result.error.errors
-      .map((err) => `  - ${err.path.join('.')}: ${err.message}`)
+    const missingVars = result.error.issues
+      .map((err: { path: (string | number)[]; message: string }) => `  - ${err.path.join('.')}: ${err.message}`)
       .join('\n');
 
     throw new Error(
@@ -24,5 +24,5 @@ export function validateEnv(
     );
   }
 
-  return result.data;
+  return result.data as Record<string, unknown>;
 }

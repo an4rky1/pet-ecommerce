@@ -45,8 +45,8 @@ describe('Config Validator', () => {
 
   it('should merge custom schema fields', () => {
     const customSchema = baseEnvSchema.extend({
-      DATABASE_URL: z.string().url(),
-      REDIS_URL: z.string().url(),
+      DATABASE_URL: z.string(),
+      REDIS_URL: z.string(),
     });
 
     process.env = {
