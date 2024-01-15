@@ -6,7 +6,12 @@ export class AppController {
   constructor(private readonly appService: AppService) {}
 
   @Get()
-  getData() {
-    return this.appService.getData();
+  getInfo() {
+    return this.appService.getInfo();
+  }
+
+  @Get('version')
+  getVersion() {
+    return { version: '1.0.0', service: 'api-gateway' };
   }
 }
