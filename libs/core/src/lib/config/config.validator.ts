@@ -16,7 +16,10 @@ export function validateEnv(
 
   if (!result.success) {
     const missingVars = result.error.issues
-      .map((err: { path: (string | number)[]; message: string }) => `  - ${err.path.join('.')}: ${err.message}`)
+      .map((err) => {
+        const pathStr = err.path.map((p) => String(p)).join('.');
+        return `  - ${pathStr}: ${err.message}`;
+      })
       .join('\n');
 
     throw new Error(

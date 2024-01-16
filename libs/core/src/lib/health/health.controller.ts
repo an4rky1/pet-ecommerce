@@ -5,7 +5,7 @@ import {
   DiskHealthIndicator,
   MemoryHealthIndicator,
   HealthCheckResult,
-  type HealthIndicatorResult,
+  HealthIndicatorResult,
 } from '@nestjs/terminus';
 import type { HealthModuleOptions } from './health.interface';
 
@@ -24,7 +24,7 @@ export class HealthController {
     const checks: Array<() => Promise<HealthIndicatorResult>> = [];
 
     if (this.options.enableDisk) {
-      checks.push(() => this.disk.checkStorage({ path: '/', thresholdPercent: 0.9 }));
+      checks.push(() => this.disk.checkStorage('disk', { path: '/', thresholdPercent: 0.9 }));
     }
 
     if (this.options.enableMemory) {
@@ -34,8 +34,11 @@ export class HealthController {
     }
 
     if (checks.length === 0) {
+      const result: HealthIndicatorResult = {
+        app: { status: 'up' },
+      };
       return this.health.check([
-        () => Promise.resolve({ status: 'ok' as const, info: { app: { status: 'up' } } }),
+        () => Promise.resolve({ status: 'ok', ...result }),
       ]);
     }
 

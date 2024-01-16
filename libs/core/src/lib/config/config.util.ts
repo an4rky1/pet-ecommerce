@@ -1,4 +1,4 @@
-import { existsSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { resolve } from 'path';
 
 export function resolveEnvPath(filePath?: string): string {
@@ -25,20 +25,23 @@ export function parseEnvFile(filePath: string): Record<string, string> {
     return {};
   }
 
-  const content = require('fs').readFileSync(filePath, 'utf-8');
+  const content = readFileSync(filePath, 'utf-8');
 
-  return content
-    .split('\n')
-    .filter((line: string) => line.trim() && !line.trim().startsWith('#'))
-    .reduce<Record<string, string>>((acc: Record<string, string>, line: string) => {
-      const delimiter = line.indexOf('=');
-      if (delimiter === -1) return acc;
+  const result: Record<string, string> = {};
 
-      const key = line.substring(0, delimiter).trim();
-      const value = line.substring(delimiter + 1).trim();
-      const unquotedValue = value.replace(/^["']|["']$/g, '');
+  const lines = content.split('\n');
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
 
-      acc[key] = unquotedValue;
-      return acc;
-    }, {});
+    const delimiter = trimmed.indexOf('=');
+    if (delimiter === -1) continue;
+
+    const key = trimmed.substring(0, delimiter).trim();
+    const value = trimmed.substring(delimiter + 1).trim().replace(/^["']|["']$/g, '');
+
+    result[key] = value;
+  }
+
+  return result;
 }

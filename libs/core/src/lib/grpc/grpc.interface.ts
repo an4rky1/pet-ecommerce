@@ -33,9 +33,9 @@ export interface GrpcServerOptions {
 export interface GrpcLoaderOptions {
   keepCase?: boolean;
   alternateCommentMode?: boolean;
-  longs?: Function;
-  enums?: Function;
-  bytes?: Function;
+  longs?: (...args: unknown[]) => unknown;
+  enums?: (...args: unknown[]) => unknown;
+  bytes?: (...args: unknown[]) => unknown;
   defaults?: boolean;
   oneofs?: boolean;
   includeDirs?: string[];
