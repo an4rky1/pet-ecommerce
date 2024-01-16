@@ -1,5 +1,6 @@
 import { GrpcClientService } from './grpc.service';
 import { of } from 'rxjs';
+import { ClientGrpc } from '@nestjs/microservices';
 
 describe('GrpcClientService', () => {
   let service: GrpcClientService;
@@ -19,11 +20,11 @@ describe('GrpcClientService', () => {
       getUser: jest.fn().mockReturnValue(of({ id: '1', name: 'test' })),
     };
 
-    const mockClient = {
+    const mockClient: jest.Mocked<ClientGrpc> = {
       getService: jest.fn().mockReturnValue(mockService),
     };
 
-    service.setClient(mockClient as any);
+    service.setClient(mockClient);
 
     const result = service.getService<typeof mockService>('UserService');
 

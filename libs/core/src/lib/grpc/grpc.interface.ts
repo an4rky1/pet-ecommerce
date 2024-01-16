@@ -20,26 +20,25 @@ export interface GrpcClientOptions {
   package: string;
   protoPath: string;
   url: string;
-  loader?: {
-    keepCase: boolean;
-    longs: string;
-    enums: string;
-    defaults: boolean;
-    oneofs: boolean;
-  };
+  loader?: GrpcLoaderOptions;
 }
 
 export interface GrpcServerOptions {
   package: string;
   protoPath: string;
   url: string;
-  loader?: {
-    keepCase: boolean;
-    longs: string;
-    enums: string;
-    defaults: boolean;
-    oneofs: boolean;
-  };
+  loader?: GrpcLoaderOptions;
+}
+
+export interface GrpcLoaderOptions {
+  keepCase?: boolean;
+  alternateCommentMode?: boolean;
+  longs?: Function;
+  enums?: Function;
+  bytes?: Function;
+  defaults?: boolean;
+  oneofs?: boolean;
+  includeDirs?: string[];
 }
 
 export const GRPC_CLIENT_OPTIONS = 'GRPC_CLIENT_OPTIONS';

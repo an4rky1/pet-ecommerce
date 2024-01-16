@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
-import { HttpModuleOptions } from './http.interface';
+import type { HttpModuleOptions } from './http.interface';
 
 @Injectable()
 export class HttpService {

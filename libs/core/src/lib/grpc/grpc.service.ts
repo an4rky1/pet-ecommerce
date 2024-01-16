@@ -2,6 +2,10 @@ import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
 import { Observable } from 'rxjs';
 
+interface GrpcServiceMethods {
+  [method: string]: (...args: unknown[]) => Observable<unknown>;
+}
+
 @Injectable()
 export class GrpcClientService implements OnModuleDestroy {
   private client: ClientGrpc | null = null;
@@ -10,7 +14,7 @@ export class GrpcClientService implements OnModuleDestroy {
     this.client = client;
   }
 
-  getService<T>(name: string): T {
+  getService<T extends object>(name: string): T {
     if (!this.client) {
       throw new Error('gRPC client not initialized. Call setClient() first.');
     }
@@ -22,11 +26,12 @@ export class GrpcClientService implements OnModuleDestroy {
     method: string,
     data: TRequest,
   ): Observable<TResponse> {
-    const svc = this.getService<Record<string, Function>>(service);
-    if (!svc[method]) {
+    const svc = this.getService<GrpcServiceMethods>(service);
+    const handler = svc[method];
+    if (!handler) {
       throw new Error(`gRPC method "${method}" not found on service "${service}"`);
     }
-    return svc[method](data);
+    return handler(data) as Observable<TResponse>;
   }
 
   onModuleDestroy(): void {

@@ -1,15 +1,20 @@
 import { DynamicModule, Module } from '@nestjs/common';
-import { ClientsModule, MicroserviceModule, Transport, ClientProviderOptions } from '@nestjs/microservices';
-import { GrpcClientService } from './grpc.service';
+import { Transport, GrpcOptions } from '@nestjs/microservices';
 import { GrpcClientOptions, GrpcServerOptions, GRPC_CLIENT_OPTIONS, GRPC_SERVER_OPTIONS } from './grpc.interface';
+import { GrpcClientService } from './grpc.service';
+import { ClientsModule, ClientProviderOptions } from '@nestjs/microservices';
 
-const defaultLoader = {
-  keepCase: true,
-  longs: String,
-  enums: String,
-  defaults: true,
-  oneofs: true,
-};
+export function buildGrpcServerOptions(options: GrpcServerOptions): GrpcOptions {
+  return {
+    transport: Transport.GRPC,
+    options: {
+      package: options.package,
+      protoPath: options.protoPath,
+      url: options.url,
+      loader: options.loader,
+    },
+  };
+}
 
 @Module({})
 export class GrpcModule {
@@ -21,7 +26,7 @@ export class GrpcModule {
         package: options.package,
         protoPath: options.protoPath,
         url: options.url,
-        loader: options.loader ?? defaultLoader,
+        loader: options.loader,
       },
     };
 
@@ -31,11 +36,7 @@ export class GrpcModule {
       providers: [
         {
           provide: GrpcClientService,
-          useFactory: (client: ClientProviderOptions) => {
-            const service = new GrpcClientService();
-            return service;
-          },
-          inject: [options.name],
+          useFactory: () => new GrpcClientService(),
         },
         {
           provide: GRPC_CLIENT_OPTIONS,
@@ -47,26 +48,15 @@ export class GrpcModule {
   }
 
   static forServer(options: GrpcServerOptions): DynamicModule {
-    const transportOptions = {
-      transport: Transport.GRPC,
-      options: {
-        package: options.package,
-        protoPath: options.protoPath,
-        url: options.url,
-        loader: options.loader ?? defaultLoader,
-      },
-    };
-
     return {
       module: GrpcModule,
-      imports: [MicroserviceModule.register(transportOptions)],
       providers: [
         {
           provide: GRPC_SERVER_OPTIONS,
           useValue: options,
         },
       ],
-      exports: [MicroserviceModule],
+      exports: [GRPC_SERVER_OPTIONS],
     };
   }
 }
