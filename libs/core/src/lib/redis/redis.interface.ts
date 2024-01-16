@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const redisSchema = z.object({
-  REDIS_URL: z.string().url(),
+  REDIS_URL: z.string().startsWith('redis://'),
   REDIS_TTL: z.coerce.number().default(3600),
 });
 

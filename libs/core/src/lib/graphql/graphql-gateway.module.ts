@@ -12,16 +12,19 @@ import {
 @Module({})
 export class GraphQLGatewayModule {
   static forRoot(options?: GraphQLGatewayModuleOptions): DynamicModule {
+    const driverConfig: ApolloGatewayDriverConfig = {
+      gateway: {
+        supergraphSdl: true,
+      },
+      server: options?.server,
+    };
+
     return {
       module: GraphQLGatewayModule,
       imports: [
         GraphQLModule.forRoot<ApolloGatewayDriverConfig>({
           driver: ApolloGatewayDriver,
-          gateway: {
-            supergraphSdl: true,
-          },
-          server: options?.server,
-          path: options?.path ?? '/graphql',
+          ...driverConfig,
         }),
       ],
       providers: [

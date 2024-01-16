@@ -5,8 +5,9 @@ import {
   DiskHealthIndicator,
   MemoryHealthIndicator,
   HealthCheckResult,
+  type HealthIndicatorResult,
 } from '@nestjs/terminus';
-import { HEALTH_MODULE_OPTIONS, HealthModuleOptions } from './health.interface';
+import type { HealthModuleOptions } from './health.interface';
 
 @Controller('health')
 export class HealthController {
@@ -19,8 +20,8 @@ export class HealthController {
 
   @Get()
   @HealthCheck()
-  check(): Promise<HealthCheckResult> {
-    const checks = [];
+  async check(): Promise<HealthCheckResult> {
+    const checks: Array<() => Promise<HealthIndicatorResult>> = [];
 
     if (this.options.enableDisk) {
       checks.push(() => this.disk.checkStorage({ path: '/', thresholdPercent: 0.9 }));
@@ -33,7 +34,9 @@ export class HealthController {
     }
 
     if (checks.length === 0) {
-      checks.push(() => Promise.resolve({ status: 'ok', info: { app: { status: 'up' } } }));
+      return this.health.check([
+        () => Promise.resolve({ status: 'ok' as const, info: { app: { status: 'up' } } }),
+      ]);
     }
 
     return this.health.check(checks);

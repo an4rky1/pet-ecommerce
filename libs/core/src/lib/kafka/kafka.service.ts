@@ -1,6 +1,6 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Kafka, Producer, Consumer, ProducerRecord, Message } from 'kafkajs';
-import { KafkaModuleOptions } from './kafka.interface';
+import type { KafkaModuleOptions } from './kafka.interface';
 
 @Injectable()
 export class KafkaService implements OnModuleInit, OnModuleDestroy {
@@ -54,7 +54,7 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
         if (!handler || !message.value) return;
 
         const payload = JSON.parse(message.value.toString());
-        await handler(payload);
+        handler(payload);
       },
     });
   }
