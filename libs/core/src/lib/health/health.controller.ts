@@ -9,6 +9,12 @@ import {
 } from '@nestjs/terminus';
 import type { HealthModuleOptions } from './health.interface';
 
+function noopIndicator(): Promise<HealthIndicatorResult> {
+  return Promise.resolve({
+    noop: { status: 'up' },
+  });
+}
+
 @Controller('health')
 export class HealthController {
   constructor(
@@ -34,12 +40,7 @@ export class HealthController {
     }
 
     if (checks.length === 0) {
-      const result: HealthIndicatorResult = {
-        app: { status: 'up' },
-      } as HealthIndicatorResult;
-      return this.health.check([
-        () => Promise.resolve({ status: 'ok' as const } satisfies HealthIndicatorResult),
-      ]);
+      checks.push(noopIndicator);
     }
 
     return this.health.check(checks);
