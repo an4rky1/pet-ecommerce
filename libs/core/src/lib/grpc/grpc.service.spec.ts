@@ -22,6 +22,7 @@ describe('GrpcClientService', () => {
 
     const mockClient: jest.Mocked<ClientGrpc> = {
       getService: jest.fn().mockReturnValue(mockService),
+      getClientByServiceName: jest.fn(),
     };
 
     service.setClient(mockClient);

@@ -38,7 +38,8 @@ describe('KafkaService', () => {
   });
 
   it('should connect producer on module init', async () => {
-    const producer = (service as Record<string, unknown>).producer as Record<string, jest.Mock>;
+    const kafkaService = service as unknown as Record<string, unknown>;
+    const producer = kafkaService['producer'] as { connect: jest.Mock };
 
     await service.onModuleInit();
 
@@ -50,7 +51,8 @@ describe('KafkaService', () => {
 
     await service.send('test-topic', { value: JSON.stringify({ foo: 'bar' }) });
 
-    const producer = (service as Record<string, unknown>).producer as Record<string, jest.Mock>;
+    const kafkaService = service as unknown as Record<string, unknown>;
+    const producer = kafkaService['producer'] as { send: jest.Mock };
     expect(producer.send).toHaveBeenCalledWith({
       topic: 'test-topic',
       messages: [{ value: '{"foo":"bar"}' }],
@@ -62,7 +64,8 @@ describe('KafkaService', () => {
 
     await service.emit('user.created', { id: '1', name: 'test' });
 
-    const producer = (service as Record<string, unknown>).producer as Record<string, jest.Mock>;
+    const kafkaService = service as unknown as Record<string, unknown>;
+    const producer = kafkaService['producer'] as { send: jest.Mock };
     expect(producer.send).toHaveBeenCalledWith({
       topic: 'user.created',
       messages: [{ value: '{"id":"1","name":"test"}' }],
@@ -73,6 +76,8 @@ describe('KafkaService', () => {
     const handler = jest.fn();
     service.subscribe('test-topic', handler);
 
-    expect((service as Record<string, unknown>).handlers.get('test-topic')).toBe(handler);
+    const kafkaService = service as unknown as Record<string, unknown>;
+    const handlers = kafkaService['handlers'] as Map<string, jest.Mock>;
+    expect(handlers.get('test-topic')).toBe(handler);
   });
 });
