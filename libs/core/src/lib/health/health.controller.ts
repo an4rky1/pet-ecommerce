@@ -36,9 +36,9 @@ export class HealthController {
     if (checks.length === 0) {
       const result: HealthIndicatorResult = {
         app: { status: 'up' },
-      };
+      } as HealthIndicatorResult;
       return this.health.check([
-        () => Promise.resolve({ status: 'ok', ...result }),
+        () => Promise.resolve({ status: 'ok' as const } satisfies HealthIndicatorResult),
       ]);
     }
 
