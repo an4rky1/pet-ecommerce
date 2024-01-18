@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
 import { ConfigService, buildGrpcServerOptions } from '@org/core';
+import { GRPC_URL } from './app/app.constants';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -13,14 +14,10 @@ async function bootstrap() {
   app.setGlobalPrefix(restPath);
   app.enableCors();
 
-  const grpcPackage = 'auth';
-  const grpcProtoPath = 'libs/contracts/proto/auth.proto';
-  const grpcUrl = config.get('GRPC_URL') ?? 'localhost:50051';
-
   app.connectMicroservice(buildGrpcServerOptions({
-    package: grpcPackage,
-    protoPath: grpcProtoPath,
-    url: grpcUrl,
+    package: 'auth',
+    protoPath: 'libs/contracts/proto/auth.proto',
+    url: GRPC_URL,
   }));
 
   await app.startAllMicroservices();
@@ -30,7 +27,7 @@ async function bootstrap() {
     `🚀 Auth Service is running on: http://localhost:${port}/${restPath}`,
   );
   Logger.log(
-    `📡 Auth gRPC server is running on: ${grpcUrl}`,
+    `📡 Auth gRPC server is running on: ${GRPC_URL}`,
   );
 }
 
