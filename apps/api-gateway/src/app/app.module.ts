@@ -10,6 +10,22 @@ import {
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { gatewayEnvSchema } from '../env.schema';
+import {
+  GRPC_AUTH_URL,
+  GRPC_USER_URL,
+  GRPC_PROTO_PATH,
+  REDIS_URL,
+  REDIS_TTL,
+  REDIS_KEY_PREFIX,
+  KAFKA_BROKERS,
+  KAFKA_CLIENT_ID,
+  KAFKA_GROUP_ID,
+  HTTP_TIMEOUT_MS,
+  HTTP_RETRIES,
+  HEALTH_MEMORY_THRESHOLD_MB,
+  AUTH_SERVICE_NAME,
+  USER_SERVICE_NAME,
+} from './app.constants';
 
 @Module({
   imports: [
@@ -18,35 +34,35 @@ import { gatewayEnvSchema } from '../env.schema';
       schema: gatewayEnvSchema,
     }),
     HttpModule.forRoot({
-      timeout: 5000,
-      retries: 3,
+      timeout: HTTP_TIMEOUT_MS,
+      retries: HTTP_RETRIES,
     }),
     HealthModule.forRoot({
       enableDisk: true,
       enableMemory: true,
-      memoryThresholdMB: 200,
+      memoryThresholdMB: HEALTH_MEMORY_THRESHOLD_MB,
     }),
     GrpcModule.forClient({
-      name: 'AUTH_SERVICE',
+      name: AUTH_SERVICE_NAME,
       package: 'auth',
-      protoPath: 'libs/contracts/proto/auth.proto',
-      url: process.env.GRPC_AUTH_URL ?? 'localhost:50051',
+      protoPath: `${GRPC_PROTO_PATH}/auth.proto`,
+      url: GRPC_AUTH_URL,
     }),
     GrpcModule.forClient({
-      name: 'USER_SERVICE',
+      name: USER_SERVICE_NAME,
       package: 'user',
-      protoPath: 'libs/contracts/proto/user.proto',
-      url: process.env.GRPC_USER_URL ?? 'localhost:50052',
+      protoPath: `${GRPC_PROTO_PATH}/user.proto`,
+      url: GRPC_USER_URL,
     }),
     RedisModule.forRoot({
-      url: process.env.REDIS_URL ?? 'redis://localhost:6379',
-      ttl: Number(process.env.REDIS_TTL) || 3600,
-      keyPrefix: 'gateway:',
+      url: REDIS_URL,
+      ttl: REDIS_TTL,
+      keyPrefix: REDIS_KEY_PREFIX,
     }),
     KafkaModule.forRoot({
-      brokers: (process.env.KAFKA_BROKERS ?? 'localhost:9092').split(','),
-      clientId: process.env.KAFKA_CLIENT_ID ?? 'api-gateway',
-      groupId: process.env.KAFKA_GROUP_ID ?? 'api-gateway-group',
+      brokers: KAFKA_BROKERS,
+      clientId: KAFKA_CLIENT_ID,
+      groupId: KAFKA_GROUP_ID,
     }),
   ],
   controllers: [AppController],
