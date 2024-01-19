@@ -7,8 +7,7 @@ import {
   RedisModule,
   KafkaModule,
 } from '@org/core';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { GatewayModule } from '@org/gateway';
 import { gatewayEnvSchema } from '../env.schema';
 import {
   GRPC_AUTH_URL,
@@ -64,8 +63,7 @@ import {
       clientId: KAFKA_CLIENT_ID,
       groupId: KAFKA_GROUP_ID,
     }),
+    GatewayModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}

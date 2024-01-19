@@ -1,13 +1,18 @@
 import { Controller, Get } from '@nestjs/common';
-import { AppService } from './app.service';
 
 @Controller()
 export class AppController {
-  constructor(private readonly appService: AppService) {}
-
   @Get()
   getInfo() {
-    return this.appService.getInfo();
+    return {
+      name: 'api-gateway',
+      description: 'API Gateway for org SaaS platform',
+      endpoints: {
+        rest: '/api',
+        graphql: '/graphql',
+        health: '/health',
+      },
+    };
   }
 
   @Get('version')
