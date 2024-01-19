@@ -6,6 +6,7 @@ import {
   KafkaModule,
   HealthModule,
 } from '@org/core';
+import { UserModule } from '@org/user';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { userEnvSchema } from '../env.schema';
@@ -47,6 +48,7 @@ import {
       enableMemory: true,
       memoryThresholdMB: HEALTH_MEMORY_THRESHOLD_MB,
     }),
+    UserModule,
   ],
   controllers: [AppController],
   providers: [AppService],
