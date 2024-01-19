@@ -5,4 +5,5 @@ export * from './lib/kafka';
 export * from './lib/http';
 export * from './lib/graphql';
 export * from './lib/health';
+export * from './lib/database';
 export * from './lib/core.module';

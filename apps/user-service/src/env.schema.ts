@@ -3,6 +3,7 @@ import { baseEnvSchema } from '@org/core';
 
 export const userEnvSchema = baseEnvSchema.extend({
   USER_PORT: z.coerce.number().default(3002),
+  DB_TYPE: z.enum(['typeorm', 'drizzle']).default('typeorm'),
   USER_DB_URL: z.string().default('postgresql://postgres:postgres@localhost:5432/user_db'),
   USER_DB_POOL_SIZE: z.coerce.number().default(10),
   GRPC_URL: z.string().default('localhost:50052'),

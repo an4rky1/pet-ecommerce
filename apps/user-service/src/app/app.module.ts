@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import {
   ConfigModule,
   GrpcModule,
+  DatabaseModule,
   RedisModule,
   KafkaModule,
   HealthModule,
@@ -11,6 +12,8 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { userEnvSchema } from '../env.schema';
 import {
+  DB_TYPE,
+  USER_DB_URL,
   GRPC_URL,
   GRPC_PROTO_PATH,
   REDIS_URL,
@@ -27,6 +30,12 @@ import {
     ConfigModule.forRoot({
       envFilePath: '../../.env',
       schema: userEnvSchema,
+    }),
+    DatabaseModule.forRoot({
+      type: DB_TYPE,
+      url: USER_DB_URL,
+      synchronize: process.env.NODE_ENV === 'development',
+      logging: process.env.NODE_ENV === 'development',
     }),
     GrpcModule.forServer({
       package: 'user',

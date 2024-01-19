@@ -69,7 +69,9 @@
     "@nestjs/microservices": "^11.1.18",
     "@nestjs/platform-express": "^11.0.0",
     "@nestjs/terminus": "^11.1.1",
+    "@nestjs/typeorm": "^11.0.1",
     "axios": "^1.6.0",
+    "drizzle-orm": "^0.45.2",
     "graphql": "^16.13.2",
     "graphql-tools": "^9.0.26",
     "ioredis": "^5.10.1",
@@ -79,6 +81,7 @@
     "react-dom": "^19.0.0",
     "reflect-metadata": "^0.1.13",
     "rxjs": "^7.8.0",
+    "typeorm": "^0.3.28",
     "zod": "^4.3.6"
   }
 }
