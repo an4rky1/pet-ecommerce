@@ -19,6 +19,10 @@ export interface GraphQLFederationModuleOptions {
 
 export interface GraphQLGatewayModuleOptions {
   path?: string;
+  subgraphs?: Array<{
+    name: string;
+    url: string;
+  }>;
   server?: Record<string, unknown>;
 }
 

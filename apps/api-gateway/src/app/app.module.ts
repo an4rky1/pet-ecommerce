@@ -37,6 +37,16 @@ import {
       schema: gatewayEnvSchema,
     }),
     GraphQLGatewayModule.forRoot({
+      subgraphs: [
+        {
+          name: 'auth',
+          url: APOLLO_SUBGRAPH_URL_AUTH,
+        },
+        {
+          name: 'user',
+          url: APOLLO_SUBGRAPH_URL_USER,
+        },
+      ],
       server: {
         introspection: true,
       },
