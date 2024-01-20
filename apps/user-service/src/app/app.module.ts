@@ -6,6 +6,7 @@ import {
   RedisModule,
   KafkaModule,
   HealthModule,
+  GraphQLSubgraphModule,
 } from '@org/core';
 import { UserModule } from '@org/user';
 import { AppController } from './app.controller';
@@ -31,6 +32,7 @@ import {
       envFilePath: '../../.env',
       schema: userEnvSchema,
     }),
+    GraphQLSubgraphModule.forRoot(),
     DatabaseModule.forRoot({
       type: DB_TYPE,
       url: USER_DB_URL,

@@ -1,3 +1,7 @@
+export const APOLLO_GRAPH_NAME = process.env.APOLLO_GRAPH_NAME ?? 'org-graph';
+export const APOLLO_SUBGRAPH_URL_AUTH = process.env.APOLLO_SUBGRAPH_URL_AUTH ?? 'http://localhost:3001/graphql';
+export const APOLLO_SUBGRAPH_URL_USER = process.env.APOLLO_SUBGRAPH_URL_USER ?? 'http://localhost:3002/graphql';
+
 export const GRPC_AUTH_URL = process.env.GRPC_AUTH_URL ?? 'localhost:50051';
 export const GRPC_USER_URL = process.env.GRPC_USER_URL ?? 'localhost:50052';
 export const GRPC_PROTO_PATH = process.env.GRPC_PROTO_PATH ?? 'libs/contracts/proto';

@@ -6,6 +6,7 @@ import {
   GrpcModule,
   RedisModule,
   KafkaModule,
+  GraphQLGatewayModule,
 } from '@org/core';
 import { GatewayModule } from '@org/gateway';
 import { gatewayEnvSchema } from '../env.schema';
@@ -24,6 +25,9 @@ import {
   HEALTH_MEMORY_THRESHOLD_MB,
   AUTH_SERVICE_NAME,
   USER_SERVICE_NAME,
+  APOLLO_SUBGRAPH_URL_AUTH,
+  APOLLO_SUBGRAPH_URL_USER,
+  APOLLO_GRAPH_NAME,
 } from './app.constants';
 
 @Module({
@@ -31,6 +35,11 @@ import {
     ConfigModule.forRoot({
       envFilePath: '../../.env',
       schema: gatewayEnvSchema,
+    }),
+    GraphQLGatewayModule.forRoot({
+      server: {
+        introspection: true,
+      },
     }),
     HttpModule.forRoot({
       timeout: HTTP_TIMEOUT_MS,
