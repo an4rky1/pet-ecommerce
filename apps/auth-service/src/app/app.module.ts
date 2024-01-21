@@ -24,6 +24,7 @@ import {
   KAFKA_CLIENT_ID,
   KAFKA_GROUP_ID,
   HEALTH_MEMORY_THRESHOLD_MB,
+  JWT_SECRET,
 } from './app.constants';
 
 @Module({
@@ -59,7 +60,9 @@ import {
       enableMemory: true,
       memoryThresholdMB: HEALTH_MEMORY_THRESHOLD_MB,
     }),
-    AuthModule,
+    AuthModule.forRoot({
+      jwtSecret: JWT_SECRET,
+    }),
   ],
   controllers: [AppController],
   providers: [AppService],

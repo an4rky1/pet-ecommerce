@@ -1,6 +1,10 @@
 export const DB_TYPE = (process.env.DB_TYPE as 'typeorm' | 'drizzle') ?? 'typeorm';
 export const AUTH_DB_URL = process.env.AUTH_DB_URL ?? 'postgresql://postgres:postgres@localhost:5432/auth_db';
-export const AUTH_DB_POOL_SIZE = Number(process.env.USER_DB_POOL_SIZE) || 10;
+export const AUTH_DB_POOL_SIZE = Number(process.env.AUTH_DB_POOL_SIZE) || 10;
+
+export const JWT_SECRET = process.env.AUTH_JWT_SECRET ?? 'change-me';
+export const JWT_EXPIRES_IN = process.env.AUTH_JWT_EXPIRES_IN ?? '15m';
+export const JWT_REFRESH_EXPIRES_IN = process.env.AUTH_REFRESH_TOKEN_EXPIRES_IN ?? '7d';
 
 export const GRPC_URL = process.env.GRPC_URL ?? 'localhost:50051';
 export const GRPC_PROTO_PATH = process.env.GRPC_PROTO_PATH ?? 'libs/contracts/proto/auth.proto';

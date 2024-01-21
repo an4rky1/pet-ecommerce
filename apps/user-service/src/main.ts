@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
-import { ConfigService, buildGrpcServerOptions } from '@org/core';
+import { ConfigService, buildGrpcServerOptions, CorrelationIdInterceptor } from '@org/core';
 import { GRPC_URL } from './app/app.constants';
 
 async function bootstrap() {
@@ -13,6 +13,7 @@ async function bootstrap() {
 
   app.setGlobalPrefix(restPath);
   app.enableCors();
+  app.useGlobalInterceptors(new CorrelationIdInterceptor());
 
   app.connectMicroservice(buildGrpcServerOptions({
     package: 'user',
