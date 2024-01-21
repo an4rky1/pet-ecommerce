@@ -1,7 +1,11 @@
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
-import { ConfigService, buildGrpcServerOptions, CorrelationIdInterceptor } from '@org/core';
+import {
+  ConfigService,
+  buildGrpcServerOptions,
+  CorrelationIdInterceptor,
+} from '@org/core';
 import { GRPC_URL } from './app/app.constants';
 
 async function bootstrap() {
@@ -15,21 +19,21 @@ async function bootstrap() {
   app.enableCors();
   app.useGlobalInterceptors(new CorrelationIdInterceptor());
 
-  app.connectMicroservice(buildGrpcServerOptions({
-    package: 'auth',
-    protoPath: 'libs/contracts/proto/auth.proto',
-    url: GRPC_URL,
-  }));
+  app.connectMicroservice(
+    buildGrpcServerOptions({
+      package: 'auth',
+      protoPath: 'libs/contracts/proto/auth.proto',
+      url: GRPC_URL,
+    })
+  );
 
   await app.startAllMicroservices();
 
   await app.listen(port);
   Logger.log(
-    `🚀 Auth Service is running on: http://localhost:${port}/${restPath}`,
+    `🚀 Auth Service is running on: http://localhost:${port}/${restPath}`
   );
-  Logger.log(
-    `📡 Auth gRPC server is running on: ${GRPC_URL}`,
-  );
+  Logger.log(`📡 Auth gRPC server is running on: ${GRPC_URL}`);
 }
 
 bootstrap();

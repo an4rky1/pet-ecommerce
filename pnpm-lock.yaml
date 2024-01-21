@@ -258,6 +258,12 @@ importers:
       '@nestjs/platform-express':
         specifier: ^11.0.0
         version: 11.1.18(@nestjs/common@11.1.18(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@11.1.18)
+      '@org/core':
+        specifier: workspace:*
+        version: link:../../libs/core
+      '@org/gateway':
+        specifier: workspace:*
+        version: link:../../libs/modules/gateway
       reflect-metadata:
         specifier: ^0.1.13
         version: 0.1.14
@@ -285,6 +291,9 @@ importers:
       '@nestjs/platform-express':
         specifier: ^11.0.0
         version: 11.1.18(@nestjs/common@11.1.18(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@11.1.18)
+      '@org/auth':
+        specifier: workspace:*
+        version: link:../../libs/modules/auth
       '@org/core':
         specifier: workspace:*
         version: link:../../libs/core
@@ -315,6 +324,12 @@ importers:
       '@nestjs/platform-express':
         specifier: ^11.0.0
         version: 11.1.18(@nestjs/common@11.1.18(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@11.1.18)
+      '@org/core':
+        specifier: workspace:*
+        version: link:../../libs/core
+      '@org/user':
+        specifier: workspace:*
+        version: link:../../libs/modules/user
       reflect-metadata:
         specifier: ^0.1.13
         version: 0.1.14

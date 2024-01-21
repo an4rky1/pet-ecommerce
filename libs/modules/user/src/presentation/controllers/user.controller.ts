@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Post, Put, Delete, Param, Query } from '@nestjs/common';
+import { Body, Controller, Get, Put, Delete, Param, Query } from '@nestjs/common';
 import { UserService } from '../../application/services/user.service';
-import { UpdateUserDto } from '../../application/dtos/user.dtos';
+import type { UpdateUserDto } from '../../application/dtos/user.dtos';
 
 @Controller('users')
 export class UserController {

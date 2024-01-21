@@ -27,7 +27,6 @@ import {
   USER_SERVICE_NAME,
   APOLLO_SUBGRAPH_URL_AUTH,
   APOLLO_SUBGRAPH_URL_USER,
-  APOLLO_GRAPH_NAME,
 } from './app.constants';
 
 @Module({
