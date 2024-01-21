@@ -26,6 +26,9 @@ import {
   HEALTH_MEMORY_THRESHOLD_MB,
   JWT_SECRET,
 } from './app.constants';
+import { AuthEntities } from '@org/auth';
+
+const { UserCredentialsEntity, SessionEntity, TokenEntity } = AuthEntities;
 
 @Module({
   imports: [
@@ -37,6 +40,7 @@ import {
     DatabaseModule.forRoot({
       type: DB_TYPE,
       url: AUTH_DB_URL,
+      entities: [UserCredentialsEntity, SessionEntity, TokenEntity],
       synchronize: process.env.NODE_ENV === 'development',
       logging: process.env.NODE_ENV === 'development',
     }),
@@ -58,10 +62,12 @@ import {
     HealthModule.forRoot({
       enableDisk: true,
       enableMemory: true,
+      enableDb: true,
       memoryThresholdMB: HEALTH_MEMORY_THRESHOLD_MB,
     }),
     AuthModule.forRoot({
       jwtSecret: JWT_SECRET,
+      enableEvents: true,
     }),
   ],
   controllers: [AppController],

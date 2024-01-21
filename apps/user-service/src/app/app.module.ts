@@ -26,6 +26,10 @@ import {
   HEALTH_MEMORY_THRESHOLD_MB,
 } from './app.constants';
 
+import { UserEntities } from '@org/user';
+
+const { UserEntity, ProfileEntity, UserSettingsEntity } = UserEntities;
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -36,6 +40,7 @@ import {
     DatabaseModule.forRoot({
       type: DB_TYPE,
       url: USER_DB_URL,
+      entities: [UserEntity, ProfileEntity, UserSettingsEntity],
       synchronize: process.env.NODE_ENV === 'development',
       logging: process.env.NODE_ENV === 'development',
     }),
@@ -57,9 +62,10 @@ import {
     HealthModule.forRoot({
       enableDisk: true,
       enableMemory: true,
+      enableDb: true,
       memoryThresholdMB: HEALTH_MEMORY_THRESHOLD_MB,
     }),
-    UserModule,
+    UserModule.forRoot({ enableEvents: true }),
   ],
   controllers: [AppController],
   providers: [AppService],

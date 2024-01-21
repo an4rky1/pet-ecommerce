@@ -1,5 +1,6 @@
 import { DynamicModule, Module } from '@nestjs/common';
 import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
+import { KafkaService } from '@org/core';
 import { AuthService } from '../application/services/auth.service';
 import { SessionService } from '../application/services/session.service';
 import { TokenService } from '../application/services/token.service';
@@ -14,6 +15,7 @@ export interface AuthModuleConfig {
   jwtSecret: string;
   jwtExpiresIn?: string;
   jwtRefreshExpiresIn?: string;
+  enableEvents?: boolean;
 }
 
 @Module({})
@@ -24,18 +26,37 @@ export class AuthModule {
       signOptions: { expiresIn: config.jwtExpiresIn ?? '15m' },
     };
 
+    const eventProvider = config.enableEvents
+      ? {
+          provide: 'AUTH_EVENT_EMITTER',
+          useFactory: (kafka: KafkaService) => {
+            return (topic: string, data: Record<string, unknown>) => kafka.emit(topic, data);
+          },
+          inject: [KafkaService],
+        }
+      : {
+          provide: 'AUTH_EVENT_EMITTER',
+          useValue: undefined,
+        };
+
     return {
       module: AuthModule,
       imports: [JwtModule.register(jwtConfig)],
       controllers: [AuthController, AuthGrpcController],
       providers: [
-        AuthService,
+        {
+          provide: AuthService,
+          useFactory: (emitter: (topic: string, data: Record<string, unknown>) => Promise<void>) =>
+            new AuthService(emitter),
+          inject: ['AUTH_EVENT_EMITTER'],
+        },
         SessionService,
         TokenService,
         JwtTokenService,
         AuthResolver,
         JwtGuard,
         CredentialsRepository,
+        eventProvider,
       ],
       exports: [AuthService, SessionService, TokenService, JwtTokenService, JwtGuard, JwtModule],
     };

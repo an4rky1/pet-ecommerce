@@ -1,9 +1,16 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { User } from '../../domain/entities';
 import { UpdateUserDto } from '../dtos/user.dtos';
+import { USER_EVENTS, UserCreatedEvent, UserUpdatedEvent } from '@org/shared';
 
 @Injectable()
 export class UserService {
+  private eventEmitter?: (topic: string, data: Record<string, unknown>) => Promise<void>;
+
+  constructor(@Optional() eventEmitter?: (topic: string, data: Record<string, unknown>) => Promise<void>) {
+    this.eventEmitter = eventEmitter;
+  }
+
   async findById(id: string): Promise<User | null> {
     return {
       id,
@@ -20,7 +27,7 @@ export class UserService {
   }
 
   async update(id: string, dto: UpdateUserDto): Promise<User> {
-    return {
+    const user: User = {
       id,
       email: dto.email ?? 'user@example.com',
       name: dto.name ?? 'Test User',
@@ -28,9 +35,21 @@ export class UserService {
       createdAt: new Date(),
       updatedAt: new Date(),
     };
+
+    await this.emitEvent(USER_EVENTS.UPDATED, {
+      userId: id,
+      changes: dto,
+      timestamp: new Date().toISOString(),
+    });
+
+    return user;
   }
 
   async delete(id: string): Promise<boolean> {
+    await this.emitEvent(USER_EVENTS.DELETED, {
+      userId: id,
+      timestamp: new Date().toISOString(),
+    });
     return true;
   }
 
@@ -39,5 +58,11 @@ export class UserService {
       users: [],
       total: 0,
     };
+  }
+
+  private async emitEvent<T>(topic: string, data: T): Promise<void> {
+    if (this.eventEmitter) {
+      await this.eventEmitter(topic, data as Record<string, unknown>);
+    }
   }
 }

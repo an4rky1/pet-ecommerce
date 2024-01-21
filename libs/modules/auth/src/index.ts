@@ -6,3 +6,4 @@ export * from './application/services/jwt-token.service';
 export * from './application/dtos/auth.dtos';
 export * from './presentation/controllers/auth.controller';
 export * from './presentation/grpc/auth.grpc.controller';
+export * as AuthEntities from './infrastructure/entities';
