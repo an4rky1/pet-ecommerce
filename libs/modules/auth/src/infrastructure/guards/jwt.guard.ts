@@ -1,4 +1,9 @@
-import { Injectable, CanActivate, ExecutionContext, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  CanActivate,
+  ExecutionContext,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Request } from 'express';
 import { JwtTokenService } from '../../application/services/jwt-token.service';
 
@@ -15,7 +20,8 @@ export class JwtGuard implements CanActivate {
     }
 
     const payload = this.jwtTokenService.verifyAccessToken(token);
-    (request as Record<string, unknown>)['user'] = payload;
+    const requestWithUser = request as unknown as Record<string, unknown>;
+    requestWithUser['user'] = payload;
     return true;
   }
 

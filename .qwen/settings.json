@@ -4,7 +4,8 @@
       "Bash(git commit *)",
       "Bash(git add *)",
       "Bash(cp *)",
-      "Bash(pnpm remove *)"
+      "Bash(pnpm remove *)",
+      "Bash(pnpm install)"
     ]
   },
   "$version": 3

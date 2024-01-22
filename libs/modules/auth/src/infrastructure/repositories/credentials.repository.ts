@@ -3,7 +3,7 @@ import { UserCredentials } from '../../domain/entities';
 
 @Injectable()
 export class CredentialsRepository {
-  async findByEmail(email: string): Promise<UserCredentials | null> {
+  async findByEmail(_email: string): Promise<UserCredentials | null> {
     return null;
   }
 
@@ -17,7 +17,7 @@ export class CredentialsRepository {
     };
   }
 
-  async updatePassword(userId: string, passwordHash: string): Promise<void> {
+  async updatePassword(_userId: string, _passwordHash: string): Promise<void> {
     return;
   }
 }

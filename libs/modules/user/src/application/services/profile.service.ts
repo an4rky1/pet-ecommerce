@@ -4,7 +4,7 @@ import { UpdateProfileDto } from '../dtos/user.dtos';
 
 @Injectable()
 export class ProfileService {
-  async findByUserId(userId: string): Promise<Profile | null> {
+  async findByUserId(_userId: string): Promise<Profile | null> {
     return null;
   }
 

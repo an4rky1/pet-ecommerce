@@ -1,5 +1,5 @@
 import { execSync } from 'child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, readdirSync } from 'fs';
 import { resolve, basename } from 'path';
 
 interface ProtoGenOptions {
@@ -32,9 +32,7 @@ export function generateTypesFromProtos(options: ProtoGenOptions): void {
   }
 
   for (const file of protoFiles) {
-    const inputPath = resolve(protoDir, file);
-    const serviceName = basename(file, '.proto');
-    const outputPath = resolve(outputDir, `${serviceName}.ts`);
+    const outputPath = resolve(outputDir, `${basename(file, '.proto')}.ts`);
 
     console.log(`Generating types for ${file}...`);
 

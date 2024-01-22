@@ -1,5 +1,5 @@
 import { DynamicModule, Module } from '@nestjs/common';
-import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
+import { JwtModule, JwtModuleOptions, type StringValue } from '@nestjs/jwt';
 import { KafkaService } from '@org/core';
 import { AuthService } from '../application/services/auth.service';
 import { SessionService } from '../application/services/session.service';
@@ -23,7 +23,7 @@ export class AuthModule {
   static forRoot(config: AuthModuleConfig): DynamicModule {
     const jwtConfig: JwtModuleOptions = {
       secret: config.jwtSecret,
-      signOptions: { expiresIn: config.jwtExpiresIn ?? '15m' },
+      signOptions: { expiresIn: (config.jwtExpiresIn ?? '15m') as StringValue },
     };
 
     const eventProvider = config.enableEvents

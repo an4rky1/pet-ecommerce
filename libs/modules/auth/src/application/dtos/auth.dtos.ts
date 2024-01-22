@@ -1,12 +1,12 @@
 import { z } from 'zod';
 
 export const loginDtoSchema = z.object({
-  email: z.string().email(),
+  email: z.string().email({ message: 'Invalid email' }),
   password: z.string().min(8),
 });
 
 export const registerDtoSchema = z.object({
-  email: z.string().email(),
+  email: z.string().email({ message: 'Invalid email' }),
   password: z.string().min(8),
   name: z.string().min(2).max(100),
 });

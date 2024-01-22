@@ -1,13 +1,22 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { User } from '../../domain/entities';
 import { UpdateUserDto } from '../dtos/user.dtos';
-import { USER_EVENTS, UserCreatedEvent, UserUpdatedEvent } from '@org/shared';
+import { USER_EVENTS } from '@org/shared';
 
 @Injectable()
 export class UserService {
-  private eventEmitter?: (topic: string, data: Record<string, unknown>) => Promise<void>;
+  private eventEmitter?: (
+    topic: string,
+    data: Record<string, unknown>
+  ) => Promise<void>;
 
-  constructor(@Optional() eventEmitter?: (topic: string, data: Record<string, unknown>) => Promise<void>) {
+  constructor(
+    @Optional()
+    eventEmitter?: (
+      topic: string,
+      data: Record<string, unknown>
+    ) => Promise<void>
+  ) {
     this.eventEmitter = eventEmitter;
   }
 
@@ -22,7 +31,7 @@ export class UserService {
     };
   }
 
-  async findByEmail(email: string): Promise<User | null> {
+  async findByEmail(_email: string): Promise<User | null> {
     return null;
   }
 
@@ -53,7 +62,10 @@ export class UserService {
     return true;
   }
 
-  async list(page: number, limit: number): Promise<{ users: User[]; total: number }> {
+  async list(
+    _page: number,
+    _limit: number
+  ): Promise<{ users: User[]; total: number }> {
     return {
       users: [],
       total: 0,

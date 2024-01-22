@@ -44,7 +44,7 @@ export class AuthGrpcController {
   }
 
   @GrpcMethod('AuthService', 'Logout')
-  async logout(data: { userId: string }) {
+  async logout() {
     return { success: true };
   }
 }

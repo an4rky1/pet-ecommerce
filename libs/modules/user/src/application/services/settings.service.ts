@@ -4,7 +4,7 @@ import { UpdateSettingsDto } from '../dtos/user.dtos';
 
 @Injectable()
 export class SettingsService {
-  async findByUserId(userId: string): Promise<UserSettings | null> {
+  async findByUserId(_userId: string): Promise<UserSettings | null> {
     return null;
   }
 
