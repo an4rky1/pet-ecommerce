@@ -1,0 +1,57 @@
+.PHONY: help infra up down logs clean db-shell redis-cli
+
+## Infrastructure
+infra-up:
+	docker compose up -d
+
+infra-down:
+	docker compose down
+
+infra-logs:
+	docker compose logs -f
+
+infra-clean:
+	docker compose down -v
+
+## Services
+gateway:
+	pnpm exec nx serve api-gateway
+
+auth:
+	pnpm exec nx serve auth-service
+
+user:
+	pnpm exec nx serve user-service
+
+## Dev Tools
+db-auth-shell:
+	docker exec -it saas-pg-user psql -U postgres -d auth_db
+
+db-user-shell:
+	docker exec -it saas-pg-user psql -U postgres -d user_db
+
+redis-cli:
+	docker exec -it saas-redis redis-cli
+
+kafka-topics:
+	docker exec -it saas-kafka kafka-topics --bootstrap-server localhost:9092 --list
+
+## Build
+build-all:
+	pnpm exec nx run-many --target=build --all
+
+## Help
+help:
+	@echo "Available commands:"
+	@echo "  make infra-up       - Start all infrastructure (Postgres, Redis, Kafka)"
+	@echo "  make infra-down     - Stop all infrastructure"
+	@echo "  make infra-logs     - Tail infrastructure logs"
+	@echo "  make infra-clean    - Stop and remove all containers + volumes"
+	@echo "  make gateway        - Start API Gateway dev server"
+	@echo "  make auth           - Start Auth Service dev server"
+	@echo "  make user           - Start User Service dev server"
+	@echo "  make db-auth-shell  - Open psql shell to auth_db"
+	@echo "  make db-user-shell  - Open psql shell to user_db"
+	@echo "  make redis-cli      - Open redis-cli"
+	@echo "  make kafka-topics   - List Kafka topics"
+	@echo "  make build-all      - Build all projects"
