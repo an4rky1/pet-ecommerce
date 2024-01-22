@@ -23,6 +23,9 @@ auth:
 user:
 	pnpm exec nx serve user-service
 
+web:
+	pnpm exec nx serve web
+
 ## Dev Tools
 db-auth-shell:
 	docker exec -it saas-pg-user psql -U postgres -d auth_db
