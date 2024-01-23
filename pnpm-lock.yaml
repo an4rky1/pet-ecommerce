@@ -383,7 +383,20 @@ importers:
         specifier: ^5.0.6
         version: 5.0.6
 
-  libs/modules/gateway: {}
+  libs/modules/gateway:
+    dependencies:
+      '@org/auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@org/core':
+        specifier: workspace:*
+        version: link:../../core
+      '@org/shared':
+        specifier: workspace:*
+        version: link:../../shared
+      '@org/user':
+        specifier: workspace:*
+        version: link:../user
 
   libs/modules/user:
     dependencies:

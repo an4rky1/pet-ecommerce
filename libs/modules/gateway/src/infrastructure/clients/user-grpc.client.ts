@@ -20,7 +20,7 @@ export interface GrpcListUsersResult {
 
 @Injectable()
 export class UserGrpcClient implements OnModuleInit {
-  private userService: Record<string, (...args: unknown[]) => unknown>;
+  private userService: Record<string, (...args: unknown[]) => unknown> = {};
 
   constructor(private readonly grpcClient: GrpcClientService) {}
 

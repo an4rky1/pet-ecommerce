@@ -1,6 +1,7 @@
-import { Body, Controller, Get, Post, Put, Delete, Param, Query } from '@nestjs/common';
-import { UserGrpcClient, GrpcUser } from '../../infrastructure/clients/user-grpc.client';
-import { UpdateUserDto } from '@org/user';
+import { Body, Controller, Get, Put, Delete, Param, Query } from '@nestjs/common';
+import { lastValueFrom } from 'rxjs';
+import { UserGrpcClient } from '../../infrastructure/clients/user-grpc.client';
+import type { UpdateUserDto } from '@org/user';
 
 @Controller('users')
 export class GatewayUserController {
@@ -11,21 +12,30 @@ export class GatewayUserController {
     @Query('page') page = 1,
     @Query('limit') limit = 20,
   ) {
-    return this.userGrpcClient.listUsers(Number(page), Number(limit)).toPromise();
+    const result = await lastValueFrom(
+      this.userGrpcClient.listUsers(Number(page), Number(limit)),
+    ).catch(() => undefined);
+    return result ?? { users: [], total: 0, page: Number(page), limit: Number(limit) };
   }
 
   @Get(':id')
   async findById(@Param('id') id: string) {
-    return this.userGrpcClient.getUserById(id).toPromise();
+    return lastValueFrom(this.userGrpcClient.getUserById(id)).catch(() => undefined);
   }
 
   @Put(':id')
   async update(@Param('id') id: string, @Body() dto: UpdateUserDto) {
-    return this.userGrpcClient.updateUser(id, dto).toPromise();
+    return lastValueFrom(
+      this.userGrpcClient.updateUser(id, {
+        name: dto.name,
+        email: dto.email,
+        avatar: dto.avatar ?? undefined,
+      }),
+    ).catch(() => undefined);
   }
 
   @Delete(':id')
   async delete(@Param('id') id: string) {
-    return this.userGrpcClient.deleteUser(id).toPromise();
+    return lastValueFrom(this.userGrpcClient.deleteUser(id)).catch(() => undefined);
   }
 }
