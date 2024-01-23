@@ -9,6 +9,8 @@ import {
   TypeOrmHealthIndicator,
 } from '@nestjs/terminus';
 import type { HealthModuleOptions } from './health.interface';
+import { RedisHealthIndicator } from './redis.health';
+import { KafkaHealthIndicator } from './kafka.health';
 
 @Controller('health')
 export class HealthController {
@@ -16,8 +18,10 @@ export class HealthController {
     private readonly health: HealthCheckService,
     private readonly disk: DiskHealthIndicator,
     private readonly memory: MemoryHealthIndicator,
-    private readonly db?: TypeOrmHealthIndicator,
     private readonly options?: HealthModuleOptions,
+    private readonly db?: TypeOrmHealthIndicator,
+    private readonly redis?: RedisHealthIndicator,
+    private readonly kafka?: KafkaHealthIndicator,
   ) {}
 
   @Get()
@@ -39,6 +43,14 @@ export class HealthController {
       checks.push(() => this.db.pingCheck('database'));
     }
 
+    if (this.options?.enableRedis && this.redis) {
+      checks.push(() => this.redis.isHealthy('redis'));
+    }
+
+    if (this.options?.enableKafka && this.kafka) {
+      checks.push(() => this.kafka.isHealthy('kafka'));
+    }
+
     if (checks.length === 0) {
       checks.push(() => Promise.resolve({ app: { status: 'up' } }));
     }
@@ -49,10 +61,31 @@ export class HealthController {
   @Get('ready')
   @HealthCheck()
   async readiness(): Promise<HealthCheckResult> {
-    return this.health.check([
+    const checks: Array<() => Promise<HealthIndicatorResult>> = [
       () => this.disk.checkStorage('disk', { path: '/', thresholdPercent: 0.9 }),
       () => this.memory.checkHeap('memory_heap', this.options?.memoryThresholdMB ?? 150),
-      ...(this.options?.enableDb && this.db ? [() => this.db.pingCheck('database')] : []),
+    ];
+
+    if (this.options?.enableDb && this.db) {
+      checks.push(() => this.db.pingCheck('database'));
+    }
+
+    if (this.options?.enableRedis && this.redis) {
+      checks.push(() => this.redis.isHealthy('redis'));
+    }
+
+    if (this.options?.enableKafka && this.kafka) {
+      checks.push(() => this.kafka.isHealthy('kafka'));
+    }
+
+    return this.health.check(checks);
+  }
+
+  @Get('live')
+  @HealthCheck()
+  async liveness(): Promise<HealthCheckResult> {
+    return this.health.check([
+      () => this.memory.checkHeap('memory_heap', this.options?.memoryThresholdMB ?? 150),
     ]);
   }
 }

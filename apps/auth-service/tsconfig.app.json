@@ -22,6 +22,9 @@
   ],
   "references": [
     {
+      "path": "../../libs/shared/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/modules/auth/tsconfig.lib.json"
     },
     {
