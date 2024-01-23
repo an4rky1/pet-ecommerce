@@ -1,5 +1,5 @@
 export const DB_TYPE = (process.env.DB_TYPE as 'typeorm' | 'drizzle') ?? 'typeorm';
-export const USER_DB_URL = process.env.USER_DB_URL ?? 'postgresql://postgres:postgres@localhost:5432/user_db';
+export const USER_DB_URL = process.env.USER_DB_URL;
 export const USER_DB_POOL_SIZE = Number(process.env.USER_DB_POOL_SIZE) || 10;
 
 export const GRPC_URL = process.env.GRPC_URL ?? 'localhost:50052';

@@ -37,13 +37,17 @@ const { UserEntity, ProfileEntity, UserSettingsEntity } = UserEntities;
       schema: userEnvSchema,
     }),
     GraphQLSubgraphModule.forRoot(),
-    DatabaseModule.forRoot({
-      type: DB_TYPE,
-      url: USER_DB_URL,
-      entities: [UserEntity, ProfileEntity, UserSettingsEntity],
-      synchronize: process.env.NODE_ENV === 'development',
-      logging: process.env.NODE_ENV === 'development',
-    }),
+    DatabaseModule.forRoot(
+      USER_DB_URL
+        ? {
+            type: DB_TYPE,
+            url: USER_DB_URL,
+            entities: [UserEntity, ProfileEntity, UserSettingsEntity],
+            synchronize: process.env.NODE_ENV === 'development',
+            logging: false,
+          }
+        : undefined,
+    ),
     GrpcModule.forServer({
       package: 'user',
       protoPath: GRPC_PROTO_PATH,

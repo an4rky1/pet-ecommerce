@@ -11,7 +11,10 @@ async function bootstrap() {
   const restPath = config.get('GATEWAY_REST_PATH') ?? 'api';
 
   app.setGlobalPrefix(restPath);
-  app.enableCors();
+  app.enableCors({
+    origin: process.env.CORS_ORIGIN ?? 'http://localhost:4200',
+    credentials: true,
+  });
   app.useGlobalInterceptors(new CorrelationIdInterceptor());
 
   await app.listen(port);

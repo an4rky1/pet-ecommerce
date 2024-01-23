@@ -1,5 +1,5 @@
 export const DB_TYPE = (process.env.DB_TYPE as 'typeorm' | 'drizzle') ?? 'typeorm';
-export const AUTH_DB_URL = process.env.AUTH_DB_URL ?? 'postgresql://postgres:postgres@localhost:5432/auth_db';
+export const AUTH_DB_URL = process.env.AUTH_DB_URL;
 export const AUTH_DB_POOL_SIZE = Number(process.env.AUTH_DB_POOL_SIZE) || 10;
 
 export const JWT_SECRET = process.env.AUTH_JWT_SECRET ?? 'change-me';

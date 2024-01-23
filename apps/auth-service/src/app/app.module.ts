@@ -37,13 +37,17 @@ const { UserCredentialsEntity, SessionEntity, TokenEntity } = AuthEntities;
       schema: authEnvSchema,
     }),
     GraphQLSubgraphModule.forRoot(),
-    DatabaseModule.forRoot({
-      type: DB_TYPE,
-      url: AUTH_DB_URL,
-      entities: [UserCredentialsEntity, SessionEntity, TokenEntity],
-      synchronize: process.env.NODE_ENV === 'development',
-      logging: process.env.NODE_ENV === 'development',
-    }),
+    DatabaseModule.forRoot(
+      AUTH_DB_URL
+        ? {
+            type: DB_TYPE,
+            url: AUTH_DB_URL,
+            entities: [UserCredentialsEntity, SessionEntity, TokenEntity],
+            synchronize: process.env.NODE_ENV === 'development',
+            logging: false,
+          }
+        : undefined,
+    ),
     GrpcModule.forServer({
       package: 'auth',
       protoPath: GRPC_PROTO_PATH,
