@@ -2,34 +2,27 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
 import { ConfigService, buildGrpcServerOptions, CorrelationIdInterceptor } from '@org/core';
-import { GRPC_URL } from './app/app.constants';
+import { PORT, ENV, GRPC } from '@org/shared';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-
   const config = app.get(ConfigService);
-  const port = config.get('USER_PORT') ?? 3002;
-  const restPath = config.get('GATEWAY_REST_PATH') ?? 'api';
+  const port = config.get('USER_PORT') ?? PORT.USER;
+  const restPath = config.get('GATEWAY_REST_PATH') ?? ENV.REST_PATH;
 
   app.setGlobalPrefix(restPath);
-  app.enableCors();
+  app.enableCors({ origin: `http://localhost:${PORT.WEB}`, credentials: true });
   app.useGlobalInterceptors(new CorrelationIdInterceptor());
 
   app.connectMicroservice(buildGrpcServerOptions({
-    package: 'user',
-    protoPath: 'libs/contracts/proto/user.proto',
-    url: GRPC_URL,
+    package: GRPC.USER_PACKAGE,
+    protoPath: GRPC.USER_PROTO,
+    url: `0.0.0.0:${PORT.GRPC_USER}`,
   }));
 
   await app.startAllMicroservices();
-
   await app.listen(port);
-  Logger.log(
-    `🚀 User Service is running on: http://localhost:${port}/${restPath}`,
-  );
-  Logger.log(
-    `📡 User gRPC server is running on: ${GRPC_URL}`,
-  );
+  Logger.log(`🚀 User → http://localhost:${port}/${restPath} | gRPC :${PORT.GRPC_USER}`);
 }
 
 bootstrap();
