@@ -38,7 +38,6 @@ export const APP = {
   NAME: 'org-saas',
   VERSION: '1.0.0',
   GRAPH_NAME: 'api-saas',
-  APOLLO_KEY: '',
   CORS_ORIGIN: `http://localhost:${PORT.WEB}`,
   API_URL: `http://localhost:${PORT.GATEWAY}/${ENV.REST_PATH}`,
 } as const
@@ -50,6 +49,13 @@ export const GRPC = {
   USER_PACKAGE: 'user',
   USER_PROTO: `${ENV.GRPC_PROTO_PATH}/user.proto`,
   USER_URL: `localhost:${PORT.GRPC_USER}`,
+} as const
+
+export const SUBGRAPH = {
+  AUTH_URL: `http://localhost:${PORT.AUTH}${ENV.GRAPHQL_PATH}`,
+  USER_URL: `http://localhost:${PORT.USER}${ENV.GRAPHQL_PATH}`,
+  AUTH_NAME: 'auth',
+  USER_NAME: 'user',
 } as const
 
 export function getEnv(key: keyof typeof ENV): string {

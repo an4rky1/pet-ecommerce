@@ -10,14 +10,12 @@ import {
 } from '@org/core';
 import { GatewayModule } from '@org/gateway';
 import { gatewayEnvSchema } from '../env.schema';
-import { PORT, ENV, GRPC, APP } from '@org/shared';
+import { PORT, ENV, GRPC } from '@org/shared';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ envFilePath: '../../.env', schema: gatewayEnvSchema }),
-    GraphQLGatewayModule.forRoot({
-      server: { introspection: true },
-    }),
+    GraphQLGatewayModule.forRoot(),
     HttpModule.forRoot({ timeout: 5000, retries: 3 }),
     HealthModule.forRoot({ enableDisk: true, enableMemory: true, enableRedis: true, enableKafka: true, memoryThresholdMB: 200 }),
     GrpcModule.forClient({

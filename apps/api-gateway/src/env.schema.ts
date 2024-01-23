@@ -15,9 +15,8 @@ export const gatewayEnvSchema = baseEnvSchema.extend({
   KAFKA_BROKERS: z.string().default('localhost:9092'),
   KAFKA_CLIENT_ID: z.string().default('api-gateway'),
   KAFKA_GROUP_ID: z.string().default('api-gateway-group'),
-  APOLLO_GRAPH_NAME: z.string().default('org-graph'),
-  APOLLO_SUBGRAPH_URL_AUTH: z.string().default('http://localhost:3001/graphql'),
-  APOLLO_SUBGRAPH_URL_USER: z.string().default('http://localhost:3002/graphql'),
+  APOLLO_GRAPH_REF: z.string().default('api-saas@current'),
+  APOLLO_KEY: z.string().optional(),
 });
 
 export type GatewayEnvConfig = z.infer<typeof gatewayEnvSchema>;

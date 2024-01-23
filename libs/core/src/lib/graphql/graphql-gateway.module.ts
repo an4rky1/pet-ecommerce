@@ -12,18 +12,16 @@ import {
 @Module({})
 export class GraphQLGatewayModule {
   static forRoot(options?: GraphQLGatewayModuleOptions): DynamicModule {
-    const subgraphEndpoints = options?.subgraphs?.map((s) => s.url) ?? [];
-
     const driverConfig: ApolloGatewayDriverConfig = {
       gateway: {
-        supergraphSdl: subgraphEndpoints.length > 0
-          ? {
-              type: 'url' as const,
-              url: subgraphEndpoints,
-            }
-          : true,
+        supergraphSdl: {
+          type: 'managed-federation' as const,
+        },
       },
-      server: options?.server,
+      server: {
+        ...options?.server,
+        plugins: options?.server?.plugins ?? [],
+      },
     };
 
     return {
@@ -32,6 +30,10 @@ export class GraphQLGatewayModule {
         GraphQLModule.forRoot<ApolloGatewayDriverConfig>({
           driver: ApolloGatewayDriver,
           ...driverConfig,
+          apollo: {
+            key: process.env.APOLLO_KEY ?? '',
+            graphRef: process.env.APOLLO_GRAPH_REF ?? 'api-saas@current',
+          },
         }),
       ],
       providers: [

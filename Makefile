@@ -58,3 +58,21 @@ help:
 	@echo "  make redis-cli      - Open redis-cli"
 	@echo "  make kafka-topics   - List Kafka topics"
 	@echo "  make build-all      - Build all projects"
+	@echo "  make publish-auth   - Publish auth subgraph to Apollo Studio"
+	@echo "  make publish-user   - Publish user subgraph to Apollo Studio"
+	@echo "  make publish-all    - Publish all subgraphs to Apollo Studio"
+
+## Apollo Subgraph Publishing
+publish-auth:
+	APOLLO_KEY=$$APOLLO_KEY rover subgraph publish api-saas@current \
+		--schema libs/contracts/gql/auth.graphql \
+		--name auth \
+		--routing-url http://localhost:3001/graphql
+
+publish-user:
+	APOLLO_KEY=$$APOLLO_KEY rover subgraph publish api-saas@current \
+		--schema libs/contracts/gql/user.graphql \
+		--name user \
+		--routing-url http://localhost:3002/graphql
+
+publish-all: publish-auth publish-user
