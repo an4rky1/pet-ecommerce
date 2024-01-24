@@ -1,5 +1,5 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
-import { GrpcClientService } from '@org/core';
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
+import { ClientGrpc } from '@nestjs/microservices';
 import { Observable } from 'rxjs';
 
 export interface GrpcUser {
@@ -18,33 +18,43 @@ export interface GrpcListUsersResult {
   limit: number;
 }
 
+interface UserServiceClient {
+  GetUser: (data: { email: string }) => Observable<GrpcUser>;
+  GetUserById: (data: { id: string }) => Observable<GrpcUser>;
+  UpdateUser: (data: { id: string; name?: string; email?: string; avatar?: string }) => Observable<GrpcUser>;
+  DeleteUser: (data: { id: string }) => Observable<{ success: boolean }>;
+  ListUsers: (data: { page: number; limit: number }) => Observable<GrpcListUsersResult>;
+}
+
 @Injectable()
 export class UserGrpcClient implements OnModuleInit {
-  private userService: Record<string, (...args: unknown[]) => unknown> = {};
+  private client: UserServiceClient;
 
-  constructor(private readonly grpcClient: GrpcClientService) {}
+  constructor(
+    @Inject('USER_SERVICE') private readonly grpc: ClientGrpc,
+  ) {}
 
   onModuleInit(): void {
-    this.userService = this.grpcClient.getService<Record<string, (...args: unknown[]) => unknown>>('UserService');
+    this.client = this.grpc.getService<UserServiceClient>('UserService');
   }
 
   getUserById(id: string): Observable<GrpcUser> {
-    return this.userService.GetUserById({ id }) as Observable<GrpcUser>;
+    return this.client.GetUserById({ id });
   }
 
   getUserByEmail(email: string): Observable<GrpcUser> {
-    return this.userService.GetUser({ email }) as Observable<GrpcUser>;
+    return this.client.GetUser({ email });
   }
 
   updateUser(id: string, data: { name?: string; email?: string; avatar?: string }): Observable<GrpcUser> {
-    return this.userService.UpdateUser({ id, ...data }) as Observable<GrpcUser>;
+    return this.client.UpdateUser({ id, ...data });
   }
 
   deleteUser(id: string): Observable<{ success: boolean }> {
-    return this.userService.DeleteUser({ id }) as Observable<{ success: boolean }>;
+    return this.client.DeleteUser({ id });
   }
 
   listUsers(page: number, limit: number): Observable<GrpcListUsersResult> {
-    return this.userService.ListUsers({ page, limit }) as Observable<GrpcListUsersResult>;
+    return this.client.ListUsers({ page, limit });
   }
 }

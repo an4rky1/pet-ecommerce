@@ -1,19 +1,12 @@
 import { z } from 'zod';
 
-export const grpcClientSchema = z.object({
+export const grpcSchema = z.object({
   GRPC_PACKAGE: z.string(),
   GRPC_PROTO_PATH: z.string(),
   GRPC_URL: z.string(),
 });
 
-export const grpcServerSchema = z.object({
-  GRPC_PACKAGE: z.string(),
-  GRPC_PROTO_PATH: z.string(),
-  GRPC_PORT: z.coerce.number(),
-});
-
-export type GrpcClientConfig = z.infer<typeof grpcClientSchema>;
-export type GrpcServerConfig = z.infer<typeof grpcServerSchema>;
+export type GrpcConfig = z.infer<typeof grpcSchema>;
 
 export interface GrpcClientOptions {
   name: string;
