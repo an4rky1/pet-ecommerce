@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Optional, Inject } from '@nestjs/common';
 import {
   HealthCheck,
   HealthCheckService,
@@ -6,9 +6,8 @@ import {
   MemoryHealthIndicator,
   HealthCheckResult,
   HealthIndicatorResult,
-  TypeOrmHealthIndicator,
 } from '@nestjs/terminus';
-import type { HealthModuleOptions } from './health.interface';
+import { HEALTH_MODULE_OPTIONS, type HealthModuleOptions } from './health.interface';
 import { RedisHealthIndicator } from './redis.health';
 import { KafkaHealthIndicator } from './kafka.health';
 
@@ -18,10 +17,9 @@ export class HealthController {
     private readonly health: HealthCheckService,
     private readonly disk: DiskHealthIndicator,
     private readonly memory: MemoryHealthIndicator,
-    private readonly options?: HealthModuleOptions,
-    private readonly db?: TypeOrmHealthIndicator,
-    private readonly redis?: RedisHealthIndicator,
-    private readonly kafka?: KafkaHealthIndicator,
+    @Optional() private readonly redis?: RedisHealthIndicator,
+    @Optional() private readonly kafka?: KafkaHealthIndicator,
+    @Optional() @Inject(HEALTH_MODULE_OPTIONS) private readonly options?: HealthModuleOptions,
   ) {}
 
   @Get()
@@ -37,10 +35,6 @@ export class HealthController {
       checks.push(() =>
         this.memory.checkHeap('memory_heap', this.options.memoryThresholdMB ?? 150),
       );
-    }
-
-    if (this.options?.enableDb && this.db) {
-      checks.push(() => this.db.pingCheck('database'));
     }
 
     if (this.options?.enableRedis && this.redis) {
@@ -65,10 +59,6 @@ export class HealthController {
       () => this.disk.checkStorage('disk', { path: '/', thresholdPercent: 0.9 }),
       () => this.memory.checkHeap('memory_heap', this.options?.memoryThresholdMB ?? 150),
     ];
-
-    if (this.options?.enableDb && this.db) {
-      checks.push(() => this.db.pingCheck('database'));
-    }
 
     if (this.options?.enableRedis && this.redis) {
       checks.push(() => this.redis.isHealthy('redis'));

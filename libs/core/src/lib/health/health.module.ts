@@ -1,5 +1,5 @@
 import { DynamicModule, Module } from '@nestjs/common';
-import { TerminusModule, TypeOrmHealthIndicator } from '@nestjs/terminus';
+import { TerminusModule } from '@nestjs/terminus';
 import { HealthController } from './health.controller';
 import { RedisHealthIndicator } from './redis.health';
 import { KafkaHealthIndicator } from './kafka.health';
@@ -15,7 +15,6 @@ export class HealthModule {
           enableDisk: options?.enableDisk ?? true,
           enableMemory: options?.enableMemory ?? true,
           memoryThresholdMB: options?.memoryThresholdMB ?? 150,
-          enableDb: options?.enableDb ?? false,
           enableRedis: options?.enableRedis ?? false,
           enableKafka: options?.enableKafka ?? false,
           ...options,
@@ -29,10 +28,6 @@ export class HealthModule {
 
     if (options?.enableKafka) {
       providers.push(KafkaHealthIndicator);
-    }
-
-    if (options?.enableDb) {
-      providers.push(TypeOrmHealthIndicator);
     }
 
     return {

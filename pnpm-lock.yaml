@@ -17,12 +17,15 @@ importers:
       '@apollo/subgraph':
         specifier: ^2.13.3
         version: 2.13.3(graphql@16.13.2)
+      '@as-integrations/express5':
+        specifier: ^1.1.2
+        version: 1.1.2(@apollo/server@5.5.0(graphql@16.13.2))(express@5.2.1)
       '@grpc/grpc-js':
         specifier: ^1.14.3
         version: 1.14.3
       '@nestjs/apollo':
         specifier: ^13.2.4
-        version: 13.2.4(@apollo/gateway@2.13.3(encoding@0.1.13)(graphql@16.13.2))(@apollo/server@5.5.0(graphql@16.13.2))(@apollo/subgraph@2.13.3(graphql@16.13.2))(@nestjs/common@11.1.18(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.18)(@nestjs/graphql@13.2.4(@apollo/subgraph@2.13.3(graphql@16.13.2))(@nestjs/common@11.1.18(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.18)(graphql@16.13.2)(reflect-metadata@0.1.14))(graphql@16.13.2)
+        version: 13.2.4(@apollo/gateway@2.13.3(encoding@0.1.13)(graphql@16.13.2))(@apollo/server@5.5.0(graphql@16.13.2))(@apollo/subgraph@2.13.3(graphql@16.13.2))(@as-integrations/express5@1.1.2(@apollo/server@5.5.0(graphql@16.13.2))(express@5.2.1))(@nestjs/common@11.1.18(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.18)(@nestjs/graphql@13.2.4(@apollo/subgraph@2.13.3(graphql@16.13.2))(@nestjs/common@11.1.18(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.18)(graphql@16.13.2)(reflect-metadata@0.1.14))(graphql@16.13.2)
       '@nestjs/axios':
         specifier: ^4.0.1
         version: 4.0.1(@nestjs/common@11.1.18(reflect-metadata@0.1.14)(rxjs@7.8.2))(axios@1.14.0)(rxjs@7.8.2)
@@ -607,6 +610,13 @@ packages:
 
   '@apollographql/graphql-playground-html@1.6.29':
     resolution: {integrity: sha512-xCcXpoz52rI4ksJSdOCxeOCn2DLocxwHf9dVT/Q90Pte1LX+LY+91SFtJF3KXVHH8kEin+g1KKCQPKBjZJfWNA==}
+
+  '@as-integrations/express5@1.1.2':
+    resolution: {integrity: sha512-BxfwtcWNf2CELDkuPQxi5Zl3WqY/dQVJYafeCBOGoFQjv5M0fjhxmAFZ9vKx/5YKKNeok4UY6PkFbHzmQrdxIA==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@apollo/server': ^4.0.0 || ^5.0.0
+      express: ^5.0.0
 
   '@asamuzakjp/css-color@3.2.0':
     resolution: {integrity: sha512-K1A6z8tS3XsmCMM86xoWdn7Fkdn9m6RSVtocUrJYIwZnFVkng/PvkEoWtOWmP+Scc6saYWHWZYbndEEXxl24jw==}
@@ -9723,6 +9733,11 @@ snapshots:
     dependencies:
       xss: 1.0.15
 
+  '@as-integrations/express5@1.1.2(@apollo/server@5.5.0(graphql@16.13.2))(express@5.2.1)':
+    dependencies:
+      '@apollo/server': 5.5.0(graphql@16.13.2)
+      express: 5.2.1
+
   '@asamuzakjp/css-color@3.2.0':
     dependencies:
       '@csstools/css-calc': 2.1.4(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)
@@ -11498,7 +11513,7 @@ snapshots:
       '@tybys/wasm-util': 0.10.1
     optional: true
 
-  '@nestjs/apollo@13.2.4(@apollo/gateway@2.13.3(encoding@0.1.13)(graphql@16.13.2))(@apollo/server@5.5.0(graphql@16.13.2))(@apollo/subgraph@2.13.3(graphql@16.13.2))(@nestjs/common@11.1.18(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.18)(@nestjs/graphql@13.2.4(@apollo/subgraph@2.13.3(graphql@16.13.2))(@nestjs/common@11.1.18(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.18)(graphql@16.13.2)(reflect-metadata@0.1.14))(graphql@16.13.2)':
+  '@nestjs/apollo@13.2.4(@apollo/gateway@2.13.3(encoding@0.1.13)(graphql@16.13.2))(@apollo/server@5.5.0(graphql@16.13.2))(@apollo/subgraph@2.13.3(graphql@16.13.2))(@as-integrations/express5@1.1.2(@apollo/server@5.5.0(graphql@16.13.2))(express@5.2.1))(@nestjs/common@11.1.18(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.18)(@nestjs/graphql@13.2.4(@apollo/subgraph@2.13.3(graphql@16.13.2))(@nestjs/common@11.1.18(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.18)(graphql@16.13.2)(reflect-metadata@0.1.14))(graphql@16.13.2)':
     dependencies:
       '@apollo/server': 5.5.0(graphql@16.13.2)
       '@apollo/server-plugin-landing-page-graphql-playground': 4.0.1(@apollo/server@5.5.0(graphql@16.13.2))
@@ -11512,6 +11527,7 @@ snapshots:
     optionalDependencies:
       '@apollo/gateway': 2.13.3(encoding@0.1.13)(graphql@16.13.2)
       '@apollo/subgraph': 2.13.3(graphql@16.13.2)
+      '@as-integrations/express5': 1.1.2(@apollo/server@5.5.0(graphql@16.13.2))(express@5.2.1)
 
   '@nestjs/axios@4.0.1(@nestjs/common@11.1.18(reflect-metadata@0.1.14)(rxjs@7.8.2))(axios@1.14.0)(rxjs@7.8.2)':
     dependencies:

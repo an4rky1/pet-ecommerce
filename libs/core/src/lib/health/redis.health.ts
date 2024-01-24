@@ -1,20 +1,11 @@
-import {
-  HealthCheckService,
-  DiskHealthIndicator,
-  MemoryHealthIndicator,
-  HealthIndicatorResult,
-  TypeOrmHealthIndicator,
-  HealthIndicator,
-  Injectable,
-} from '@nestjs/terminus';
-import { Inject, Injectable as NgInjectable, Optional } from '@nestjs/common';
-import { REDIS_MODULE_OPTIONS, RedisModuleOptions } from '@org/core';
+import { Injectable, Inject, Optional } from '@nestjs/common';
+import { HealthIndicator, HealthIndicatorResult } from '@nestjs/terminus';
+import { REDIS_MODULE_OPTIONS, RedisModuleOptions } from '../redis/redis.interface';
 import Redis from 'ioredis';
 
 @Injectable()
 export class RedisHealthIndicator extends HealthIndicator {
   constructor(
-    private readonly health: HealthCheckService,
     @Optional() @Inject(REDIS_MODULE_OPTIONS) private readonly opts?: RedisModuleOptions,
   ) {
     super();

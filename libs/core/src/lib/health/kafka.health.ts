@@ -1,4 +1,5 @@
-import { HealthIndicator, HealthIndicatorResult, Injectable } from '@nestjs/terminus';
+import { Injectable } from '@nestjs/common';
+import { HealthIndicator, HealthIndicatorResult } from '@nestjs/terminus';
 import { Kafka } from 'kafkajs';
 
 @Injectable()

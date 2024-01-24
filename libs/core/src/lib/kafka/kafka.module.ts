@@ -13,7 +13,11 @@ export class KafkaModule {
           provide: KAFKA_MODULE_OPTIONS,
           useValue: options,
         },
-        KafkaService,
+        {
+          provide: KafkaService,
+          useFactory: (opts: KafkaModuleOptions) => new KafkaService(opts),
+          inject: [KAFKA_MODULE_OPTIONS],
+        },
       ],
       exports: [KafkaService],
     };
