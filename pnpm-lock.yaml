@@ -312,6 +312,9 @@ importers:
       '@org/core':
         specifier: workspace:*
         version: link:../../libs/core
+      '@org/shared':
+        specifier: workspace:*
+        version: link:../../libs/shared
       reflect-metadata:
         specifier: ^0.1.14
         version: 0.1.14

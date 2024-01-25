@@ -1,5 +1,5 @@
 import { DynamicModule, Module } from '@nestjs/common';
-import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
+import { JwtModule, JwtModuleOptions, type StrinValue } from '@nestjs/jwt';
 import { KafkaService } from '@org/core';
 import { AuthService } from './application/services/auth.service';
 import { SessionService } from './application/services/session.service';
