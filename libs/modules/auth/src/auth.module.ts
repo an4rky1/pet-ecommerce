@@ -1,5 +1,5 @@
 import { DynamicModule, Module } from '@nestjs/common';
-import { JwtModule, JwtModuleOptions, type StrinValue } from '@nestjs/jwt';
+import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
 import { KafkaService } from '@org/core';
 import { AuthService } from './application/services/auth.service';
 import { SessionService } from './application/services/session.service';
@@ -48,12 +48,13 @@ export class AuthModule {
         {
           provide: AuthService,
           useFactory: (
+            credentialsRepo: CredentialsRepository,
             emitter: (
               topic: string,
               data: Record<string, unknown>
             ) => Promise<void>
-          ) => new AuthService(emitter),
-          inject: ['AUTH_EVENT_EMITTER'],
+          ) => new AuthService(credentialsRepo, emitter),
+          inject: [CredentialsRepository, 'AUTH_EVENT_EMITTER'],
         },
         SessionService,
         TokenService,

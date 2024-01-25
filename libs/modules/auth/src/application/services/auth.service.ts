@@ -1,4 +1,6 @@
 import { Injectable, Optional } from '@nestjs/common';
+import * as bcrypt from 'bcrypt';
+import { CredentialsRepository } from '../../infrastructure/repositories/credentials.repository';
 import { UserCredentials } from '../../domain/entities';
 import { LoginDto, RegisterDto, RefreshTokenDto } from '../dtos/auth.dtos';
 import { AUTH_EVENTS, AuthLoginEvent, AuthRegisterEvent } from '@org/shared';
@@ -6,23 +8,29 @@ import { AUTH_EVENTS, AuthLoginEvent, AuthRegisterEvent } from '@org/shared';
 @Injectable()
 export class AuthService {
   private eventEmitter?: (topic: string, data: Record<string, unknown>) => Promise<void>;
+  private readonly bcryptRounds = 12;
 
-  constructor(@Optional() eventEmitter?: (topic: string, data: Record<string, unknown>) => Promise<void>) {
+  constructor(
+    private readonly credentialsRepo: CredentialsRepository,
+    @Optional() eventEmitter?: (topic: string, data: Record<string, unknown>) => Promise<void>,
+  ) {
     this.eventEmitter = eventEmitter;
   }
 
   async login(dto: LoginDto & { ip?: string }): Promise<{ accessToken: string; refreshToken: string; user: UserCredentials }> {
-    const user: UserCredentials = {
-      id: '1',
-      email: dto.email,
-      passwordHash: '',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
+    const existing = await this.credentialsRepo.findByEmail(dto.email);
+    if (!existing) {
+      throw new Error('User not found');
+    }
+
+    const isPasswordValid = await bcrypt.compare(dto.password, existing.passwordHash);
+    if (!isPasswordValid) {
+      throw new Error('Invalid password');
+    }
 
     await this.emitEvent<AuthLoginEvent>(AUTH_EVENTS.LOGIN, {
-      userId: user.id,
-      email: user.email,
+      userId: existing.id,
+      email: existing.email,
       timestamp: new Date().toISOString(),
       ip: dto.ip ?? 'unknown',
     });
@@ -30,18 +38,22 @@ export class AuthService {
     return {
       accessToken: 'mock-access-token',
       refreshToken: 'mock-refresh-token',
-      user,
+      user: existing,
     };
   }
 
   async register(dto: RegisterDto): Promise<{ accessToken: string; refreshToken: string; user: UserCredentials }> {
-    const user: UserCredentials = {
-      id: '1',
+    const existing = await this.credentialsRepo.findByEmail(dto.email);
+    if (existing) {
+      throw new Error('Email already registered');
+    }
+
+    const passwordHash = await bcrypt.hash(dto.password, this.bcryptRounds);
+
+    const user = await this.credentialsRepo.create({
       email: dto.email,
-      passwordHash: '',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
+      passwordHash,
+    });
 
     await this.emitEvent<AuthRegisterEvent>(AUTH_EVENTS.REGISTER, {
       userId: user.id,
