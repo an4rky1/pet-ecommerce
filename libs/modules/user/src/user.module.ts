@@ -1,13 +1,13 @@
 import { DynamicModule, Module } from '@nestjs/common';
 import { KafkaService } from '@org/core';
-import { UserService } from '../application/services/user.service';
-import { ProfileService } from '../application/services/profile.service';
-import { SettingsService } from '../application/services/settings.service';
-import { UserController } from '../presentation/controllers/user.controller';
-import { UserGrpcController } from '../presentation/grpc/user.grpc.controller';
-import { UserResolver } from '../presentation/resolvers/user.resolver';
-import { UserMapper } from '../infrastructure/mappers/user.mapper';
-import { UserRepository } from '../infrastructure/repositories/user.repository';
+import { UserService } from './application/services/user.service';
+import { ProfileService } from './application/services/profile.service';
+import { SettingsService } from './application/services/settings.service';
+import { UserController } from './presentation/controllers/user.controller';
+import { UserGrpcController } from './presentation/grpc/user.grpc.controller';
+import { UserResolver } from './presentation/resolvers/user.resolver';
+import { UserMapper } from './infrastructure/mappers/user.mapper';
+import { UserRepository } from './infrastructure/repositories/user.repository';
 
 export interface UserModuleConfig {
   enableEvents?: boolean;
@@ -22,7 +22,8 @@ export class UserModule {
       ? {
           provide: 'USER_EVENT_EMITTER',
           useFactory: (kafka: KafkaService) => {
-            return (topic: string, data: Record<string, unknown>) => kafka.emit(topic, data);
+            return (topic: string, data: Record<string, unknown>) =>
+              kafka.emit(topic, data);
           },
           inject: [KafkaService],
         }
@@ -37,8 +38,12 @@ export class UserModule {
       providers: [
         {
           provide: UserService,
-          useFactory: (emitter: (topic: string, data: Record<string, unknown>) => Promise<void>) =>
-            new UserService(emitter),
+          useFactory: (
+            emitter: (
+              topic: string,
+              data: Record<string, unknown>
+            ) => Promise<void>
+          ) => new UserService(emitter),
           inject: ['USER_EVENT_EMITTER'],
         },
         ProfileService,

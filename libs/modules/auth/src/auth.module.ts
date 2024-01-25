@@ -1,15 +1,15 @@
 import { DynamicModule, Module } from '@nestjs/common';
-import { JwtModule, JwtModuleOptions, type StringValue } from '@nestjs/jwt';
+import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
 import { KafkaService } from '@org/core';
-import { AuthService } from '../application/services/auth.service';
-import { SessionService } from '../application/services/session.service';
-import { TokenService } from '../application/services/token.service';
-import { JwtTokenService } from '../application/services/jwt-token.service';
-import { AuthController } from '../presentation/controllers/auth.controller';
-import { AuthGrpcController } from '../presentation/grpc/auth.grpc.controller';
-import { AuthResolver } from '../presentation/resolvers/auth.resolver';
-import { JwtGuard } from '../infrastructure/guards/jwt.guard';
-import { CredentialsRepository } from '../infrastructure/repositories/credentials.repository';
+import { AuthService } from './application/services/auth.service';
+import { SessionService } from './application/services/session.service';
+import { TokenService } from './application/services/token.service';
+import { JwtTokenService } from './application/services/jwt-token.service';
+import { AuthController } from './presentation/controllers/auth.controller';
+import { AuthGrpcController } from './presentation/grpc/auth.grpc.controller';
+import { AuthResolver } from './presentation/resolvers/auth.resolver';
+import { JwtGuard } from './infrastructure/guards/jwt.guard';
+import { CredentialsRepository } from './infrastructure/repositories/credentials.repository';
 
 export interface AuthModuleConfig {
   jwtSecret: string;
@@ -23,14 +23,15 @@ export class AuthModule {
   static forRoot(config: AuthModuleConfig): DynamicModule {
     const jwtConfig: JwtModuleOptions = {
       secret: config.jwtSecret,
-      signOptions: { expiresIn: (config.jwtExpiresIn ?? '15m') as StringValue },
+      signOptions: { expiresIn: config.jwtExpiresIn ?? '15m' },
     };
 
     const eventProvider = config.enableEvents
       ? {
           provide: 'AUTH_EVENT_EMITTER',
           useFactory: (kafka: KafkaService) => {
-            return (topic: string, data: Record<string, unknown>) => kafka.emit(topic, data);
+            return (topic: string, data: Record<string, unknown>) =>
+              kafka.emit(topic, data);
           },
           inject: [KafkaService],
         }
@@ -46,8 +47,12 @@ export class AuthModule {
       providers: [
         {
           provide: AuthService,
-          useFactory: (emitter: (topic: string, data: Record<string, unknown>) => Promise<void>) =>
-            new AuthService(emitter),
+          useFactory: (
+            emitter: (
+              topic: string,
+              data: Record<string, unknown>
+            ) => Promise<void>
+          ) => new AuthService(emitter),
           inject: ['AUTH_EVENT_EMITTER'],
         },
         SessionService,
@@ -58,7 +63,14 @@ export class AuthModule {
         CredentialsRepository,
         eventProvider,
       ],
-      exports: [AuthService, SessionService, TokenService, JwtTokenService, JwtGuard, JwtModule],
+      exports: [
+        AuthService,
+        SessionService,
+        TokenService,
+        JwtTokenService,
+        JwtGuard,
+        JwtModule,
+      ],
     };
   }
 }

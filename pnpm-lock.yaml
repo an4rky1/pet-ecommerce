@@ -342,6 +342,9 @@ importers:
       '@org/core':
         specifier: workspace:*
         version: link:../../libs/core
+      '@org/shared':
+        specifier: workspace:*
+        version: link:../../libs/shared
       '@org/user':
         specifier: workspace:*
         version: link:../../libs/modules/user

@@ -1,25 +1,30 @@
-import { Entity, PrimaryGeneratedColumn, Column, UpdateDateColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  UpdateDateColumn,
+} from 'typeorm';
 
 @Entity('profiles')
 export class ProfileEntity {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
   @Column({ unique: true })
-  userId: string;
+  userId!: string;
 
   @Column({ type: 'text', default: '' })
-  bio: string;
+  bio!: string;
 
   @Column({ nullable: true })
-  website: string;
+  website!: string;
 
   @Column({ nullable: true })
-  location: string;
+  location!: string;
 
   @Column({ nullable: true })
-  avatar: string;
+  avatar!: string;
 
   @UpdateDateColumn()
-  updatedAt: Date;
+  updatedAt!: Date;
 }

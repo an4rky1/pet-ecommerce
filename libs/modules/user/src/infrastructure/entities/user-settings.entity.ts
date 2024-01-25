@@ -1,25 +1,30 @@
-import { Entity, PrimaryGeneratedColumn, Column, UpdateDateColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  UpdateDateColumn,
+} from 'typeorm';
 
 @Entity('user_settings')
 export class UserSettingsEntity {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
   @Column({ unique: true })
-  userId: string;
+  userId!: string;
 
   @Column({ default: true })
-  emailNotifications: boolean;
+  emailNotifications!: boolean;
 
   @Column({ default: false })
-  twoFactorEnabled: boolean;
+  twoFactorEnabled!: boolean;
 
   @Column({ default: 'en' })
-  language: string;
+  language!: string;
 
   @Column({ default: 'UTC' })
-  timezone: string;
+  timezone!: string;
 
   @UpdateDateColumn()
-  updatedAt: Date;
+  updatedAt!: Date;
 }
