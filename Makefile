@@ -64,15 +64,19 @@ help:
 
 ## Apollo Subgraph Publishing
 publish-auth:
-	APOLLO_KEY=$$APOLLO_KEY rover subgraph publish api-saas@current \
+	APOLLO_KEY=service:api-saas:yWodfV9TSDIgMyMIXC5OQg \
+		rover subgraph publish api-saas@current \
 		--schema libs/contracts/gql/auth.graphql \
 		--name auth \
-		--routing-url http://localhost:3001/graphql
+		--routing-url http://localhost:3001/graphql \
+		--allow-invalid-routing-url
 
 publish-user:
-	APOLLO_KEY=$$APOLLO_KEY rover subgraph publish api-saas@current \
+	APOLLO_KEY=service:api-saas:yWodfV9TSDIgMyMIXC5OQg \
+		rover subgraph publish api-saas@current \
 		--schema libs/contracts/gql/user.graphql \
 		--name user \
-		--routing-url http://localhost:3002/graphql
+		--routing-url http://localhost:3002/graphql \
+		--allow-invalid-routing-url
 
 publish-all: publish-auth publish-user
