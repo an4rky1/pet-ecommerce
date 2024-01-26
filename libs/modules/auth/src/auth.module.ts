@@ -1,6 +1,8 @@
 import { DynamicModule, Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
 import { KafkaService } from '@org/core';
+import { UserCredentialsEntity } from './infrastructure/entities';
 import { AuthService } from './application/services/auth.service';
 import { SessionService } from './application/services/session.service';
 import { TokenService } from './application/services/token.service';
@@ -42,7 +44,7 @@ export class AuthModule {
 
     return {
       module: AuthModule,
-      imports: [JwtModule.register(jwtConfig)],
+      imports: [JwtModule.register(jwtConfig), TypeOrmModule.forFeature([UserCredentialsEntity])],
       controllers: [AuthController, AuthGrpcController],
       providers: [
         {
