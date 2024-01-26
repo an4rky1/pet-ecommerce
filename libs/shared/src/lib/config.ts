@@ -16,6 +16,11 @@ export const SERVICE = {
   USER: 'user-service',
 } as const
 
+export function getEnvValue(key: string, fallback: string): string {
+  const val = process.env[key];
+  return val !== undefined ? val : fallback;
+}
+
 export const ENV = {
   DB_TYPE: 'typeorm' as const,
   AUTH_DB_URL: '',
