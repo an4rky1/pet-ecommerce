@@ -1,0 +1,8 @@
+import { Session } from '../entities';
+
+export interface ISessionRepository {
+  create(session: Session): Promise<Session>;
+  findByRefreshToken(refreshToken: string): Promise<Session | null>;
+  revoke(sessionId: string): Promise<void>;
+  revokeByUserId(userId: string): Promise<void>;
+}
