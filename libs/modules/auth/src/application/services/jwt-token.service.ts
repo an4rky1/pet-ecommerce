@@ -32,4 +32,12 @@ export class JwtTokenService {
       throw new UnauthorizedException('Invalid or expired access token');
     }
   }
+
+  verifyRefreshToken(token: string): JwtPayload {
+    try {
+      return this.jwtService.verify(token);
+    } catch {
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
+  }
 }
