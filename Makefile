@@ -24,7 +24,7 @@ user:
 	pnpm exec nx serve user-service
 
 web:
-	pnpm exec nx serve web
+	cd apps/web && pnpm dev
 
 ## Dev Tools
 db-auth-shell:
@@ -53,6 +53,7 @@ help:
 	@echo "  make gateway        - Start API Gateway dev server"
 	@echo "  make auth           - Start Auth Service dev server"
 	@echo "  make user           - Start User Service dev server"
+	@echo "  make web            - Start Next.js web dev server"
 	@echo "  make db-auth-shell  - Open psql shell to auth_db"
 	@echo "  make db-user-shell  - Open psql shell to user_db"
 	@echo "  make redis-cli      - Open redis-cli"
