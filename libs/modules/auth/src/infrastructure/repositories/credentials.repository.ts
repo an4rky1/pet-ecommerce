@@ -3,9 +3,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { UserCredentialsEntity } from '../entities';
 import { UserCredentials } from '../../domain/entities';
+import { ICredentialsRepository } from '../../domain/ports';
 
 @Injectable()
-export class CredentialsRepository {
+export class CredentialsRepository implements ICredentialsRepository {
   constructor(
     @InjectRepository(UserCredentialsEntity)
     private readonly repo: Repository<UserCredentialsEntity>,
