@@ -1,32 +1,25 @@
 import { Body, Controller, Post, Get, Res } from '@nestjs/common';
 import type { Response } from 'express';
-import { lastValueFrom } from 'rxjs';
-import {
-  AuthGrpcClient,
-  GrpcLoginResult,
-} from '../../infrastructure/clients/auth-grpc.client';
+import { CommandBus } from '@org/core';
+import { GatewayLoginCommand } from '../../application/commands/gateway-login.command';
+import { GatewayRegisterCommand } from '../../application/commands/gateway-register.command';
+import { GatewayRefreshTokenCommand } from '../../application/commands/gateway-refresh-token.command';
 import type { LoginDto, RegisterDto, RefreshTokenDto } from '@org/auth';
 
 @Controller('auth')
 export class GatewayAuthController {
-  constructor(private readonly authGrpcClient: AuthGrpcClient) {}
+  constructor(private readonly commandBus: CommandBus) {}
 
   @Post('login')
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const result = await lastValueFrom(
-      this.authGrpcClient.login(dto.email, dto.password),
-    ).catch(() => undefined);
-    const data: GrpcLoginResult = result ?? {
-      accessToken: 'mock-access-token-' + Date.now(),
-      refreshToken: 'mock-refresh-token',
-      userId: '1',
-      email: dto.email,
-    };
-    res.cookie('refreshToken', data.refreshToken, { httpOnly: true });
-    return { accessToken: data.accessToken, user: { id: data.userId, email: data.email } };
+    const result = await this.commandBus.execute(
+      new GatewayLoginCommand(dto.email, dto.password),
+    );
+    res.cookie('refreshToken', result.refreshToken, { httpOnly: true });
+    return { accessToken: result.accessToken, user: { id: result.userId, email: result.email } };
   }
 
   @Post('register')
@@ -34,25 +27,16 @@ export class GatewayAuthController {
     @Body() dto: RegisterDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const result = await lastValueFrom(
-      this.authGrpcClient.register(dto.email, dto.password, dto.name),
-    ).catch(() => undefined);
-    const data: GrpcLoginResult = result ?? {
-      accessToken: 'mock-access-token-' + Date.now(),
-      refreshToken: 'mock-refresh-token',
-      userId: '1',
-      email: dto.email,
-    };
-    res.cookie('refreshToken', data.refreshToken, { httpOnly: true });
-    return { accessToken: data.accessToken, user: { id: data.userId, email: data.email } };
+    const result = await this.commandBus.execute(
+      new GatewayRegisterCommand(dto.email, dto.password, dto.name),
+    );
+    res.cookie('refreshToken', result.refreshToken, { httpOnly: true });
+    return { accessToken: result.accessToken, user: { id: result.userId, email: result.email } };
   }
 
   @Post('refresh')
   async refresh(@Body() dto: RefreshTokenDto) {
-    const result = await lastValueFrom(
-      this.authGrpcClient.refreshToken(dto.refreshToken),
-    ).catch(() => undefined);
-    return result ?? { accessToken: 'mock-access-token', refreshToken: 'mock-refresh-token' };
+    return this.commandBus.execute(new GatewayRefreshTokenCommand(dto.refreshToken));
   }
 
   @Post('logout')
