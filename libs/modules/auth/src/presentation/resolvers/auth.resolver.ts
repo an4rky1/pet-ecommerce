@@ -1,9 +1,16 @@
 import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
-import { AuthService } from '../../application/services/auth.service';
+import { CommandBus, QueryBus } from '@org/core';
+import { LoginCommand } from '../../application/commands/login.command';
+import { RegisterCommand } from '../../application/commands/register.command';
+import { RefreshTokenCommand } from '../../application/commands/refresh-token.command';
+import { ValidateTokenQuery } from '../../application/queries/validate-token.query';
 
 @Resolver('Auth')
 export class AuthResolver {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly commandBus: CommandBus,
+    private readonly queryBus: QueryBus,
+  ) {}
 
   @Query('authMe')
   async authMe() {
@@ -12,11 +19,11 @@ export class AuthResolver {
 
   @Mutation('login')
   async login(@Args('email') email: string, @Args('password') password: string) {
-    const result = await this.authService.login({ email, password });
+    const result = await this.commandBus.execute(new LoginCommand(email, password));
     return {
       accessToken: result.accessToken,
       refreshToken: result.refreshToken,
-      user: result.user,
+      user: { id: result.userId, email: result.email },
     };
   }
 
@@ -26,17 +33,17 @@ export class AuthResolver {
     @Args('password') password: string,
     @Args('name') name: string,
   ) {
-    const result = await this.authService.register({ email, password, name });
+    const result = await this.commandBus.execute(new RegisterCommand(email, password, name));
     return {
       accessToken: result.accessToken,
       refreshToken: result.refreshToken,
-      user: result.user,
+      user: { id: result.userId, email: result.email },
     };
   }
 
   @Mutation('refreshToken')
   async refreshToken(@Args('refreshToken') refreshToken: string) {
-    return this.authService.refreshToken({ refreshToken });
+    return this.commandBus.execute(new RefreshTokenCommand(refreshToken));
   }
 
   @Mutation('logout')
