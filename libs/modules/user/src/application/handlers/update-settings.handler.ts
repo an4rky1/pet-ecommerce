@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ICommandHandler, IEventPublisher } from '@org/core';
 import { UpdateSettingsCommand } from '../commands/update-settings.command';
 import { ISettingsRepository } from '../../domain/ports';
-import { UserSettings } from '../../domain/entities';
+import { USER_EVENT_TYPES, SettingsUpdatedEvent } from '@org/contracts';
 
 export interface UpdateSettingsResult {
   id: string;
@@ -31,7 +31,7 @@ export class UpdateSettingsCommandHandler implements ICommandHandler<UpdateSetti
         twoFactorEnabled: command.twoFactorEnabled ?? false,
         language: command.language ?? 'en',
         timezone: command.timezone ?? 'UTC',
-      } as UserSettings;
+      };
     } else {
       settings.emailNotifications = command.emailNotifications ?? settings.emailNotifications;
       settings.twoFactorEnabled = command.twoFactorEnabled ?? settings.twoFactorEnabled;
@@ -41,11 +41,19 @@ export class UpdateSettingsCommandHandler implements ICommandHandler<UpdateSetti
 
     const saved = await this.settingsRepo.save(settings);
 
-    await this.eventPublisher.publish({
-      type: 'settings.updated',
+    const event: SettingsUpdatedEvent = {
+      type: USER_EVENT_TYPES.SETTINGS_UPDATED,
+      aggregateId: command.userId,
       userId: command.userId,
-      timestamp: new Date(),
-    });
+      changes: {
+        emailNotifications: saved.emailNotifications,
+        twoFactorEnabled: saved.twoFactorEnabled,
+        language: saved.language,
+        timezone: saved.timezone,
+      },
+      occurredAt: new Date().toISOString(),
+    };
+    await this.eventPublisher.publish(event);
 
     return {
       id: saved.id,

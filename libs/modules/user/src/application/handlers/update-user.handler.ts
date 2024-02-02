@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ICommandHandler, IEventPublisher } from '@org/core';
 import { UpdateUserCommand } from '../commands/update-user.command';
 import { IUserRepository } from '../../domain/ports';
+import { USER_EVENT_TYPES, UserUpdatedDomainEvent } from '@org/contracts';
 
 export interface UpdateUserResult {
   id: string;
@@ -31,12 +32,14 @@ export class UpdateUserCommandHandler implements ICommandHandler<UpdateUserComma
 
     const saved = await this.userRepo.save(user);
 
-    await this.eventPublisher.publish({
-      type: 'user.updated',
+    const event: UserUpdatedDomainEvent = {
+      type: USER_EVENT_TYPES.USER_UPDATED,
+      aggregateId: saved.id,
       userId: saved.id,
       changes: { name: saved.name, email: saved.email, avatar: saved.avatar },
-      timestamp: new Date(),
-    });
+      occurredAt: new Date().toISOString(),
+    };
+    await this.eventPublisher.publish(event);
 
     return {
       id: saved.id,

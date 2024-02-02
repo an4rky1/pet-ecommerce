@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ICommandHandler, IEventPublisher } from '@org/core';
 import { DeleteUserCommand } from '../commands/delete-user.command';
 import { IUserRepository } from '../../domain/ports';
+import { USER_EVENT_TYPES, UserDeletedDomainEvent } from '@org/contracts';
 
 @Injectable()
 export class DeleteUserCommandHandler implements ICommandHandler<DeleteUserCommand, void> {
@@ -18,10 +19,12 @@ export class DeleteUserCommandHandler implements ICommandHandler<DeleteUserComma
 
     await this.userRepo.delete(command.userId);
 
-    await this.eventPublisher.publish({
-      type: 'user.deleted',
+    const event: UserDeletedDomainEvent = {
+      type: USER_EVENT_TYPES.USER_DELETED,
+      aggregateId: command.userId,
       userId: command.userId,
-      timestamp: new Date(),
-    });
+      occurredAt: new Date().toISOString(),
+    };
+    await this.eventPublisher.publish(event);
   }
 }

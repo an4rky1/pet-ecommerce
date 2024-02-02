@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ICommandHandler, IEventPublisher } from '@org/core';
 import { UpdateProfileCommand } from '../commands/update-profile.command';
 import { IProfileRepository } from '../../domain/ports';
-import { Profile } from '../../domain/entities';
+import { USER_EVENT_TYPES, ProfileUpdatedEvent } from '@org/contracts';
 
 export interface UpdateProfileResult {
   id: string;
@@ -31,7 +31,7 @@ export class UpdateProfileCommandHandler implements ICommandHandler<UpdateProfil
         website: command.website ?? '',
         location: command.location ?? '',
         avatar: command.avatar ?? null,
-      } as Profile;
+      };
     } else {
       profile.bio = command.bio ?? profile.bio;
       profile.website = command.website ?? profile.website;
@@ -41,11 +41,19 @@ export class UpdateProfileCommandHandler implements ICommandHandler<UpdateProfil
 
     const saved = await this.profileRepo.save(profile);
 
-    await this.eventPublisher.publish({
-      type: 'profile.updated',
+    const event: ProfileUpdatedEvent = {
+      type: USER_EVENT_TYPES.PROFILE_UPDATED,
+      aggregateId: command.userId,
       userId: command.userId,
-      timestamp: new Date(),
-    });
+      changes: {
+        bio: saved.bio,
+        website: saved.website,
+        location: saved.location,
+        avatar: saved.avatar,
+      },
+      occurredAt: new Date().toISOString(),
+    };
+    await this.eventPublisher.publish(event);
 
     return {
       id: saved.id,
