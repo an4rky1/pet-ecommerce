@@ -12,15 +12,6 @@ export const DEFAULT_PORTS = {
   GRPC_USER: 50052,
 } as const;
 
-export const KAFKA_TOPICS = {
-  USER_CREATED: 'user.created',
-  USER_UPDATED: 'user.updated',
-  USER_DELETED: 'user.deleted',
-  AUTH_LOGIN: 'auth.login',
-  AUTH_LOGOUT: 'auth.logout',
-  AUTH_REFRESH: 'auth.refresh',
-} as const;
-
 export const REDIS_KEYS = {
   SESSION: (userId: string) => `session:${userId}`,
   RATE_LIMIT: (key: string) => `rate-limit:${key}`,
