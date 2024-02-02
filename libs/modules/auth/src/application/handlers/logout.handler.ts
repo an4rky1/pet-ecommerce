@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ICommandHandler, IEventPublisher } from '@org/core';
 import { LogoutCommand } from '../commands/logout.command';
 import { ISessionRepository } from '../../domain/ports';
+import { AUTH_EVENT_TYPES, UserLoggedOutEvent } from '@org/contracts';
 
 @Injectable()
 export class LogoutCommandHandler implements ICommandHandler<LogoutCommand, void> {
@@ -20,10 +21,12 @@ export class LogoutCommandHandler implements ICommandHandler<LogoutCommand, void
       await this.sessionRepo.revokeByUserId(command.userId);
     }
 
-    await this.eventPublisher.publish({
-      type: 'user.logged_out',
+    const event: UserLoggedOutEvent = {
+      type: AUTH_EVENT_TYPES.USER_LOGGED_OUT,
+      aggregateId: command.userId,
       userId: command.userId,
-      timestamp: new Date(),
-    });
+      occurredAt: new Date().toISOString(),
+    };
+    await this.eventPublisher.publish(event);
   }
 }

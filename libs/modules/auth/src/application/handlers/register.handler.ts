@@ -3,6 +3,7 @@ import * as bcrypt from 'bcrypt';
 import { ICredentialsRepository, IEventPublisher, ICommandHandler } from '@org/core';
 import { RegisterCommand } from '../commands/register.command';
 import { JwtTokenService, TokenService } from '../../application/services';
+import { AUTH_EVENT_TYPES, UserRegisteredEvent } from '@org/contracts';
 
 export interface RegisterResult {
   accessToken: string;
@@ -41,13 +42,15 @@ export class RegisterCommandHandler implements ICommandHandler<RegisterCommand, 
     const accessToken = this.jwtTokenService.generateAccessToken(user);
     const refreshToken = this.jwtTokenService.generateRefreshToken(user);
 
-    await this.eventPublisher.publish({
-      type: 'user.registered',
+    const event: UserRegisteredEvent = {
+      type: AUTH_EVENT_TYPES.USER_REGISTERED,
+      aggregateId: user.id,
       userId: user.id,
       email: user.email,
       name: command.name,
-      timestamp: new Date(),
-    });
+      occurredAt: new Date().toISOString(),
+    };
+    await this.eventPublisher.publish(event);
 
     return {
       accessToken,
