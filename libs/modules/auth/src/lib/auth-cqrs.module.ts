@@ -1,7 +1,7 @@
 import { DynamicModule, Module, Provider } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
-import { KafkaService, CommandBus, QueryBus, EventBus, IEventPublisher } from '@org/core';
+import { KafkaService, CommandBus, QueryBus, EventBus, IEventPublisher, KafkaEventPublisher } from '@org/core';
 import { UserCredentialsEntity, SessionEntity, TokenEntity } from './infrastructure/entities';
 import { AuthService } from './application/services/auth.service';
 import { SessionService } from './application/services/session.service';
@@ -39,12 +39,7 @@ export class AuthModule {
 
     const eventPublisher: Provider = {
       provide: IEventPublisher,
-      useFactory: (kafka: KafkaService) => {
-        return config.enableEvents
-          ? { publish: (event: any) => kafka.emit(event.type ?? 'unknown', event) }
-          : { publish: async () => {} };
-      },
-      inject: [KafkaService],
+      useClass: config.enableEvents ? KafkaEventPublisher : NoopEventPublisher,
     };
 
     const cqrsProviders: Provider[] = [
@@ -91,4 +86,8 @@ export class AuthModule {
       ],
     };
   }
+}
+
+class NoopEventPublisher implements IEventPublisher {
+  async publish(): Promise<void> {}
 }

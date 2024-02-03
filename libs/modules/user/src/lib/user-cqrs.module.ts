@@ -1,6 +1,6 @@
 import { DynamicModule, Module, Provider } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { KafkaService, CommandBus, QueryBus, EventBus, IEventPublisher } from '@org/core';
+import { KafkaService, CommandBus, QueryBus, EventBus, IEventPublisher, KafkaEventPublisher } from '@org/core';
 import { UserEntity, ProfileEntity, UserSettingsEntity } from './infrastructure/entities';
 import { UserController } from './presentation/controllers/user.controller';
 import { UserGrpcController } from './presentation/grpc/user.grpc.controller';
@@ -30,12 +30,7 @@ export class UserCqrsModule {
   static forRoot(config: UserModuleConfig = {}): DynamicModule {
     const eventPublisher: Provider = {
       provide: IEventPublisher,
-      useFactory: (kafka: KafkaService) => {
-        return config.enableEvents
-          ? { publish: (event: any) => kafka.emit(event.type ?? 'unknown', event) }
-          : { publish: async () => {} };
-      },
-      inject: [KafkaService],
+      useClass: config.enableEvents ? KafkaEventPublisher : NoopEventPublisher,
     };
 
     const cqrsProviders: Provider[] = [
@@ -62,4 +57,8 @@ export class UserCqrsModule {
       exports: [CommandBus, QueryBus, EventBus, UserMapper],
     };
   }
+}
+
+class NoopEventPublisher implements IEventPublisher {
+  async publish(): Promise<void> {}
 }
