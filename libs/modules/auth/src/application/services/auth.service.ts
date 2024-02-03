@@ -1,9 +1,10 @@
 import { Injectable, Optional } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { CredentialsRepository } from '../../infrastructure/repositories/credentials.repository';
+import { ICredentialsRepository } from '../../domain/ports';
 import { UserCredentials } from '../../domain/entities';
 import { LoginDto, RegisterDto, RefreshTokenDto } from '../dtos/auth.dtos';
 import { AUTH_EVENTS, AuthLoginEvent, AuthRegisterEvent } from '@org/shared';
+import { JwtTokenService } from './jwt-token.service';
 
 @Injectable()
 export class AuthService {
@@ -11,7 +12,8 @@ export class AuthService {
   private readonly bcryptRounds = 12;
 
   constructor(
-    private readonly credentialsRepo: CredentialsRepository,
+    private readonly credentialsRepo: ICredentialsRepository,
+    private readonly jwtTokenService: JwtTokenService,
     @Optional() eventEmitter?: (topic: string, data: Record<string, unknown>) => Promise<void>,
   ) {
     this.eventEmitter = eventEmitter;
@@ -36,8 +38,8 @@ export class AuthService {
     });
 
     return {
-      accessToken: 'mock-access-token',
-      refreshToken: 'mock-refresh-token',
+      accessToken: this.jwtTokenService.generateAccessToken(existing),
+      refreshToken: this.jwtTokenService.generateRefreshToken(existing),
       user: existing,
     };
   }
@@ -51,8 +53,11 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(dto.password, this.bcryptRounds);
 
     const user = await this.credentialsRepo.create({
+      id: crypto.randomUUID(),
       email: dto.email,
       passwordHash,
+      createdAt: new Date(),
+      updatedAt: new Date(),
     });
 
     await this.emitEvent<AuthRegisterEvent>(AUTH_EVENTS.REGISTER, {
@@ -63,21 +68,28 @@ export class AuthService {
     });
 
     return {
-      accessToken: 'mock-access-token',
-      refreshToken: 'mock-refresh-token',
+      accessToken: this.jwtTokenService.generateAccessToken(user),
+      refreshToken: this.jwtTokenService.generateRefreshToken(user),
       user,
     };
   }
 
   async refreshToken(dto: RefreshTokenDto): Promise<{ accessToken: string; refreshToken: string }> {
+    const payload = this.jwtTokenService.verifyRefreshToken(dto.refreshToken);
+    const user = { id: payload.sub, email: payload.email } as UserCredentials;
     return {
-      accessToken: 'mock-access-token',
-      refreshToken: 'mock-refresh-token',
+      accessToken: this.jwtTokenService.generateAccessToken(user),
+      refreshToken: this.jwtTokenService.generateRefreshToken(user),
     };
   }
 
   async validateToken(token: string): Promise<{ isValid: boolean; userId: string }> {
-    return { isValid: token.length > 0, userId: '1' };
+    try {
+      const payload = this.jwtTokenService.verifyAccessToken(token);
+      return { isValid: true, userId: payload.sub };
+    } catch {
+      return { isValid: false, userId: '' };
+    }
   }
 
   private async emitEvent<T>(topic: string, data: T): Promise<void> {

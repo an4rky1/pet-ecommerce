@@ -1,6 +1,7 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { User } from '../../domain/entities';
 import { UpdateUserDto } from '../dtos/user.dtos';
+import { IUserRepository } from '../../domain/ports';
 import { USER_EVENTS } from '@org/shared';
 
 @Injectable()
@@ -11,6 +12,7 @@ export class UserService {
   ) => Promise<void>;
 
   constructor(
+    private readonly userRepo: IUserRepository,
     @Optional()
     eventEmitter?: (
       topic: string,
@@ -21,29 +23,25 @@ export class UserService {
   }
 
   async findById(id: string): Promise<User | null> {
-    return {
-      id,
-      email: 'user@example.com',
-      name: 'Test User',
-      avatar: null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
+    return this.userRepo.findById(id);
   }
 
-  async findByEmail(_email: string): Promise<User | null> {
-    return null;
+  async findByEmail(email: string): Promise<User | null> {
+    return this.userRepo.findByEmail(email);
   }
 
   async update(id: string, dto: UpdateUserDto): Promise<User> {
-    const user: User = {
-      id,
-      email: dto.email ?? 'user@example.com',
-      name: dto.name ?? 'Test User',
-      avatar: dto.avatar ?? null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
+    const user = await this.userRepo.findById(id);
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    user.name = dto.name ?? user.name;
+    user.email = dto.email ?? user.email;
+    user.avatar = dto.avatar ?? user.avatar;
+    user.updatedAt = new Date();
+
+    const saved = await this.userRepo.save(user);
 
     await this.emitEvent(USER_EVENTS.UPDATED, {
       userId: id,
@@ -51,25 +49,28 @@ export class UserService {
       timestamp: new Date().toISOString(),
     });
 
-    return user;
+    return saved;
   }
 
   async delete(id: string): Promise<boolean> {
+    const user = await this.userRepo.findById(id);
+    if (!user) return false;
+
+    await this.userRepo.delete(id);
+
     await this.emitEvent(USER_EVENTS.DELETED, {
       userId: id,
       timestamp: new Date().toISOString(),
     });
+
     return true;
   }
 
   async list(
-    _page: number,
-    _limit: number
+    page: number,
+    limit: number
   ): Promise<{ users: User[]; total: number }> {
-    return {
-      users: [],
-      total: 0,
-    };
+    return this.userRepo.list(page, limit);
   }
 
   private async emitEvent<T>(topic: string, data: T): Promise<void> {
