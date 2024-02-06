@@ -1,8 +1,8 @@
-import { DynamicModule, Module } from '@nestjs/common';
+import { DynamicModule, Module, Provider } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
-import { KafkaService } from '@org/core';
-import { UserCredentialsEntity } from './infrastructure/entities';
+import { KafkaService, CommandBus, QueryBus, EventBus, IEventPublisher, KafkaEventPublisher } from '@org/core';
+import { UserCredentialsEntity, SessionEntity, TokenEntity } from './infrastructure/entities';
 import { AuthService } from './application/services/auth.service';
 import { SessionService } from './application/services/session.service';
 import { TokenService } from './application/services/token.service';
@@ -12,6 +12,15 @@ import { AuthGrpcController } from './presentation/grpc/auth.grpc.controller';
 import { AuthResolver } from './presentation/resolvers/auth.resolver';
 import { JwtGuard } from './infrastructure/guards/jwt.guard';
 import { CredentialsRepository } from './infrastructure/repositories/credentials.repository';
+import { SessionRepository } from './infrastructure/repositories/session.repository';
+import { TokenRepository } from './infrastructure/repositories/token.repository';
+import {
+  LoginCommandHandler,
+  RegisterCommandHandler,
+  RefreshTokenCommandHandler,
+  LogoutCommandHandler,
+  ValidateTokenQueryHandler,
+} from './application/handlers';
 
 export interface AuthModuleConfig {
   jwtSecret: string;
@@ -28,43 +37,41 @@ export class AuthModule {
       signOptions: { expiresIn: config.jwtExpiresIn ?? '15m' },
     };
 
-    const eventProvider = config.enableEvents
-      ? {
-          provide: 'AUTH_EVENT_EMITTER',
-          useFactory: (kafka: KafkaService) => {
-            return (topic: string, data: Record<string, unknown>) =>
-              kafka.emit(topic, data);
-          },
-          inject: [KafkaService],
-        }
-      : {
-          provide: 'AUTH_EVENT_EMITTER',
-          useValue: undefined,
-        };
+    const eventPublisher: Provider = {
+      provide: IEventPublisher,
+      useClass: config.enableEvents ? KafkaEventPublisher : NoopEventPublisher,
+    };
+
+    const cqrsProviders: Provider[] = [
+      CommandBus,
+      QueryBus,
+      EventBus,
+      eventPublisher,
+      LoginCommandHandler,
+      RegisterCommandHandler,
+      RefreshTokenCommandHandler,
+      LogoutCommandHandler,
+      ValidateTokenQueryHandler,
+    ];
 
     return {
       module: AuthModule,
-      imports: [JwtModule.register(jwtConfig), TypeOrmModule.forFeature([UserCredentialsEntity])],
+      imports: [
+        JwtModule.register(jwtConfig),
+        TypeOrmModule.forFeature([UserCredentialsEntity, SessionEntity, TokenEntity]),
+      ],
       controllers: [AuthController, AuthGrpcController],
       providers: [
-        {
-          provide: AuthService,
-          useFactory: (
-            credentialsRepo: CredentialsRepository,
-            emitter: (
-              topic: string,
-              data: Record<string, unknown>
-            ) => Promise<void>
-          ) => new AuthService(credentialsRepo, emitter),
-          inject: [CredentialsRepository, 'AUTH_EVENT_EMITTER'],
-        },
+        AuthService,
         SessionService,
         TokenService,
         JwtTokenService,
         AuthResolver,
         JwtGuard,
         CredentialsRepository,
-        eventProvider,
+        SessionRepository,
+        TokenRepository,
+        ...cqrsProviders,
       ],
       exports: [
         AuthService,
@@ -73,7 +80,14 @@ export class AuthModule {
         JwtTokenService,
         JwtGuard,
         JwtModule,
+        CommandBus,
+        QueryBus,
+        EventBus,
       ],
     };
   }
+}
+
+class NoopEventPublisher implements IEventPublisher {
+  async publish(): Promise<void> {}
 }

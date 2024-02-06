@@ -7,7 +7,8 @@
       "Bash(pnpm remove *)",
       "Bash(pnpm install)",
       "Bash(pnpm *)",
-      "Bash(node *)"
+      "Bash(node *)",
+      "Bash(rm *)"
     ]
   },
   "$version": 3
