@@ -1,106 +1,168 @@
-# New Nx Repository
+# SaaS Monorepo
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+Microservices SaaS platform built with NestJS, GraphQL Federation, gRPC, and CQRS pattern.
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
-
-[Learn more about this workspace setup and its capabilities](https://nx.dev/nx-api/js?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
-## Finish your Nx platform setup
-
-🚀 [Finish setting up your workspace](https://cloud.nx.app/connect/OfU8TAcyK7) to get faster builds with remote caching, distributed task execution, and self-healing CI. [Learn more about Nx Cloud](https://nx.dev/ci/intro/why-nx-cloud).
-## Generate a library
-
-```sh
-npx nx g @nx/js:lib packages/pkg1 --publishable --importPath=@my-org/pkg1
-```
-
-## Run tasks
-
-To build the library use:
-
-```sh
-npx nx build pkg1
-```
-
-To run any task with Nx use:
-
-```sh
-npx nx <target> <project-name>
-```
-
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
-
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Versioning and releasing
-
-To version and release the library use
+## Architecture
 
 ```
-npx nx release
+apps/
+  api-gateway/          # REST + GraphQL Gateway (port 3000)
+  auth-service/         # Auth gRPC server (port 3001, gRPC 50051)
+  user-service/         # User gRPC server (port 3002, gRPC 50052)
+  web/                  # Next.js frontend (port 4200)
+
+libs/
+  core/                 # Infrastructure drivers (Config, gRPC, Redis, Kafka, HTTP, GraphQL, Health, Database, CQRS)
+  shared/               # Shared utilities (constants, config helpers)
+  contracts/            # API contracts (gRPC proto, GraphQL schemas, Zod DTOs, Domain Events, Kafka Topics)
+  modules/
+    gateway/            # API Gateway controllers and gRPC clients
+    auth/               # Auth domain (CQRS + DDD)
+    user/               # User domain (CQRS + DDD)
 ```
 
-Pass `--dry-run` to see what would happen without actually releasing the library.
+### DDD + CQRS Structure
 
-[Learn more about Nx release &raquo;](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+Each domain module follows Clean Architecture:
 
-## Keep TypeScript project references up to date
+```
+domain/
+  entities/             # Domain models (interfaces)
+  value-objects/        # Value objects
+  ports/                # Repository interfaces (ports)
 
-Nx automatically updates TypeScript [project references](https://www.typescriptlang.org/docs/handbook/project-references.html) in `tsconfig.json` files to ensure they remain accurate based on your project dependencies (`import` or `require` statements). This sync is automatically done when running tasks such as `build` or `typecheck`, which require updated references to function correctly.
+application/
+  commands/             # CQRS commands
+  queries/              # CQRS queries
+  handlers/             # Command and query handlers
+  services/             # Application services
+  dtos/                 # Input validation (Zod)
 
-To manually trigger the process to sync the project graph dependencies information to the TypeScript project references, run the following command:
+infrastructure/
+  entities/             # TypeORM entities
+  repositories/         # Repository implementations (adapters)
+  migrations/           # Database migrations
+  guards/               # Auth guards
+  mappers/              # Domain <-> Entity mappers
 
-```sh
-npx nx sync
+presentation/
+  controllers/          # REST controllers
+  grpc/                 # gRPC controllers
+  resolvers/            # GraphQL resolvers
 ```
 
-You can enforce that the TypeScript project references are always in the correct state when running in CI by adding a step to your CI job configuration that runs the following command:
+### Event Flow
 
-```sh
-npx nx sync:check
+```
+Command → CommandBus → Handler → IEventPublisher.publish(DomainEvent) → KafkaEventPublisher → Kafka
 ```
 
-[Learn more about nx sync](https://nx.dev/reference/nx-commands#sync)
+Domain events are defined in `@org/contracts` with typed interfaces and Kafka topic mapping.
 
-## Nx Cloud
+## Stack
 
-Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
+- **Node.js** 22 LTS
+- **NestJS** v11
+- **TypeScript** ~5.9
+- **TypeORM** + TypeORM migrations
+- **Zod** (validation)
+- **GraphQL** (Apollo Federation v2)
+- **gRPC** (protobuf)
+- **Kafka** (event streaming)
+- **Redis** (caching, sessions)
+- **PostgreSQL** 17
+- **Next.js** 16 (React 19)
+- **bcrypt** + JWT (auth)
+- **pnpm** workspaces + **Nx**
 
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## Quick Start
 
-### Set up CI (non-Github Actions CI)
+### 1. Start infrastructure
 
-**Note:** This is only required if your CI provider is not GitHub Actions.
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
+```bash
+make infra-up
 ```
 
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+This starts PostgreSQL (auth + user), Redis, Kafka, Zookeeper, and Kafka UI.
 
-## Install Nx Console
+### 2. Install dependencies
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+```bash
+pnpm install
+```
 
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### 3. Start services
 
-## Useful links
+```bash
+make gateway    # port 3000
+make auth       # port 3001 + gRPC 50051
+make user       # port 3002 + gRPC 50052
+make web        # port 4200
+```
 
-Learn more:
+### 4. Run database migrations
 
-- [Learn more about this workspace setup](https://nx.dev/nx-api/js?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+```bash
+# Auth service
+pnpm exec nx run auth-service:typeorm migration:run
 
-And join the Nx community:
+# User service
+pnpm exec nx run user-service:typeorm migration:run
+```
 
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### 5. Test endpoints
+
+```bash
+curl http://localhost:3000/api
+curl http://localhost:3000/health
+curl http://localhost:3000/graphql
+```
+
+## Development
+
+### Run all tests
+
+```bash
+pnpm exec nx run-many --target=test --all
+```
+
+### Build all projects
+
+```bash
+make build-all
+```
+
+### Lint
+
+```bash
+pnpm exec nx run-many --target=lint --all
+```
+
+### Database shell
+
+```bash
+make db-auth-shell    # Auth DB
+make db-user-shell    # User DB
+make redis-cli        # Redis CLI
+```
+
+## Environment Variables
+
+Copy `.env.example` to `.env.development` and configure:
+
+- `APOLLO_KEY`, `APOLLO_GRAPH_REF` — Apollo Studio federation
+- `AUTH_DB_URL`, `USER_DB_URL` — PostgreSQL connection strings
+- `AUTH_JWT_SECRET` — JWT signing secret
+- `REDIS_URL` — Redis connection
+- `KAFKA_BROKERS` — Kafka brokers
+
+## Project Structure
+
+- **Domain layer** — Pure business logic, depends on nothing
+- **Application layer** — Use cases via CQRS handlers
+- **Infrastructure layer** — Adapters (TypeORM, Kafka, gRPC clients)
+- **Presentation layer** — Controllers, resolvers (thin, delegate to CQRS buses)
+
+## License
+
+MIT
