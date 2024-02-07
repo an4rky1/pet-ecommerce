@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ICommandHandler, IEventPublisher } from '@org/core';
 import { UpdateSettingsCommand } from '../commands/update-settings.command';
-import { ISettingsRepository } from '../../domain/ports';
+import type { ISettingsRepository } from '../../domain/ports';
 import { USER_EVENT_TYPES, SettingsUpdatedEvent } from '@org/contracts';
 
 export interface UpdateSettingsResult {

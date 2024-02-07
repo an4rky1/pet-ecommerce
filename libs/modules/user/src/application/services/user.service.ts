@@ -1,26 +1,11 @@
-import { Injectable, Optional } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { User } from '../../domain/entities';
 import { UpdateUserDto } from '../dtos/user.dtos';
-import { IUserRepository } from '../../domain/ports';
-import { USER_EVENTS } from '@org/shared';
+import type { IUserRepository } from '../../domain/ports';
 
 @Injectable()
 export class UserService {
-  private eventEmitter?: (
-    topic: string,
-    data: Record<string, unknown>
-  ) => Promise<void>;
-
-  constructor(
-    private readonly userRepo: IUserRepository,
-    @Optional()
-    eventEmitter?: (
-      topic: string,
-      data: Record<string, unknown>
-    ) => Promise<void>
-  ) {
-    this.eventEmitter = eventEmitter;
-  }
+  constructor(private readonly userRepo: IUserRepository) {}
 
   async findById(id: string): Promise<User | null> {
     return this.userRepo.findById(id);
@@ -43,12 +28,6 @@ export class UserService {
 
     const saved = await this.userRepo.save(user);
 
-    await this.emitEvent(USER_EVENTS.UPDATED, {
-      userId: id,
-      changes: dto,
-      timestamp: new Date().toISOString(),
-    });
-
     return saved;
   }
 
@@ -58,11 +37,6 @@ export class UserService {
 
     await this.userRepo.delete(id);
 
-    await this.emitEvent(USER_EVENTS.DELETED, {
-      userId: id,
-      timestamp: new Date().toISOString(),
-    });
-
     return true;
   }
 
@@ -71,11 +45,5 @@ export class UserService {
     limit: number
   ): Promise<{ users: User[]; total: number }> {
     return this.userRepo.list(page, limit);
-  }
-
-  private async emitEvent<T>(topic: string, data: T): Promise<void> {
-    if (this.eventEmitter) {
-      await this.eventEmitter(topic, data as Record<string, unknown>);
-    }
   }
 }

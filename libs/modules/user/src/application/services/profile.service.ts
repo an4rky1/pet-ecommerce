@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Profile } from '../../domain/entities';
 import { UpdateProfileDto } from '../dtos/user.dtos';
-import { IProfileRepository } from '../../domain/ports';
+import type { IProfileRepository } from '../../domain/ports';
 
 @Injectable()
 export class ProfileService {

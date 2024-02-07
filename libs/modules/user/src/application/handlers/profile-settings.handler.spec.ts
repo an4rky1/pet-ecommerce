@@ -1,10 +1,10 @@
 import { Test } from '@nestjs/testing';
 import { IEventPublisher } from '@org/core';
-import { IProfileRepository, ISettingsRepository } from '../../domain/ports';
-import { UpdateProfileCommandHandler, UpdateProfileResult } from '../../application/handlers/update-profile.handler';
-import { UpdateProfileCommand } from '../../application/commands/update-profile.command';
-import { UpdateSettingsCommandHandler, UpdateSettingsResult } from '../../application/handlers/update-settings.handler';
-import { UpdateSettingsCommand } from '../../application/commands/update-settings.command';
+import type { IProfileRepository, ISettingsRepository } from '../../domain/ports';
+import { UpdateProfileCommandHandler, UpdateProfileResult } from './update-profile.handler';
+import { UpdateProfileCommand } from '../commands/update-profile.command';
+import { UpdateSettingsCommandHandler, UpdateSettingsResult } from './update-settings.handler';
+import { UpdateSettingsCommand } from '../commands/update-settings.command';
 
 const mockProfileRepo: Partial<IProfileRepository> = {
   findByUserId: jest.fn(),
@@ -29,13 +29,16 @@ describe('UpdateProfileCommandHandler', () => {
     const module = await Test.createTestingModule({
       providers: [
         UpdateProfileCommandHandler,
-        { provide: IProfileRepository, useFactory: () => mockProfileRepo },
-        { provide: IEventPublisher, useFactory: () => mockEventPublisher },
+        { provide: 'IProfileRepository', useValue: mockProfileRepo },
+        { provide: IEventPublisher, useValue: mockEventPublisher },
       ],
-    }).compile();
+    })
+      .overrideProvider('IProfileRepository')
+      .useValue(mockProfileRepo)
+      .compile();
 
     handler = module.get(UpdateProfileCommandHandler);
-    profileRepo = module.get(IProfileRepository);
+    profileRepo = module.get('IProfileRepository');
     eventPublisher = module.get(IEventPublisher);
   });
 
@@ -69,7 +72,7 @@ describe('UpdateProfileCommandHandler', () => {
 
   it('should create new profile if not exists', async () => {
     jest.spyOn(profileRepo, 'findByUserId').mockResolvedValue(null);
-    jest.spyOn(profileRepo, 'save').mockImplementation((p) => Promise.resolve(p));
+    jest.spyOn(profileRepo, 'save').mockImplementation((p) => Promise.resolve(p as any));
 
     const command = new UpdateProfileCommand('user-1', 'New bio', 'https://example.com');
     const result: UpdateProfileResult = await handler.execute(command);
@@ -80,7 +83,7 @@ describe('UpdateProfileCommandHandler', () => {
 
   it('should publish ProfileUpdatedEvent', async () => {
     jest.spyOn(profileRepo, 'findByUserId').mockResolvedValue(null);
-    jest.spyOn(profileRepo, 'save').mockImplementation((p) => Promise.resolve(p));
+    jest.spyOn(profileRepo, 'save').mockImplementation((p) => Promise.resolve(p as any));
 
     const command = new UpdateProfileCommand('user-1');
     await handler.execute(command);
@@ -103,13 +106,16 @@ describe('UpdateSettingsCommandHandler', () => {
     const module = await Test.createTestingModule({
       providers: [
         UpdateSettingsCommandHandler,
-        { provide: ISettingsRepository, useFactory: () => mockSettingsRepo },
-        { provide: IEventPublisher, useFactory: () => mockEventPublisher },
+        { provide: 'ISettingsRepository', useValue: mockSettingsRepo },
+        { provide: IEventPublisher, useValue: mockEventPublisher },
       ],
-    }).compile();
+    })
+      .overrideProvider('ISettingsRepository')
+      .useValue(mockSettingsRepo)
+      .compile();
 
     handler = module.get(UpdateSettingsCommandHandler);
-    settingsRepo = module.get(ISettingsRepository);
+    settingsRepo = module.get('ISettingsRepository');
     eventPublisher = module.get(IEventPublisher);
   });
 
@@ -143,7 +149,7 @@ describe('UpdateSettingsCommandHandler', () => {
 
   it('should create new settings if not exists', async () => {
     jest.spyOn(settingsRepo, 'findByUserId').mockResolvedValue(null);
-    jest.spyOn(settingsRepo, 'save').mockImplementation((s) => Promise.resolve(s));
+    jest.spyOn(settingsRepo, 'save').mockImplementation((s) => Promise.resolve(s as any));
 
     const command = new UpdateSettingsCommand('user-1');
     const result: UpdateSettingsResult = await handler.execute(command);
@@ -155,7 +161,7 @@ describe('UpdateSettingsCommandHandler', () => {
 
   it('should publish SettingsUpdatedEvent', async () => {
     jest.spyOn(settingsRepo, 'findByUserId').mockResolvedValue(null);
-    jest.spyOn(settingsRepo, 'save').mockImplementation((s) => Promise.resolve(s));
+    jest.spyOn(settingsRepo, 'save').mockImplementation((s) => Promise.resolve(s as any));
 
     const command = new UpdateSettingsCommand('user-1');
     await handler.execute(command);

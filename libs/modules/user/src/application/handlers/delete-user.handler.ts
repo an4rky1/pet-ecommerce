@@ -1,14 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { ICommandHandler, IEventPublisher } from '@org/core';
 import { DeleteUserCommand } from '../commands/delete-user.command';
-import { IUserRepository } from '../../domain/ports';
+import type { IUserRepository } from '../../domain/ports';
 import { USER_EVENT_TYPES, UserDeletedDomainEvent } from '@org/contracts';
 
 @Injectable()
-export class DeleteUserCommandHandler implements ICommandHandler<DeleteUserCommand, void> {
+export class DeleteUserCommandHandler
+  implements ICommandHandler<DeleteUserCommand, void>
+{
   constructor(
     private readonly userRepo: IUserRepository,
-    private readonly eventPublisher: IEventPublisher,
+    private readonly eventPublisher: IEventPublisher
   ) {}
 
   async execute(command: DeleteUserCommand): Promise<void> {

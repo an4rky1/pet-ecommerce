@@ -1,10 +1,10 @@
 import { Test } from '@nestjs/testing';
 import { IEventPublisher } from '@org/core';
-import { IUserRepository } from '../../domain/ports';
-import { UpdateUserCommandHandler, UpdateUserResult } from '../../application/handlers/update-user.handler';
-import { UpdateUserCommand } from '../../application/commands/update-user.command';
-import { DeleteUserCommandHandler } from '../../application/handlers/delete-user.handler';
-import { DeleteUserCommand } from '../../application/commands/delete-user.command';
+import type { IUserRepository } from '../../domain/ports';
+import { UpdateUserCommandHandler, UpdateUserResult } from './update-user.handler';
+import { UpdateUserCommand } from '../commands/update-user.command';
+import { DeleteUserCommandHandler } from './delete-user.handler';
+import { DeleteUserCommand } from '../commands/delete-user.command';
 
 const mockUserRepo: Partial<IUserRepository> = {
   findById: jest.fn(),
@@ -25,13 +25,16 @@ describe('UpdateUserCommandHandler', () => {
     const module = await Test.createTestingModule({
       providers: [
         UpdateUserCommandHandler,
-        { provide: IUserRepository, useFactory: () => mockUserRepo },
-        { provide: IEventPublisher, useFactory: () => mockEventPublisher },
+        { provide: 'IUserRepository', useValue: mockUserRepo },
+        { provide: IEventPublisher, useValue: mockEventPublisher },
       ],
-    }).compile();
+    })
+      .overrideProvider('IUserRepository')
+      .useValue(mockUserRepo)
+      .compile();
 
     handler = module.get(UpdateUserCommandHandler);
-    userRepo = module.get(IUserRepository);
+    userRepo = module.get('IUserRepository');
     eventPublisher = module.get(IEventPublisher);
   });
 
@@ -111,13 +114,16 @@ describe('DeleteUserCommandHandler', () => {
     const module = await Test.createTestingModule({
       providers: [
         DeleteUserCommandHandler,
-        { provide: IUserRepository, useFactory: () => mockUserRepo },
-        { provide: IEventPublisher, useFactory: () => mockEventPublisher },
+        { provide: 'IUserRepository', useValue: mockUserRepo },
+        { provide: IEventPublisher, useValue: mockEventPublisher },
       ],
-    }).compile();
+    })
+      .overrideProvider('IUserRepository')
+      .useValue(mockUserRepo)
+      .compile();
 
     handler = module.get(DeleteUserCommandHandler);
-    userRepo = module.get(IUserRepository);
+    userRepo = module.get('IUserRepository');
     eventPublisher = module.get(IEventPublisher);
   });
 

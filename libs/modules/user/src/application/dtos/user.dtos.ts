@@ -2,15 +2,15 @@ import { z } from 'zod';
 
 export const updateUserDtoSchema = z.object({
   name: z.string().min(2).max(100).optional(),
-  email: z.string().email({ message: 'Invalid email' }).optional(),
-  avatar: z.string().url({ message: 'Invalid URL' }).optional().nullable(),
+  email: z.string().email().optional(),
+  avatar: z.string().url().optional().nullable(),
 });
 
 export const updateProfileDtoSchema = z.object({
   bio: z.string().max(500).optional(),
-  website: z.string().url({ message: 'Invalid URL' }).optional(),
+  website: z.string().url().optional(),
   location: z.string().max(100).optional(),
-  avatar: z.string().url({ message: 'Invalid URL' }).optional().nullable(),
+  avatar: z.string().url().optional().nullable(),
 });
 
 export const updateSettingsDtoSchema = z.object({

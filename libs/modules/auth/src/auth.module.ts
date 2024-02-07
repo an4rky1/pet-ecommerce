@@ -54,7 +54,7 @@ export class AuthModule {
       imports: [
         JwtModule.register({
           secret: config.jwtSecret,
-          signOptions: { expiresIn: config.jwtExpiresIn },
+          signOptions: { expiresIn: (config.jwtExpiresIn ?? '15m') as any },
         }),
         TypeOrmModule.forFeature([UserCredentialsEntity, SessionEntity, TokenEntity]),
       ],
@@ -87,5 +87,7 @@ export class AuthModule {
 }
 
 class NoopEventPublisher implements IEventPublisher {
-  async publish(): Promise<void> {}
+  async publish(_event: Record<string, unknown>): Promise<void> {
+    // no-op
+  }
 }

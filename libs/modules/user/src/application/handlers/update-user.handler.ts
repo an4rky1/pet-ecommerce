@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ICommandHandler, IEventPublisher } from '@org/core';
 import { UpdateUserCommand } from '../commands/update-user.command';
-import { IUserRepository } from '../../domain/ports';
+import type { IUserRepository } from '../../domain/ports';
 import { USER_EVENT_TYPES, UserUpdatedDomainEvent } from '@org/contracts';
 
 export interface UpdateUserResult {

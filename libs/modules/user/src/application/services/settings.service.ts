@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { UserSettings } from '../../domain/entities';
 import { UpdateSettingsDto } from '../dtos/user.dtos';
-import { ISettingsRepository } from '../../domain/ports';
+import type { ISettingsRepository } from '../../domain/ports';
 
 @Injectable()
 export class SettingsService {
@@ -24,8 +24,10 @@ export class SettingsService {
         timezone: dto.timezone ?? 'UTC',
       };
     } else {
-      settings.emailNotifications = dto.emailNotifications ?? settings.emailNotifications;
-      settings.twoFactorEnabled = dto.twoFactorEnabled ?? settings.twoFactorEnabled;
+      settings.emailNotifications =
+        dto.emailNotifications ?? settings.emailNotifications;
+      settings.twoFactorEnabled =
+        dto.twoFactorEnabled ?? settings.twoFactorEnabled;
       settings.language = dto.language ?? settings.language;
       settings.timezone = dto.timezone ?? settings.timezone;
     }

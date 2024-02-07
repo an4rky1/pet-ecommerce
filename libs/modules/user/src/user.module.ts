@@ -60,5 +60,7 @@ export class UserModule {
 }
 
 class NoopEventPublisher implements IEventPublisher {
-  async publish(): Promise<void> {}
+  async publish(_event: Record<string, unknown>): Promise<void> {
+    // no-op
+  }
 }

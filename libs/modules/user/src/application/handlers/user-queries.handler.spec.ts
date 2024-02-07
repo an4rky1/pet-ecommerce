@@ -1,11 +1,11 @@
 import { Test } from '@nestjs/testing';
-import { IUserRepository } from '../../domain/ports';
-import { GetUserByIdQueryHandler } from '../../application/handlers/get-user-by-id.handler';
-import { GetUserByIdQuery } from '../../application/queries/get-user-by-id.query';
-import { GetUserByEmailQueryHandler } from '../../application/handlers/get-user-by-email.handler';
-import { GetUserByEmailQuery } from '../../application/queries/get-user-by-email.query';
-import { ListUsersQueryHandler, ListUsersResult } from '../../application/handlers/list-users.handler';
-import { ListUsersQuery } from '../../application/queries/list-users.query';
+import type { IUserRepository } from '../../domain/ports';
+import { GetUserByIdQueryHandler } from './get-user-by-id.handler';
+import { GetUserByIdQuery } from '../queries/get-user-by-id.query';
+import { GetUserByEmailQueryHandler } from './get-user-by-email.handler';
+import { GetUserByEmailQuery } from '../queries/get-user-by-email.query';
+import { ListUsersQueryHandler, ListUsersResult } from './list-users.handler';
+import { ListUsersQuery } from '../queries/list-users.query';
 
 const mockUserRepo: Partial<IUserRepository> = {
   findById: jest.fn(),
@@ -21,12 +21,15 @@ describe('GetUserByIdQueryHandler', () => {
     const module = await Test.createTestingModule({
       providers: [
         GetUserByIdQueryHandler,
-        { provide: IUserRepository, useFactory: () => mockUserRepo },
+        { provide: 'IUserRepository', useValue: mockUserRepo },
       ],
-    }).compile();
+    })
+      .overrideProvider('IUserRepository')
+      .useValue(mockUserRepo)
+      .compile();
 
     handler = module.get(GetUserByIdQueryHandler);
-    userRepo = module.get(IUserRepository);
+    userRepo = module.get('IUserRepository');
   });
 
   it('should return user by id', async () => {
@@ -65,12 +68,15 @@ describe('GetUserByEmailQueryHandler', () => {
     const module = await Test.createTestingModule({
       providers: [
         GetUserByEmailQueryHandler,
-        { provide: IUserRepository, useFactory: () => mockUserRepo },
+        { provide: 'IUserRepository', useValue: mockUserRepo },
       ],
-    }).compile();
+    })
+      .overrideProvider('IUserRepository')
+      .useValue(mockUserRepo)
+      .compile();
 
     handler = module.get(GetUserByEmailQueryHandler);
-    userRepo = module.get(IUserRepository);
+    userRepo = module.get('IUserRepository');
   });
 
   it('should return user by email', async () => {
@@ -110,12 +116,15 @@ describe('ListUsersQueryHandler', () => {
     const module = await Test.createTestingModule({
       providers: [
         ListUsersQueryHandler,
-        { provide: IUserRepository, useFactory: () => mockUserRepo },
+        { provide: 'IUserRepository', useValue: mockUserRepo },
       ],
-    }).compile();
+    })
+      .overrideProvider('IUserRepository')
+      .useValue(mockUserRepo)
+      .compile();
 
     handler = module.get(ListUsersQueryHandler);
-    userRepo = module.get(IUserRepository);
+    userRepo = module.get('IUserRepository');
   });
 
   it('should return paginated users list', async () => {
