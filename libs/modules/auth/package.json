@@ -14,7 +14,8 @@
   },
   "dependencies": {
     "@org/core": "workspace:*",
-    "@org/shared": "workspace:*"
+    "@org/shared": "workspace:*",
+    "@org/contracts": "workspace:*"
   },
   "devDependencies": {
     "@types/express": "^5.0.6"

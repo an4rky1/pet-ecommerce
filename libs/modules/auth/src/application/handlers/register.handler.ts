@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { ICredentialsRepository, IEventPublisher, ICommandHandler } from '@org/core';
+import { IEventPublisher, ICommandHandler } from '@org/core';
 import { RegisterCommand } from '../commands/register.command';
-import { JwtTokenService, TokenService } from '../../application/services';
+import { JwtTokenService } from '../services/jwt-token.service';
+import { ICredentialsRepository } from '../../domain/ports';
 import { AUTH_EVENT_TYPES, UserRegisteredEvent } from '@org/contracts';
 
 export interface RegisterResult {
@@ -19,7 +20,6 @@ export class RegisterCommandHandler implements ICommandHandler<RegisterCommand, 
   constructor(
     private readonly credentialsRepo: ICredentialsRepository,
     private readonly jwtTokenService: JwtTokenService,
-    private readonly tokenService: TokenService,
     private readonly eventPublisher: IEventPublisher,
   ) {}
 

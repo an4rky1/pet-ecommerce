@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { Token } from '../../domain/entities';
-import { ITokenRepository } from '../../domain/ports';
 
 export interface TokenPair {
   accessToken: string;
@@ -11,7 +9,7 @@ export interface TokenPair {
 }
 
 @Injectable()
-export class TokenService implements ITokenRepository {
+export class TokenService {
   constructor(
     private readonly jwtService: JwtService,
   ) {}
@@ -33,28 +31,5 @@ export class TokenService implements ITokenRepository {
     } catch {
       throw new Error('Invalid or expired token');
     }
-  }
-
-  async generateTokenEntity(userId: string): Promise<Token> {
-    const { accessToken, refreshToken } = await this.generate(userId, '');
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 7);
-
-    return {
-      id: crypto.randomUUID(),
-      userId,
-      accessToken,
-      refreshToken,
-      expiresAt,
-      createdAt: new Date(),
-    };
-  }
-
-  async findByRefreshToken(refreshToken: string): Promise<Token | null> {
-    return null;
-  }
-
-  async revokeByUserId(userId: string): Promise<void> {
-    return;
   }
 }

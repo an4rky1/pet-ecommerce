@@ -1,9 +1,10 @@
 import { Test } from '@nestjs/testing';
 import * as bcrypt from 'bcrypt';
-import { ICredentialsRepository, IEventPublisher } from '@org/core';
-import { JwtTokenService, TokenService } from '../../application/services';
-import { LoginCommandHandler, LoginResult } from '../../application/handlers/login.handler';
-import { LoginCommand } from '../../application/commands/login.command';
+import { IEventPublisher } from '@org/core';
+import { JwtTokenService } from '../services/jwt-token.service';
+import { ICredentialsRepository } from '../../domain/ports';
+import { LoginCommandHandler, LoginResult } from './login.handler';
+import { LoginCommand } from '../commands/login.command';
 
 const mockCredentialsRepo: Partial<ICredentialsRepository> = {
   findByEmail: jest.fn(),
@@ -13,8 +14,6 @@ const mockJwtTokenService: Partial<JwtTokenService> = {
   generateAccessToken: jest.fn().mockReturnValue('mock-access-token'),
   generateRefreshToken: jest.fn().mockReturnValue('mock-refresh-token'),
 };
-
-const mockTokenService: Partial<TokenService> = {};
 
 const mockEventPublisher: Partial<IEventPublisher> = {
   publish: jest.fn(),
@@ -29,10 +28,9 @@ describe('LoginCommandHandler', () => {
     const module = await Test.createTestingModule({
       providers: [
         LoginCommandHandler,
-        { provide: ICredentialsRepository, useFactory: () => mockCredentialsRepo },
-        { provide: JwtTokenService, useFactory: () => mockJwtTokenService },
-        { provide: TokenService, useFactory: () => mockTokenService },
-        { provide: IEventPublisher, useFactory: () => mockEventPublisher },
+        { provide: ICredentialsRepository, useValue: mockCredentialsRepo },
+        { provide: JwtTokenService, useValue: mockJwtTokenService },
+        { provide: IEventPublisher, useValue: mockEventPublisher },
       ],
     }).compile();
 

@@ -1,12 +1,11 @@
 import { Test } from '@nestjs/testing';
-import * as bcrypt from 'bcrypt';
-import { ICredentialsRepository, IEventPublisher } from '@org/core';
-import { JwtTokenService, TokenService } from '../../application/services';
-import { RegisterCommandHandler, RegisterResult } from '../../application/handlers/register.handler';
-import { RegisterCommand } from '../../application/commands/register.command';
-import { LogoutCommandHandler } from '../../application/handlers/logout.handler';
-import { LogoutCommand } from '../../application/commands/logout.command';
-import { ISessionRepository } from '../../domain/ports';
+import { IEventPublisher } from '@org/core';
+import { JwtTokenService } from '../services/jwt-token.service';
+import { ICredentialsRepository, ISessionRepository } from '../../domain/ports';
+import { RegisterCommandHandler, RegisterResult } from './register.handler';
+import { RegisterCommand } from '../commands/register.command';
+import { LogoutCommandHandler } from './logout.handler';
+import { LogoutCommand } from '../commands/logout.command';
 
 const mockCredentialsRepo: Partial<ICredentialsRepository> = {
   findByEmail: jest.fn(),
@@ -37,10 +36,9 @@ describe('RegisterCommandHandler', () => {
     const module = await Test.createTestingModule({
       providers: [
         RegisterCommandHandler,
-        { provide: ICredentialsRepository, useFactory: () => mockCredentialsRepo },
-        { provide: JwtTokenService, useFactory: () => mockJwtTokenService },
-        { provide: TokenService, useFactory: () => ({}) },
-        { provide: IEventPublisher, useFactory: () => mockEventPublisher },
+        { provide: ICredentialsRepository, useValue: mockCredentialsRepo },
+        { provide: JwtTokenService, useValue: mockJwtTokenService },
+        { provide: IEventPublisher, useValue: mockEventPublisher },
       ],
     }).compile();
 
@@ -123,8 +121,8 @@ describe('LogoutCommandHandler', () => {
     const module = await Test.createTestingModule({
       providers: [
         LogoutCommandHandler,
-        { provide: ISessionRepository, useFactory: () => mockSessionRepo },
-        { provide: IEventPublisher, useFactory: () => mockEventPublisher },
+        { provide: ISessionRepository, useValue: mockSessionRepo },
+        { provide: IEventPublisher, useValue: mockEventPublisher },
       ],
     }).compile();
 
@@ -138,6 +136,8 @@ describe('LogoutCommandHandler', () => {
       id: 'session-1',
       userId: 'user-1',
       refreshToken: 'refresh-token',
+      userAgent: 'Mozilla',
+      ip: '127.0.0.1',
       expiresAt: new Date(),
       createdAt: new Date(),
     };

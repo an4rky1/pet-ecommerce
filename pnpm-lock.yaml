@@ -396,6 +396,9 @@ importers:
 
   libs/modules/auth:
     dependencies:
+      '@org/contracts':
+        specifier: workspace:*
+        version: link:../../contracts
       '@org/core':
         specifier: workspace:*
         version: link:../../core

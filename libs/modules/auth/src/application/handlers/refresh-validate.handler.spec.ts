@@ -1,10 +1,10 @@
 import { Test } from '@nestjs/testing';
 import { IEventPublisher } from '@org/core';
-import { JwtTokenService, JwtPayload } from '../../application/services';
-import { RefreshTokenCommandHandler, RefreshTokenResult } from '../../application/handlers/refresh-token.handler';
-import { RefreshTokenCommand } from '../../application/commands/refresh-token.command';
-import { ValidateTokenQueryHandler, ValidateTokenResult } from '../../application/handlers/validate-token.handler';
-import { ValidateTokenQuery } from '../../application/queries/validate-token.query';
+import { JwtTokenService } from '../services/jwt-token.service';
+import { RefreshTokenCommandHandler, RefreshTokenResult } from './refresh-token.handler';
+import { RefreshTokenCommand } from '../commands/refresh-token.command';
+import { ValidateTokenQueryHandler, ValidateTokenResult } from './validate-token.handler';
+import { ValidateTokenQuery } from '../queries/validate-token.query';
 
 const mockJwtTokenService: Partial<JwtTokenService> = {
   generateAccessToken: jest.fn().mockReturnValue('new-access-token'),
@@ -26,8 +26,8 @@ describe('RefreshTokenCommandHandler', () => {
     const module = await Test.createTestingModule({
       providers: [
         RefreshTokenCommandHandler,
-        { provide: JwtTokenService, useFactory: () => mockJwtTokenService },
-        { provide: IEventPublisher, useFactory: () => mockEventPublisher },
+        { provide: JwtTokenService, useValue: mockJwtTokenService },
+        { provide: IEventPublisher, useValue: mockEventPublisher },
       ],
     }).compile();
 
@@ -75,7 +75,7 @@ describe('ValidateTokenQueryHandler', () => {
     const module = await Test.createTestingModule({
       providers: [
         ValidateTokenQueryHandler,
-        { provide: JwtTokenService, useFactory: () => mockJwtTokenService },
+        { provide: JwtTokenService, useValue: mockJwtTokenService },
       ],
     }).compile();
 

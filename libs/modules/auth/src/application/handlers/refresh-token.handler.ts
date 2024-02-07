@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ICommandHandler, IEventPublisher } from '@org/core';
 import { RefreshTokenCommand } from '../commands/refresh-token.command';
-import { JwtTokenService } from '../../application/services';
+import { JwtTokenService } from '../services/jwt-token.service';
 import { AUTH_EVENT_TYPES, TokenRefreshedEvent } from '@org/contracts';
 
 export interface RefreshTokenResult {
@@ -19,9 +19,8 @@ export class RefreshTokenCommandHandler implements ICommandHandler<RefreshTokenC
   async execute(command: RefreshTokenCommand): Promise<RefreshTokenResult> {
     const payload = this.jwtTokenService.verifyRefreshToken(command.refreshToken);
 
-    const user = { id: payload.sub, email: payload.email } as any;
-    const accessToken = this.jwtTokenService.generateAccessToken(user);
-    const refreshToken = this.jwtTokenService.generateRefreshToken(user);
+    const accessToken = this.jwtTokenService.generateAccessToken({ id: payload.sub, email: payload.email } as any);
+    const refreshToken = this.jwtTokenService.generateRefreshToken({ id: payload.sub, email: payload.email } as any);
 
     const event: TokenRefreshedEvent = {
       type: AUTH_EVENT_TYPES.TOKEN_REFRESHED,

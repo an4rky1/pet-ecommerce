@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { IQueryHandler } from '@org/core';
 import { ValidateTokenQuery } from '../queries/validate-token.query';
-import { JwtTokenService } from '../../application/services';
+import { JwtTokenService } from '../services/jwt-token.service';
 
 export interface ValidateTokenResult {
   isValid: boolean;

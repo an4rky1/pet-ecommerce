@@ -15,11 +15,11 @@ export class SessionService {
     };
   }
 
-  async revoke(sessionId: string): Promise<boolean> {
+  async revoke(_sessionId: string): Promise<boolean> {
     return true;
   }
 
-  async findByRefreshToken(refreshToken: string): Promise<Session | null> {
+  async findByRefreshToken(_refreshToken: string): Promise<Session | null> {
     return null;
   }
 }

@@ -3,21 +3,19 @@ import * as bcrypt from 'bcrypt';
 import { ICredentialsRepository } from '../../domain/ports';
 import { UserCredentials } from '../../domain/entities';
 import { LoginDto, RegisterDto, RefreshTokenDto } from '../dtos/auth.dtos';
-import { AUTH_EVENTS, AuthLoginEvent, AuthRegisterEvent } from '@org/shared';
 import { JwtTokenService } from './jwt-token.service';
+
+export type AuthEventEmitter = (topic: string, data: Record<string, unknown>) => Promise<void>;
 
 @Injectable()
 export class AuthService {
-  private eventEmitter?: (topic: string, data: Record<string, unknown>) => Promise<void>;
   private readonly bcryptRounds = 12;
 
   constructor(
     private readonly credentialsRepo: ICredentialsRepository,
     private readonly jwtTokenService: JwtTokenService,
-    @Optional() eventEmitter?: (topic: string, data: Record<string, unknown>) => Promise<void>,
-  ) {
-    this.eventEmitter = eventEmitter;
-  }
+    @Optional() private readonly eventEmitter?: AuthEventEmitter,
+  ) {}
 
   async login(dto: LoginDto & { ip?: string }): Promise<{ accessToken: string; refreshToken: string; user: UserCredentials }> {
     const existing = await this.credentialsRepo.findByEmail(dto.email);
@@ -29,13 +27,6 @@ export class AuthService {
     if (!isPasswordValid) {
       throw new Error('Invalid password');
     }
-
-    await this.emitEvent<AuthLoginEvent>(AUTH_EVENTS.LOGIN, {
-      userId: existing.id,
-      email: existing.email,
-      timestamp: new Date().toISOString(),
-      ip: dto.ip ?? 'unknown',
-    });
 
     return {
       accessToken: this.jwtTokenService.generateAccessToken(existing),
@@ -60,13 +51,6 @@ export class AuthService {
       updatedAt: new Date(),
     });
 
-    await this.emitEvent<AuthRegisterEvent>(AUTH_EVENTS.REGISTER, {
-      userId: user.id,
-      email: user.email,
-      name: dto.name,
-      timestamp: new Date().toISOString(),
-    });
-
     return {
       accessToken: this.jwtTokenService.generateAccessToken(user),
       refreshToken: this.jwtTokenService.generateRefreshToken(user),
@@ -89,12 +73,6 @@ export class AuthService {
       return { isValid: true, userId: payload.sub };
     } catch {
       return { isValid: false, userId: '' };
-    }
-  }
-
-  private async emitEvent<T>(topic: string, data: T): Promise<void> {
-    if (this.eventEmitter) {
-      await this.eventEmitter(topic, data as Record<string, unknown>);
     }
   }
 }
