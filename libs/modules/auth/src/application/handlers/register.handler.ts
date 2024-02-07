@@ -3,7 +3,7 @@ import * as bcrypt from 'bcrypt';
 import { IEventPublisher, ICommandHandler } from '@org/core';
 import { RegisterCommand } from '../commands/register.command';
 import { JwtTokenService } from '../services/jwt-token.service';
-import { ICredentialsRepository } from '../../domain/ports';
+import type { ICredentialsRepository } from '../../domain/ports';
 import { AUTH_EVENT_TYPES, UserRegisteredEvent } from '@org/contracts';
 
 export interface RegisterResult {
@@ -14,13 +14,15 @@ export interface RegisterResult {
 }
 
 @Injectable()
-export class RegisterCommandHandler implements ICommandHandler<RegisterCommand, RegisterResult> {
+export class RegisterCommandHandler
+  implements ICommandHandler<RegisterCommand, RegisterResult>
+{
   private readonly bcryptRounds = 12;
 
   constructor(
     private readonly credentialsRepo: ICredentialsRepository,
     private readonly jwtTokenService: JwtTokenService,
-    private readonly eventPublisher: IEventPublisher,
+    private readonly eventPublisher: IEventPublisher
   ) {}
 
   async execute(command: RegisterCommand): Promise<RegisterResult> {

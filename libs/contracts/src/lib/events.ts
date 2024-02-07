@@ -1,3 +1,3 @@
-export * from './auth.events';
-export * from './user.events';
-export * from './kafka-topics';
+export * from './auth.events.js';
+export * from './user.events.js';
+export * from './kafka-topics.js';

@@ -3,8 +3,12 @@ import * as bcrypt from 'bcrypt';
 import { IEventPublisher, ICommandHandler } from '@org/core';
 import { LoginCommand } from '../commands/login.command';
 import { JwtTokenService } from '../services/jwt-token.service';
-import { ICredentialsRepository } from '../../domain/ports';
-import { AUTH_EVENT_TYPES, UserLoggedInEvent, LoginFailedEvent } from '@org/contracts';
+import type { ICredentialsRepository } from '../../domain/ports';
+import {
+  AUTH_EVENT_TYPES,
+  UserLoggedInEvent,
+  LoginFailedEvent,
+} from '@org/contracts';
 
 export interface LoginResult {
   accessToken: string;
@@ -14,23 +18,36 @@ export interface LoginResult {
 }
 
 @Injectable()
-export class LoginCommandHandler implements ICommandHandler<LoginCommand, LoginResult> {
+export class LoginCommandHandler
+  implements ICommandHandler<LoginCommand, LoginResult>
+{
   constructor(
     private readonly credentialsRepo: ICredentialsRepository,
     private readonly jwtTokenService: JwtTokenService,
-    private readonly eventPublisher: IEventPublisher,
+    private readonly eventPublisher: IEventPublisher
   ) {}
 
   async execute(command: LoginCommand): Promise<LoginResult> {
     const existing = await this.credentialsRepo.findByEmail(command.email);
     if (!existing) {
-      await this.publishLoginFailed(command.email, 'USER_NOT_FOUND', command.ip);
+      await this.publishLoginFailed(
+        command.email,
+        'USER_NOT_FOUND',
+        command.ip
+      );
       throw new Error('User not found');
     }
 
-    const isPasswordValid = await bcrypt.compare(command.password, existing.passwordHash);
+    const isPasswordValid = await bcrypt.compare(
+      command.password,
+      existing.passwordHash
+    );
     if (!isPasswordValid) {
-      await this.publishLoginFailed(command.email, 'INVALID_PASSWORD', command.ip);
+      await this.publishLoginFailed(
+        command.email,
+        'INVALID_PASSWORD',
+        command.ip
+      );
       throw new Error('Invalid password');
     }
 
@@ -56,7 +73,11 @@ export class LoginCommandHandler implements ICommandHandler<LoginCommand, LoginR
     };
   }
 
-  private async publishLoginFailed(email: string, reason: LoginFailedEvent['reason'], ip?: string) {
+  private async publishLoginFailed(
+    email: string,
+    reason: LoginFailedEvent['reason'],
+    ip?: string
+  ) {
     const event: LoginFailedEvent = {
       type: AUTH_EVENT_TYPES.LOGIN_FAILED,
       aggregateId: email,

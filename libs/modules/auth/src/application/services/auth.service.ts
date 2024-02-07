@@ -1,11 +1,9 @@
-import { Injectable, Optional } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { ICredentialsRepository } from '../../domain/ports';
+import type { ICredentialsRepository } from '../../domain/ports';
 import { UserCredentials } from '../../domain/entities';
 import { LoginDto, RegisterDto, RefreshTokenDto } from '../dtos/auth.dtos';
 import { JwtTokenService } from './jwt-token.service';
-
-export type AuthEventEmitter = (topic: string, data: Record<string, unknown>) => Promise<void>;
 
 @Injectable()
 export class AuthService {
@@ -14,16 +12,22 @@ export class AuthService {
   constructor(
     private readonly credentialsRepo: ICredentialsRepository,
     private readonly jwtTokenService: JwtTokenService,
-    @Optional() private readonly eventEmitter?: AuthEventEmitter,
   ) {}
 
-  async login(dto: LoginDto & { ip?: string }): Promise<{ accessToken: string; refreshToken: string; user: UserCredentials }> {
+  async login(dto: LoginDto & { ip?: string }): Promise<{
+    accessToken: string;
+    refreshToken: string;
+    user: UserCredentials;
+  }> {
     const existing = await this.credentialsRepo.findByEmail(dto.email);
     if (!existing) {
       throw new Error('User not found');
     }
 
-    const isPasswordValid = await bcrypt.compare(dto.password, existing.passwordHash);
+    const isPasswordValid = await bcrypt.compare(
+      dto.password,
+      existing.passwordHash
+    );
     if (!isPasswordValid) {
       throw new Error('Invalid password');
     }
@@ -35,7 +39,11 @@ export class AuthService {
     };
   }
 
-  async register(dto: RegisterDto): Promise<{ accessToken: string; refreshToken: string; user: UserCredentials }> {
+  async register(dto: RegisterDto): Promise<{
+    accessToken: string;
+    refreshToken: string;
+    user: UserCredentials;
+  }> {
     const existing = await this.credentialsRepo.findByEmail(dto.email);
     if (existing) {
       throw new Error('Email already registered');
@@ -58,7 +66,9 @@ export class AuthService {
     };
   }
 
-  async refreshToken(dto: RefreshTokenDto): Promise<{ accessToken: string; refreshToken: string }> {
+  async refreshToken(
+    dto: RefreshTokenDto
+  ): Promise<{ accessToken: string; refreshToken: string }> {
     const payload = this.jwtTokenService.verifyRefreshToken(dto.refreshToken);
     const user = { id: payload.sub, email: payload.email } as UserCredentials;
     return {
@@ -67,7 +77,9 @@ export class AuthService {
     };
   }
 
-  async validateToken(token: string): Promise<{ isValid: boolean; userId: string }> {
+  async validateToken(
+    token: string
+  ): Promise<{ isValid: boolean; userId: string }> {
     try {
       const payload = this.jwtTokenService.verifyAccessToken(token);
       return { isValid: true, userId: payload.sub };

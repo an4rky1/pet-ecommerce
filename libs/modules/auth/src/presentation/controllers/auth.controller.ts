@@ -1,5 +1,5 @@
-import { Body, Controller, Post, Get, Req, Res } from '@nestjs/common';
-import type { Request, Response } from 'express';
+import { Body, Controller, Post, Get, Res } from '@nestjs/common';
+import type { Response } from 'express';
 import { AuthService } from '../../application/services/auth.service';
 import type {
   LoginDto,

@@ -1,15 +1,13 @@
 import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
-import { CommandBus, QueryBus } from '@org/core';
+import { CommandBus } from '@org/core';
 import { LoginCommand } from '../../application/commands/login.command';
 import { RegisterCommand } from '../../application/commands/register.command';
 import { RefreshTokenCommand } from '../../application/commands/refresh-token.command';
-import { ValidateTokenQuery } from '../../application/queries/validate-token.query';
 
 @Resolver('Auth')
 export class AuthResolver {
   constructor(
     private readonly commandBus: CommandBus,
-    private readonly queryBus: QueryBus,
   ) {}
 
   @Query('authMe')
