@@ -1,6 +1,6 @@
 import { DynamicModule, Module, Provider } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
+import { JwtModule } from '@nestjs/jwt';
 import { CommandBus, QueryBus, EventBus, IEventPublisher, KafkaEventPublisher } from '@org/core';
 import { UserCredentialsEntity, SessionEntity, TokenEntity } from './infrastructure/entities';
 import { AuthService } from './application/services/auth.service';
@@ -32,13 +32,6 @@ export interface AuthModuleConfig {
 @Module({})
 export class AuthModule {
   static forRoot(config: AuthModuleConfig): DynamicModule {
-    const jwtConfig: JwtModuleOptions = {
-      secret: config.jwtSecret,
-      signOptions: {
-        expiresIn: (config.jwtExpiresIn ?? '15m') as string,
-      },
-    };
-
     const eventPublisher: Provider = {
       provide: IEventPublisher,
       useClass: config.enableEvents ? KafkaEventPublisher : NoopEventPublisher,
@@ -59,7 +52,10 @@ export class AuthModule {
     return {
       module: AuthModule,
       imports: [
-        JwtModule.register(jwtConfig),
+        JwtModule.register({
+          secret: config.jwtSecret,
+          signOptions: { expiresIn: config.jwtExpiresIn },
+        }),
         TypeOrmModule.forFeature([UserCredentialsEntity, SessionEntity, TokenEntity]),
       ],
       controllers: [AuthController, AuthGrpcController],
