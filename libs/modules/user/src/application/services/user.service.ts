@@ -1,11 +1,16 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { User } from '../../domain/entities';
 import { UpdateUserDto } from '../dtos/user.dtos';
 import type { IUserRepository } from '../../domain/ports';
+import { USER_EVENT_TYPES, UserUpdatedDomainEvent, UserDeletedDomainEvent } from '@org/contracts';
+import type { IEventPublisher } from '@org/core';
 
 @Injectable()
 export class UserService {
-  constructor(private readonly userRepo: IUserRepository) {}
+  constructor(
+    private readonly userRepo: IUserRepository,
+    @Optional() private readonly eventPublisher?: IEventPublisher,
+  ) {}
 
   async findById(id: string): Promise<User | null> {
     return this.userRepo.findById(id);
@@ -28,6 +33,17 @@ export class UserService {
 
     const saved = await this.userRepo.save(user);
 
+    if (this.eventPublisher) {
+      const event: UserUpdatedDomainEvent = {
+        type: USER_EVENT_TYPES.USER_UPDATED,
+        aggregateId: saved.id,
+        userId: saved.id,
+        changes: { name: saved.name, email: saved.email, avatar: saved.avatar },
+        occurredAt: new Date().toISOString(),
+      };
+      await this.eventPublisher.publish(event);
+    }
+
     return saved;
   }
 
@@ -36,6 +52,16 @@ export class UserService {
     if (!user) return false;
 
     await this.userRepo.delete(id);
+
+    if (this.eventPublisher) {
+      const event: UserDeletedDomainEvent = {
+        type: USER_EVENT_TYPES.USER_DELETED,
+        aggregateId: id,
+        userId: id,
+        occurredAt: new Date().toISOString(),
+      };
+      await this.eventPublisher.publish(event);
+    }
 
     return true;
   }
