@@ -9,6 +9,7 @@ import {
   HealthModule,
 } from '@org/core';
 import { UserModule } from '@org/user';
+import { NotificationModule } from '@org/notification';
 import { userEnvSchema } from '../env.schema';
 import { PORT, ENV, GRPC } from '@org/shared';
 import { UserEntities } from '@org/user';
@@ -38,6 +39,7 @@ const { UserEntity, ProfileEntity, UserSettingsEntity } = UserEntities;
     KafkaModule.forRoot({ brokers: ENV.KAFKA_BROKERS, clientId: 'user-service', groupId: ENV.KAFKA_GROUP_ID }),
     HealthModule.forRoot({ enableDisk: true, enableMemory: true, enableRedis: true, enableKafka: true, memoryThresholdMB: 150 }),
     UserModule.forRoot({ enableEvents: true }),
+    NotificationModule.forRoot({ enableEvents: true, emailProvider: 'mock', smsProvider: 'mock' }),
   ],
   controllers: [],
   providers: [],

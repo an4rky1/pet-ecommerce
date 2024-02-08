@@ -9,6 +9,7 @@ import {
   HealthModule,
 } from '@org/core';
 import { AuthModule } from '@org/auth';
+import { NotificationModule } from '@org/notification';
 import { authEnvSchema } from '../env.schema';
 import { PORT, ENV, GRPC } from '@org/shared';
 import { AuthEntities } from '@org/auth';
@@ -38,6 +39,7 @@ const { UserCredentialsEntity, SessionEntity, TokenEntity } = AuthEntities;
     KafkaModule.forRoot({ brokers: ENV.KAFKA_BROKERS, clientId: 'auth-service', groupId: ENV.KAFKA_GROUP_ID }),
     HealthModule.forRoot({ enableDisk: true, enableMemory: true, enableRedis: true, enableKafka: true, memoryThresholdMB: 150 }),
     AuthModule.forRoot({ jwtSecret: ENV.JWT_SECRET, enableEvents: true }),
+    NotificationModule.forRoot({ enableEvents: true, emailProvider: 'mock', smsProvider: 'mock' }),
   ],
   controllers: [],
   providers: [],
