@@ -1,6 +1,6 @@
 import { Test } from '@nestjs/testing';
-import { IEventPublisher } from '@org/core';
 import type { IEmailProvider, INotificationRepository } from '../../domain/ports';
+import { IEventPublisher } from '@org/core';
 import { SendWelcomeEmailCommandHandler, SendNotificationResult } from './send-welcome-email.handler';
 import { SendWelcomeEmailCommand } from '../commands/send-welcome-email.command';
 
@@ -16,6 +16,9 @@ const mockEventPublisher: Partial<IEventPublisher> = {
   publish: jest.fn(),
 };
 
+const EMAIL_PROVIDER_TOKEN = 'IEmailProvider';
+const NOTIFICATION_REPO_TOKEN = 'INotificationRepository';
+
 describe('SendWelcomeEmailCommandHandler', () => {
   let handler: SendWelcomeEmailCommandHandler;
   let emailProvider: IEmailProvider;
@@ -26,15 +29,20 @@ describe('SendWelcomeEmailCommandHandler', () => {
     const module = await Test.createTestingModule({
       providers: [
         SendWelcomeEmailCommandHandler,
-        { provide: IEmailProvider, useValue: mockEmailProvider },
-        { provide: INotificationRepository, useValue: mockNotificationRepo },
+        { provide: EMAIL_PROVIDER_TOKEN, useValue: mockEmailProvider },
+        { provide: NOTIFICATION_REPO_TOKEN, useValue: mockNotificationRepo },
         { provide: IEventPublisher, useValue: mockEventPublisher },
       ],
-    }).compile();
+    })
+      .overrideProvider(EMAIL_PROVIDER_TOKEN)
+      .useValue(mockEmailProvider)
+      .overrideProvider(NOTIFICATION_REPO_TOKEN)
+      .useValue(mockNotificationRepo)
+      .compile();
 
     handler = module.get(SendWelcomeEmailCommandHandler);
-    emailProvider = module.get(IEmailProvider);
-    notificationRepo = module.get(INotificationRepository);
+    emailProvider = module.get(EMAIL_PROVIDER_TOKEN);
+    notificationRepo = module.get(NOTIFICATION_REPO_TOKEN);
     eventPublisher = module.get(IEventPublisher);
   });
 

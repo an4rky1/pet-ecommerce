@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { ICommandHandler, IEventPublisher } from '@org/core';
 import { SendWelcomeEmailCommand } from '../commands/send-welcome-email.command';
 import type { IEmailProvider, INotificationRepository } from '../../domain/ports';
@@ -12,8 +12,8 @@ export interface SendNotificationResult {
 @Injectable()
 export class SendWelcomeEmailCommandHandler implements ICommandHandler<SendWelcomeEmailCommand, SendNotificationResult> {
   constructor(
-    private readonly emailProvider: IEmailProvider,
-    private readonly notificationRepo: INotificationRepository,
+    @Inject('IEmailProvider') private readonly emailProvider: IEmailProvider,
+    @Inject('INotificationRepository') private readonly notificationRepo: INotificationRepository,
     private readonly eventPublisher: IEventPublisher,
   ) {}
 

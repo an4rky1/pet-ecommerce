@@ -1,34 +1,39 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+} from 'typeorm';
 
 @Entity('notifications')
 export class NotificationEntity {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
   @Column()
-  userId: string;
+  userId!: string;
 
   @Column()
-  type: string;
+  type!: string;
 
   @Column()
-  channel: string;
+  channel!: string;
 
   @Column()
-  status: string;
+  status!: string;
 
   @Column()
-  subject: string;
+  subject!: string;
 
   @Column('text')
-  body: string;
+  body!: string;
 
   @Column()
-  recipient: string;
+  recipient!: string;
 
   @Column({ nullable: true })
-  sentAt: Date | null;
+  sentAt!: Date | null;
 
   @CreateDateColumn()
-  createdAt: Date;
+  createdAt!: Date;
 }

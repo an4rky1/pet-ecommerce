@@ -1,6 +1,6 @@
 import { DynamicModule, Module, Provider } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { CommandBus, KafkaService, IEventPublisher, KafkaEventPublisher } from '@org/core';
+import { CommandBus, IEventPublisher, KafkaEventPublisher } from '@org/core';
 import { NotificationEntity } from './infrastructure/entities';
 import { NotificationRepository } from './infrastructure/repositories/notification.repository';
 import { MockEmailProvider } from './infrastructure/providers/mock-email.provider';
@@ -24,12 +24,12 @@ export interface NotificationModuleConfig {
 export class NotificationModule {
   static forRoot(config: NotificationModuleConfig = {}): DynamicModule {
     const emailProvider: Provider = {
-      provide: IEmailProvider,
+      provide: 'IEmailProvider',
       useClass: config.emailProvider === 'mock' || !config.emailProvider ? MockEmailProvider : MockEmailProvider,
     };
 
     const smsProvider: Provider = {
-      provide: ISmsProvider,
+      provide: 'ISmsProvider',
       useClass: config.smsProvider === 'mock' || !config.smsProvider ? MockSmsProvider : MockSmsProvider,
     };
 
@@ -54,7 +54,7 @@ export class NotificationModule {
         emailProvider,
         smsProvider,
         NotificationRepository,
-        { provide: INotificationRepository, useClass: NotificationRepository },
+        { provide: 'INotificationRepository', useClass: NotificationRepository },
         NotificationEventConsumer,
         ...cqrsProviders,
       ],
@@ -64,5 +64,7 @@ export class NotificationModule {
 }
 
 class NoopEventPublisher implements IEventPublisher {
-  async publish(_event: Record<string, unknown>): Promise<void> {}
+  async publish(_event: Record<string, unknown>): Promise<void> {
+    // no-op
+  }
 }
