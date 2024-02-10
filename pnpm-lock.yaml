@@ -384,6 +384,9 @@ importers:
       '@org/core':
         specifier: workspace:*
         version: link:../../libs/core
+      '@org/notification':
+        specifier: workspace:*
+        version: link:../../libs/modules/notification
       '@org/shared':
         specifier: workspace:*
         version: link:../../libs/shared

@@ -12,7 +12,6 @@ import {
   SendPasswordResetCommandHandler,
   SendSmsVerificationCommandHandler,
 } from './application/handlers';
-import type { INotificationRepository, IEmailProvider, ISmsProvider } from './domain/ports';
 
 export interface NotificationModuleConfig {
   enableEvents?: boolean;

@@ -16,7 +16,7 @@ export class NotificationEventConsumer implements OnModuleInit {
   ) {}
 
   async onModuleInit(): Promise<void> {
-    this.kafka.subscribe(KAFKA_TOPICS.AUTH_USER_REGISTERED, async (data) => {
+    this.kafka.subscribe(KAFKA_TOPICS.AUTH_USER_REGISTERED, async (data: Record<string, unknown>) => {
       await this.withRetry(
         () =>
           this.commandBus.execute(
@@ -30,7 +30,7 @@ export class NotificationEventConsumer implements OnModuleInit {
       );
     });
 
-    this.kafka.subscribe(KAFKA_TOPICS.AUTH_USER_LOGGED_IN, async (data) => {
+    this.kafka.subscribe(KAFKA_TOPICS.AUTH_USER_LOGGED_IN, async (data: Record<string, unknown>) => {
       await this.withRetry(
         () =>
           this.commandBus.execute(
