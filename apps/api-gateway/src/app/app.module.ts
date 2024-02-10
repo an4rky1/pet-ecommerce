@@ -10,7 +10,7 @@ import {
 } from '@org/core';
 import { GatewayModule } from '@org/gateway';
 import { gatewayEnvSchema } from '../env.schema';
-import { PORT, ENV, GRPC } from '@org/shared';
+import { ENV, GRPC } from '@org/shared';
 
 @Module({
   imports: [

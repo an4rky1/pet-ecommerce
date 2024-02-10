@@ -89,6 +89,7 @@
     "@org/auth": "workspace:*",
     "@org/shared": "workspace:*",
     "@org/core": "workspace:*",
+    "@org/notification": "workspace:*",
     "reflect-metadata": "^0.1.14",
     "rxjs": "^7.8.2",
     "tslib": "^2.8.1"

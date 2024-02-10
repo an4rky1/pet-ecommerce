@@ -12,34 +12,36 @@ export class NotificationEventConsumer implements OnModuleInit {
 
   constructor(
     private readonly commandBus: CommandBus,
-    private readonly kafka: KafkaService,
+    private readonly kafka: KafkaService
   ) {}
 
   async onModuleInit(): Promise<void> {
     this.kafka.subscribe(KAFKA_TOPICS.AUTH_USER_REGISTERED, async (data) => {
       await this.withRetry(
-        () => this.commandBus.execute(
-          new SendWelcomeEmailCommand(
-            data.userId as string,
-            data.email as string,
-            data.name as string,
+        () =>
+          this.commandBus.execute(
+            new SendWelcomeEmailCommand(
+              data.userId as string,
+              data.email as string,
+              data.name as string
+            )
           ),
-        ),
-        'SendWelcomeEmailCommand',
+        'SendWelcomeEmailCommand'
       );
     });
 
     this.kafka.subscribe(KAFKA_TOPICS.AUTH_USER_LOGGED_IN, async (data) => {
       await this.withRetry(
-        () => this.commandBus.execute(
-          new SendLoginAlertCommand(
-            data.userId as string,
-            data.email as string,
-            data.ip as string | undefined,
-            data.userAgent as string | undefined,
+        () =>
+          this.commandBus.execute(
+            new SendLoginAlertCommand(
+              data.userId as string,
+              data.email as string,
+              data.ip as string | undefined,
+              data.userAgent as string | undefined
+            )
           ),
-        ),
-        'SendLoginAlertCommand',
+        'SendLoginAlertCommand'
       );
     });
 
@@ -49,17 +51,29 @@ export class NotificationEventConsumer implements OnModuleInit {
     ]);
   }
 
-  private async withRetry(fn: () => Promise<void>, commandName: string, retries = this.maxRetries): Promise<void> {
+  private async withRetry(
+    fn: () => Promise<void>,
+    commandName: string,
+    retries = this.maxRetries
+  ): Promise<void> {
     for (let i = 0; i < retries; i++) {
       try {
         await fn();
         return;
       } catch (error) {
-        this.logger.error(`${commandName} failed (attempt ${i + 1}/${retries}): ${error instanceof Error ? error.message : error}`);
+        this.logger.error(
+          `${commandName} failed (attempt ${i + 1}/${retries}): ${
+            error instanceof Error ? error.message : error
+          }`
+        );
         if (i === retries - 1) {
-          this.logger.error(`${commandName} failed after ${retries} retries, giving up`);
+          this.logger.error(
+            `${commandName} failed after ${retries} retries, giving up`
+          );
         }
-        await new Promise((resolve) => setTimeout(resolve, 1000 * Math.pow(2, i)));
+        await new Promise((resolve) =>
+          setTimeout(resolve, 1000 * Math.pow(2, i))
+        );
       }
     }
   }

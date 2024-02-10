@@ -29,6 +29,9 @@
     },
     {
       "path": "../../libs/core/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/modules/notification/tsconfig.lib.json"
     }
   ]
 }

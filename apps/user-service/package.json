@@ -88,6 +88,7 @@
     "@nestjs/platform-express": "^11.1.18",
     "@org/core": "workspace:*",
     "@org/user": "workspace:*",
+    "@org/notification": "workspace:*",
     "@org/shared": "workspace:*",
     "reflect-metadata": "^0.1.14",
     "rxjs": "^7.8.2",

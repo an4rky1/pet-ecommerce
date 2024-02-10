@@ -9,7 +9,7 @@ export const kafkaSchema = z.object({
 export type KafkaConfig = z.infer<typeof kafkaSchema>;
 
 export interface KafkaModuleOptions {
-  brokers: string[];
+  brokers: readonly string[];
   clientId: string;
   groupId: string;
   producer?: {
