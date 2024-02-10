@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { IEventPublisher, ICommandHandler } from '@org/core';
 import { LoginCommand } from '../commands/login.command';
 import { JwtTokenService } from '../services/jwt-token.service';
-import type { ICredentialsRepository } from '../../domain/ports';
+import { ICredentialsRepository } from '../../domain/ports';
 import {
   AUTH_EVENT_TYPES,
   UserLoggedInEvent,
@@ -22,9 +22,9 @@ export class LoginCommandHandler
   implements ICommandHandler<LoginCommand, LoginResult>
 {
   constructor(
-    private readonly credentialsRepo: ICredentialsRepository,
+    @Inject(ICredentialsRepository) private readonly credentialsRepo: ICredentialsRepository,
     private readonly jwtTokenService: JwtTokenService,
-    private readonly eventPublisher: IEventPublisher
+    @Inject(IEventPublisher) private readonly eventPublisher: IEventPublisher
   ) {}
 
   async execute(command: LoginCommand): Promise<LoginResult> {

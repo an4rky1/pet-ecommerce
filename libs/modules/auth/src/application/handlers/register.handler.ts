@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { IEventPublisher, ICommandHandler } from '@org/core';
 import { RegisterCommand } from '../commands/register.command';
 import { JwtTokenService } from '../services/jwt-token.service';
-import type { ICredentialsRepository } from '../../domain/ports';
+import { ICredentialsRepository } from '../../domain/ports';
 import { AUTH_EVENT_TYPES, UserRegisteredEvent } from '@org/contracts';
 
 export interface RegisterResult {
@@ -20,9 +20,9 @@ export class RegisterCommandHandler
   private readonly bcryptRounds = 12;
 
   constructor(
-    private readonly credentialsRepo: ICredentialsRepository,
+    @Inject(ICredentialsRepository) private readonly credentialsRepo: ICredentialsRepository,
     private readonly jwtTokenService: JwtTokenService,
-    private readonly eventPublisher: IEventPublisher
+    @Inject(IEventPublisher) private readonly eventPublisher: IEventPublisher
   ) {}
 
   async execute(command: RegisterCommand): Promise<RegisterResult> {

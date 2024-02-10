@@ -1,11 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { UserSettings } from '../../domain/entities';
 import { UpdateSettingsDto } from '../dtos/user.dtos';
-import type { ISettingsRepository } from '../../domain/ports';
+import { ISettingsRepository } from '../../domain/ports';
 
 @Injectable()
 export class SettingsService {
-  constructor(private readonly settingsRepo: ISettingsRepository) {}
+  constructor(@Inject(ISettingsRepository) private readonly settingsRepo: ISettingsRepository) {}
 
   async findByUserId(userId: string): Promise<UserSettings | null> {
     return this.settingsRepo.findByUserId(userId);

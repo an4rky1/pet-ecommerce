@@ -1,11 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { Profile } from '../../domain/entities';
 import { UpdateProfileDto } from '../dtos/user.dtos';
-import type { IProfileRepository } from '../../domain/ports';
+import { IProfileRepository } from '../../domain/ports';
 
 @Injectable()
 export class ProfileService {
-  constructor(private readonly profileRepo: IProfileRepository) {}
+  constructor(@Inject(IProfileRepository) private readonly profileRepo: IProfileRepository) {}
 
   async findByUserId(userId: string): Promise<Profile | null> {
     return this.profileRepo.findByUserId(userId);

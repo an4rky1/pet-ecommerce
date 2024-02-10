@@ -1,14 +1,14 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { ICommandHandler } from '@org/core';
 import { SendSmsVerificationCommand } from '../commands/send-sms-verification.command';
-import type { ISmsProvider, INotificationRepository } from '../../domain/ports';
+import { ISmsProvider, INotificationRepository } from '../../domain/ports';
 import { Notification } from '../../domain/entities';
 
 @Injectable()
 export class SendSmsVerificationCommandHandler implements ICommandHandler<SendSmsVerificationCommand, void> {
   constructor(
-    @Inject('ISmsProvider') private readonly smsProvider: ISmsProvider,
-    @Inject('INotificationRepository') private readonly notificationRepo: INotificationRepository,
+    @Inject(ISmsProvider) private readonly smsProvider: ISmsProvider,
+    @Inject(INotificationRepository) private readonly notificationRepo: INotificationRepository,
   ) {}
 
   async execute(command: SendSmsVerificationCommand): Promise<void> {

@@ -1,15 +1,15 @@
-import { Injectable, Optional } from '@nestjs/common';
+import { Injectable, Optional, Inject } from '@nestjs/common';
 import { User } from '../../domain/entities';
 import { UpdateUserDto } from '../dtos/user.dtos';
-import type { IUserRepository } from '../../domain/ports';
+import { IUserRepository } from '../../domain/ports';
 import { USER_EVENT_TYPES, UserUpdatedDomainEvent, UserDeletedDomainEvent } from '@org/contracts';
-import type { IEventPublisher } from '@org/core';
+import { IEventPublisher } from '@org/core';
 
 @Injectable()
 export class UserService {
   constructor(
-    private readonly userRepo: IUserRepository,
-    @Optional() private readonly eventPublisher?: IEventPublisher,
+    @Inject(IUserRepository) private readonly userRepo: IUserRepository,
+    @Optional() @Inject(IEventPublisher) private readonly eventPublisher?: IEventPublisher,
   ) {}
 
   async findById(id: string): Promise<User | null> {

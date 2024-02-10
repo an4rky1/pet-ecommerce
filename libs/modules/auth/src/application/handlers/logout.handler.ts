@@ -1,7 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { ICommandHandler, IEventPublisher } from '@org/core';
 import { LogoutCommand } from '../commands/logout.command';
-import type { ISessionRepository } from '../../domain/ports';
+import { ISessionRepository } from '../../domain/ports';
 import { AUTH_EVENT_TYPES, UserLoggedOutEvent } from '@org/contracts';
 
 @Injectable()
@@ -9,8 +9,8 @@ export class LogoutCommandHandler
   implements ICommandHandler<LogoutCommand, void>
 {
   constructor(
-    private readonly sessionRepo: ISessionRepository,
-    private readonly eventPublisher: IEventPublisher
+    @Inject(ISessionRepository) private readonly sessionRepo: ISessionRepository,
+    @Inject(IEventPublisher) private readonly eventPublisher: IEventPublisher
   ) {}
 
   async execute(command: LogoutCommand): Promise<void> {

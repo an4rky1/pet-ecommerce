@@ -9,6 +9,10 @@ import { UserMapper } from './infrastructure/mappers/user.mapper';
 import { UserRepository } from './infrastructure/repositories/user.repository.impl';
 import { ProfileRepository } from './infrastructure/repositories/profile.repository.impl';
 import { SettingsRepository } from './infrastructure/repositories/settings.repository.impl';
+import { UserService } from './application/services/user.service';
+import { ProfileService } from './application/services/profile.service';
+import { SettingsService } from './application/services/settings.service';
+import { IUserRepository, IProfileRepository, ISettingsRepository } from './domain/ports';
 import {
   UpdateUserCommandHandler,
   DeleteUserCommandHandler,
@@ -53,7 +57,16 @@ export class UserModule {
       module: UserModule,
       imports: [TypeOrmModule.forFeature([UserEntity, ProfileEntity, UserSettingsEntity])],
       controllers: [UserController, UserGrpcController],
-      providers: [UserMapper, UserRepository, ProfileRepository, SettingsRepository, ...cqrsProviders],
+      providers: [
+        UserMapper,
+        UserService,
+        ProfileService,
+        SettingsService,
+        { provide: IUserRepository, useClass: UserRepository },
+        { provide: IProfileRepository, useClass: ProfileRepository },
+        { provide: ISettingsRepository, useClass: SettingsRepository },
+        ...cqrsProviders,
+      ],
       exports: [CommandBus, QueryBus, EventBus, UserMapper],
     };
   }

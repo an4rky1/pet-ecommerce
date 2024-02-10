@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { ICommandHandler, IEventPublisher } from '@org/core';
 import { SendWelcomeEmailCommand } from '../commands/send-welcome-email.command';
-import type { IEmailProvider, INotificationRepository } from '../../domain/ports';
+import { IEmailProvider, INotificationRepository } from '../../domain/ports';
 import { Notification } from '../../domain/entities';
 
 export interface SendNotificationResult {
@@ -12,9 +12,9 @@ export interface SendNotificationResult {
 @Injectable()
 export class SendWelcomeEmailCommandHandler implements ICommandHandler<SendWelcomeEmailCommand, SendNotificationResult> {
   constructor(
-    @Inject('IEmailProvider') private readonly emailProvider: IEmailProvider,
-    @Inject('INotificationRepository') private readonly notificationRepo: INotificationRepository,
-    private readonly eventPublisher: IEventPublisher,
+    @Inject(IEmailProvider) private readonly emailProvider: IEmailProvider,
+    @Inject(INotificationRepository) private readonly notificationRepo: INotificationRepository,
+    @Inject(IEventPublisher) private readonly eventPublisher: IEventPublisher,
   ) {}
 
   async execute(command: SendWelcomeEmailCommand): Promise<SendNotificationResult> {

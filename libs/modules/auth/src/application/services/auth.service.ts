@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import type { ICredentialsRepository } from '../../domain/ports';
+import { ICredentialsRepository } from '../../domain/ports';
 import { UserCredentials } from '../../domain/entities';
 import { LoginDto, RegisterDto, RefreshTokenDto } from '../dtos/auth.dtos';
 import { JwtTokenService } from './jwt-token.service';
@@ -10,7 +10,7 @@ export class AuthService {
   private readonly bcryptRounds = 12;
 
   constructor(
-    private readonly credentialsRepo: ICredentialsRepository,
+    @Inject(ICredentialsRepository) private readonly credentialsRepo: ICredentialsRepository,
     private readonly jwtTokenService: JwtTokenService,
   ) {}
 

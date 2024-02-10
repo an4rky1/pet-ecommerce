@@ -1,5 +1,7 @@
 import { Session } from '../entities';
 
+export const ISessionRepository = Symbol('ISessionRepository');
+
 export interface ISessionRepository {
   create(session: Session): Promise<Session>;
   findByRefreshToken(refreshToken: string): Promise<Session | null>;

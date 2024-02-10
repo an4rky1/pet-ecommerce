@@ -14,6 +14,7 @@ import { JwtGuard } from './infrastructure/guards/jwt.guard';
 import { CredentialsRepository } from './infrastructure/repositories/credentials.repository';
 import { SessionRepository } from './infrastructure/repositories/session.repository';
 import { TokenRepository } from './infrastructure/repositories/token.repository';
+import { ICredentialsRepository, ISessionRepository, ITokenRepository } from './domain/ports';
 import {
   LoginCommandHandler,
   RegisterCommandHandler,
@@ -66,9 +67,9 @@ export class AuthModule {
         JwtTokenService,
         AuthResolver,
         JwtGuard,
-        CredentialsRepository,
-        SessionRepository,
-        TokenRepository,
+        { provide: ICredentialsRepository, useClass: CredentialsRepository },
+        { provide: ISessionRepository, useClass: SessionRepository },
+        { provide: ITokenRepository, useClass: TokenRepository },
         ...cqrsProviders,
       ],
       exports: [

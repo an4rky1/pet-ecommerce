@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { ICommandHandler, IEventPublisher } from '@org/core';
 import { RefreshTokenCommand } from '../commands/refresh-token.command';
 import { JwtTokenService } from '../services/jwt-token.service';
@@ -13,7 +13,7 @@ export interface RefreshTokenResult {
 export class RefreshTokenCommandHandler implements ICommandHandler<RefreshTokenCommand, RefreshTokenResult> {
   constructor(
     private readonly jwtTokenService: JwtTokenService,
-    private readonly eventPublisher: IEventPublisher,
+    @Inject(IEventPublisher) private readonly eventPublisher: IEventPublisher,
   ) {}
 
   async execute(command: RefreshTokenCommand): Promise<RefreshTokenResult> {

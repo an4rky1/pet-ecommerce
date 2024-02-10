@@ -6,6 +6,7 @@ import { NotificationRepository } from './infrastructure/repositories/notificati
 import { MockEmailProvider } from './infrastructure/providers/mock-email.provider';
 import { MockSmsProvider } from './infrastructure/providers/mock-sms.provider';
 import { NotificationEventConsumer } from './infrastructure/consumers';
+import { IEmailProvider, ISmsProvider, INotificationRepository } from './domain/ports';
 import {
   SendWelcomeEmailCommandHandler,
   SendLoginAlertCommandHandler,
@@ -22,16 +23,6 @@ export interface NotificationModuleConfig {
 @Module({})
 export class NotificationModule {
   static forRoot(config: NotificationModuleConfig = {}): DynamicModule {
-    const emailProvider: Provider = {
-      provide: 'IEmailProvider',
-      useClass: config.emailProvider === 'mock' || !config.emailProvider ? MockEmailProvider : MockEmailProvider,
-    };
-
-    const smsProvider: Provider = {
-      provide: 'ISmsProvider',
-      useClass: config.smsProvider === 'mock' || !config.smsProvider ? MockSmsProvider : MockSmsProvider,
-    };
-
     const eventPublisher: Provider = {
       provide: IEventPublisher,
       useClass: config.enableEvents ? KafkaEventPublisher : NoopEventPublisher,
@@ -50,10 +41,9 @@ export class NotificationModule {
       module: NotificationModule,
       imports: [TypeOrmModule.forFeature([NotificationEntity])],
       providers: [
-        emailProvider,
-        smsProvider,
-        NotificationRepository,
-        { provide: 'INotificationRepository', useClass: NotificationRepository },
+        { provide: IEmailProvider, useClass: config.emailProvider === 'mock' || !config.emailProvider ? MockEmailProvider : MockEmailProvider },
+        { provide: ISmsProvider, useClass: config.smsProvider === 'mock' || !config.smsProvider ? MockSmsProvider : MockSmsProvider },
+        { provide: INotificationRepository, useClass: NotificationRepository },
         NotificationEventConsumer,
         ...cqrsProviders,
       ],

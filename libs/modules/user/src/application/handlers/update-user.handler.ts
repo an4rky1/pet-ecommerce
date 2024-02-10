@@ -1,7 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { ICommandHandler, IEventPublisher } from '@org/core';
 import { UpdateUserCommand } from '../commands/update-user.command';
-import type { IUserRepository } from '../../domain/ports';
+import { IUserRepository } from '../../domain/ports';
 import { USER_EVENT_TYPES, UserUpdatedDomainEvent } from '@org/contracts';
 
 export interface UpdateUserResult {
@@ -15,8 +15,8 @@ export interface UpdateUserResult {
 @Injectable()
 export class UpdateUserCommandHandler implements ICommandHandler<UpdateUserCommand, UpdateUserResult> {
   constructor(
-    private readonly userRepo: IUserRepository,
-    private readonly eventPublisher: IEventPublisher,
+    @Inject(IUserRepository) private readonly userRepo: IUserRepository,
+    @Inject(IEventPublisher) private readonly eventPublisher: IEventPublisher,
   ) {}
 
   async execute(command: UpdateUserCommand): Promise<UpdateUserResult> {
