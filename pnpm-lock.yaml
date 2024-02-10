@@ -425,7 +425,11 @@ importers:
 
   libs/contracts: {}
 
-  libs/core: {}
+  libs/core:
+    dependencies:
+      '@org/contracts':
+        specifier: workspace:*
+        version: link:../contracts
 
   libs/modules/auth:
     dependencies:
@@ -472,6 +476,9 @@ importers:
 
   libs/modules/user:
     dependencies:
+      '@org/contracts':
+        specifier: workspace:*
+        version: link:../../contracts
       '@org/core':
         specifier: workspace:*
         version: link:../../core

@@ -22,13 +22,16 @@
   ],
   "references": [
     {
+      "path": "../../libs/modules/notification/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/core/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/shared/tsconfig.lib.json"
     },
     {
       "path": "../../libs/modules/auth/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/core/tsconfig.lib.json"
     }
   ]
 }
