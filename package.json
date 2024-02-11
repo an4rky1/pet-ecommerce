@@ -69,6 +69,7 @@
     "@nestjs/axios": "^4.0.1",
     "@nestjs/common": "^11.1.18",
     "@nestjs/core": "^11.1.18",
+    "@nestjs/cqrs": "^11.0.3",
     "@nestjs/graphql": "^13.2.4",
     "@nestjs/jwt": "^11.0.2",
     "@nestjs/microservices": "^11.1.18",
