@@ -1,64 +1,28 @@
-import { Injectable, Inject } from '@nestjs/common';
-import * as bcrypt from 'bcrypt';
-import { IEventPublisher, ICommandHandler } from '@org/core';
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { RegisterCommand } from '../commands/register.command';
-import { JwtTokenService } from '../services/jwt-token.service';
-import { ICredentialsRepository } from '../../domain/ports';
-import { AUTH_EVENT_TYPES, UserRegisteredEvent } from '@org/contracts';
+import { IUserAccountRepository } from '../../domain/ports/user-account-repository.port';
+import { IDomainEventPublisher } from '../../domain/ports/event-publisher.port';
+import { UserAccount } from '../../domain/aggregates/user-account.aggregate';
 
-export interface RegisterResult {
-  accessToken: string;
-  refreshToken: string;
-  userId: string;
-  email: string;
-}
-
-@Injectable()
-export class RegisterCommandHandler
-  implements ICommandHandler<RegisterCommand, RegisterResult>
-{
-  private readonly bcryptRounds = 12;
-
+@CommandHandler(RegisterCommand)
+export class RegisterHandler implements ICommandHandler<RegisterCommand> {
   constructor(
-    @Inject(ICredentialsRepository) private readonly credentialsRepo: ICredentialsRepository,
-    private readonly jwtTokenService: JwtTokenService,
-    @Inject(IEventPublisher) private readonly eventPublisher: IEventPublisher
+    private readonly userAccountRepo: IUserAccountRepository,
+    private readonly eventPublisher: IDomainEventPublisher,
   ) {}
 
-  async execute(command: RegisterCommand): Promise<RegisterResult> {
-    const existing = await this.credentialsRepo.findByEmail(command.email);
+  async execute({ email, password }: RegisterCommand) {
+    const existing = await this.userAccountRepo.findByEmail(email);
     if (existing) {
-      throw new Error('Email already registered');
+      throw new Error('User already exists');
     }
 
-    const passwordHash = await bcrypt.hash(command.password, this.bcryptRounds);
+    const userAccount = UserAccount.register(email, password);
+    await this.userAccountRepo.save(userAccount);
 
-    const user = await this.credentialsRepo.create({
-      id: crypto.randomUUID(),
-      email: command.email,
-      passwordHash,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
+    const events = userAccount.uncommitAll();
+    await this.eventPublisher.publishMany(events);
 
-    const accessToken = this.jwtTokenService.generateAccessToken(user);
-    const refreshToken = this.jwtTokenService.generateRefreshToken(user);
-
-    const event: UserRegisteredEvent = {
-      type: AUTH_EVENT_TYPES.USER_REGISTERED,
-      aggregateId: user.id,
-      userId: user.id,
-      email: user.email,
-      name: command.name,
-      occurredAt: new Date().toISOString(),
-    };
-    await this.eventPublisher.publish(event);
-
-    return {
-      accessToken,
-      refreshToken,
-      userId: user.id,
-      email: user.email,
-    };
+    return { userId: userAccount.getId() };
   }
 }

@@ -1,91 +1,44 @@
-import { Injectable, Inject } from '@nestjs/common';
-import * as bcrypt from 'bcrypt';
-import { IEventPublisher, ICommandHandler } from '@org/core';
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { LoginCommand } from '../commands/login.command';
-import { JwtTokenService } from '../services/jwt-token.service';
-import { ICredentialsRepository } from '../../domain/ports';
-import {
-  AUTH_EVENT_TYPES,
-  UserLoggedInEvent,
-  LoginFailedEvent,
-} from '@org/contracts';
+import { IUserAccountRepository } from '../../domain/ports/user-account-repository.port';
+import { IDomainEventPublisher } from '../../domain/ports/event-publisher.port';
+import { UserAccount } from '../../domain/aggregates/user-account.aggregate';
+import { SessionToken, DeviceInfo, IpInfo } from '../../domain/value-objects';
 
-export interface LoginResult {
-  accessToken: string;
-  refreshToken: string;
-  userId: string;
-  email: string;
-}
-
-@Injectable()
-export class LoginCommandHandler
-  implements ICommandHandler<LoginCommand, LoginResult>
-{
+@CommandHandler(LoginCommand)
+export class LoginHandler implements ICommandHandler<LoginCommand> {
   constructor(
-    @Inject(ICredentialsRepository) private readonly credentialsRepo: ICredentialsRepository,
-    private readonly jwtTokenService: JwtTokenService,
-    @Inject(IEventPublisher) private readonly eventPublisher: IEventPublisher
+    private readonly userAccountRepo: IUserAccountRepository,
+    private readonly eventPublisher: IDomainEventPublisher,
   ) {}
 
-  async execute(command: LoginCommand): Promise<LoginResult> {
-    const existing = await this.credentialsRepo.findByEmail(command.email);
-    if (!existing) {
-      await this.publishLoginFailed(
-        command.email,
-        'USER_NOT_FOUND',
-        command.ip
-      );
+  async execute(command: LoginCommand) {
+    const userAccount = await this.userAccountRepo.findByEmail(command.email);
+    if (!userAccount) {
       throw new Error('User not found');
     }
 
-    const isPasswordValid = await bcrypt.compare(
+    const sessionToken = new SessionToken(command.token);
+    const deviceInfo = DeviceInfo.create(command.deviceInfo);
+    const ipInfo = IpInfo.create(command.ipInfo);
+
+    userAccount.login(
       command.password,
-      existing.passwordHash
+      sessionToken,
+      command.refreshTokenHash,
+      deviceInfo,
+      ipInfo,
+      command.sessionTtlMs,
     );
-    if (!isPasswordValid) {
-      await this.publishLoginFailed(
-        command.email,
-        'INVALID_PASSWORD',
-        command.ip
-      );
-      throw new Error('Invalid password');
-    }
 
-    const accessToken = this.jwtTokenService.generateAccessToken(existing);
-    const refreshToken = this.jwtTokenService.generateRefreshToken(existing);
+    await this.userAccountRepo.save(userAccount);
 
-    const event: UserLoggedInEvent = {
-      type: AUTH_EVENT_TYPES.USER_LOGGED_IN,
-      aggregateId: existing.id,
-      userId: existing.id,
-      email: existing.email,
-      ip: command.ip,
-      userAgent: command.userAgent,
-      occurredAt: new Date().toISOString(),
-    };
-    await this.eventPublisher.publish(event);
+    const events = userAccount.uncommitAll();
+    await this.eventPublisher.publishMany(events);
 
     return {
-      accessToken,
-      refreshToken,
-      userId: existing.id,
-      email: existing.email,
+      userId: userAccount.getId(),
+      sessionId: userAccount.getActiveSessions().pop()?.id.toString(),
     };
-  }
-
-  private async publishLoginFailed(
-    email: string,
-    reason: LoginFailedEvent['reason'],
-    ip?: string
-  ) {
-    const event: LoginFailedEvent = {
-      type: AUTH_EVENT_TYPES.LOGIN_FAILED,
-      aggregateId: email,
-      email,
-      reason,
-      ip,
-      occurredAt: new Date().toISOString(),
-    };
-    await this.eventPublisher.publish(event);
   }
 }

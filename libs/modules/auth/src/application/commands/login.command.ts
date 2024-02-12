@@ -1,10 +1,13 @@
-export class LoginCommand {
-  readonly timestamp: Date = new Date();
+import { DeviceInfoData, IpInfoData } from '../../domain/value-objects';
 
+export class LoginCommand {
   constructor(
-    public readonly email: string,
-    public readonly password: string,
-    public readonly userAgent?: string,
-    public readonly ip?: string,
+    readonly email: string,
+    readonly password: string,
+    readonly token: string,
+    readonly refreshTokenHash: string,
+    readonly deviceInfo: DeviceInfoData,
+    readonly ipInfo: IpInfoData,
+    readonly sessionTtlMs: number = 7 * 24 * 60 * 60 * 1000,
   ) {}
 }

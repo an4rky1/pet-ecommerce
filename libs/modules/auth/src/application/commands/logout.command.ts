@@ -1,8 +1,6 @@
 export class LogoutCommand {
-  readonly timestamp: Date = new Date();
-
   constructor(
-    public readonly userId: string,
-    public readonly refreshToken?: string,
+    readonly userId: string,
+    readonly sessionId: string,
   ) {}
 }

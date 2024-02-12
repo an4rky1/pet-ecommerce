@@ -1,36 +1,26 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { ICommandHandler, IEventPublisher } from '@org/core';
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { LogoutCommand } from '../commands/logout.command';
-import { ISessionRepository } from '../../domain/ports';
-import { AUTH_EVENT_TYPES, UserLoggedOutEvent } from '@org/contracts';
+import { IUserAccountRepository } from '../../domain/ports/user-account-repository.port';
+import { IDomainEventPublisher } from '../../domain/ports/event-publisher.port';
 
-@Injectable()
-export class LogoutCommandHandler
-  implements ICommandHandler<LogoutCommand, void>
-{
+@CommandHandler(LogoutCommand)
+export class LogoutHandler implements ICommandHandler<LogoutCommand> {
   constructor(
-    @Inject(ISessionRepository) private readonly sessionRepo: ISessionRepository,
-    @Inject(IEventPublisher) private readonly eventPublisher: IEventPublisher
+    private readonly userAccountRepo: IUserAccountRepository,
+    private readonly eventPublisher: IDomainEventPublisher,
   ) {}
 
-  async execute(command: LogoutCommand): Promise<void> {
-    if (command.refreshToken) {
-      const session = await this.sessionRepo.findByRefreshToken(
-        command.refreshToken
-      );
-      if (session) {
-        await this.sessionRepo.revoke(session.id);
-      }
-    } else {
-      await this.sessionRepo.revokeByUserId(command.userId);
+  async execute({ userId, sessionId }: LogoutCommand) {
+    const userAccount = await this.userAccountRepo.findById(userId);
+    if (!userAccount) {
+      throw new Error('User not found');
     }
 
-    const event: UserLoggedOutEvent = {
-      type: AUTH_EVENT_TYPES.USER_LOGGED_OUT,
-      aggregateId: command.userId,
-      userId: command.userId,
-      occurredAt: new Date().toISOString(),
-    };
-    await this.eventPublisher.publish(event);
+    userAccount.revokeSession(sessionId);
+
+    await this.userAccountRepo.save(userAccount);
+
+    const events = userAccount.uncommitAll();
+    await this.eventPublisher.publishMany(events);
   }
 }
