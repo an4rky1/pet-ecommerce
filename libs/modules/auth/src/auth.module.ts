@@ -1,94 +1,45 @@
-import { DynamicModule, Module, Provider } from '@nestjs/common';
+import { Module } from '@nestjs/common';
+import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { JwtModule } from '@nestjs/jwt';
-import { CommandBus, QueryBus, EventBus, IEventPublisher, KafkaEventPublisher } from '@org/core';
-import { UserCredentialsEntity, SessionEntity, TokenEntity } from './infrastructure/entities';
-import { AuthService } from './application/services/auth.service';
-import { SessionService } from './application/services/session.service';
-import { TokenService } from './application/services/token.service';
-import { JwtTokenService } from './application/services/jwt-token.service';
-import { AuthController } from './presentation/controllers/auth.controller';
-import { AuthGrpcController } from './presentation/grpc/auth.grpc.controller';
-import { AuthResolver } from './presentation/resolvers/auth.resolver';
-import { JwtGuard } from './infrastructure/guards/jwt.guard';
-import { CredentialsRepository } from './infrastructure/repositories/credentials.repository';
-import { SessionRepository } from './infrastructure/repositories/session.repository';
-import { TokenRepository } from './infrastructure/repositories/token.repository';
-import { ICredentialsRepository, ISessionRepository, ITokenRepository } from './domain/ports';
-import {
-  LoginCommandHandler,
-  RegisterCommandHandler,
-  RefreshTokenCommandHandler,
-  LogoutCommandHandler,
-  ValidateTokenQueryHandler,
-} from './application/handlers';
 
-export interface AuthModuleConfig {
-  jwtSecret: string;
-  jwtExpiresIn?: string;
-  jwtRefreshExpiresIn?: string;
-  enableEvents?: boolean;
-}
+import { UserAccountEntity } from './infrastructure/persistence/entities/user-account.entity';
+import { OAuthAccountEntity } from './infrastructure/persistence/entities/oauth-account.entity';
+import { SessionEntity } from './infrastructure/persistence/entities/session.entity';
+import { TypeOrmUserAccountRepository } from './infrastructure/persistence/repositories/user-account.repository.impl';
+import { UserAccountMapper } from './infrastructure/persistence/mappers/user-account.mapper';
+import { KafkaEventPublisher } from './infrastructure/event-publisher/kafka-event-publisher.impl';
+import { KafkaEventListener } from './infrastructure/event-publisher/kafka-event-listener';
 
-@Module({})
-export class AuthModule {
-  static forRoot(config: AuthModuleConfig): DynamicModule {
-    const eventPublisher: Provider = {
-      provide: IEventPublisher,
-      useClass: config.enableEvents ? KafkaEventPublisher : NoopEventPublisher,
-    };
+import { RegisterHandler } from './application/handlers/register.handler';
+import { LoginHandler } from './application/handlers/login.handler';
+import { LogoutHandler } from './application/handlers/logout.handler';
+import { IUserAccountRepository } from './domain/ports/user-account-repository.port';
+import { IDomainEventPublisher } from './domain/ports/event-publisher.port';
 
-    const cqrsProviders: Provider[] = [
-      CommandBus,
-      QueryBus,
-      EventBus,
-      eventPublisher,
-      LoginCommandHandler,
-      RegisterCommandHandler,
-      RefreshTokenCommandHandler,
-      LogoutCommandHandler,
-      ValidateTokenQueryHandler,
-    ];
+const CommandHandlers = [
+  RegisterHandler,
+  LoginHandler,
+  LogoutHandler,
+];
 
-    return {
-      module: AuthModule,
-      imports: [
-        JwtModule.register({
-          secret: config.jwtSecret,
-          signOptions: { expiresIn: (config.jwtExpiresIn ?? '15m') as any },
-        }),
-        TypeOrmModule.forFeature([UserCredentialsEntity, SessionEntity, TokenEntity]),
-      ],
-      controllers: [AuthController, AuthGrpcController],
-      providers: [
-        AuthService,
-        SessionService,
-        TokenService,
-        JwtTokenService,
-        AuthResolver,
-        JwtGuard,
-        { provide: ICredentialsRepository, useClass: CredentialsRepository },
-        { provide: ISessionRepository, useClass: SessionRepository },
-        { provide: ITokenRepository, useClass: TokenRepository },
-        ...cqrsProviders,
-      ],
-      exports: [
-        AuthService,
-        SessionService,
-        TokenService,
-        JwtTokenService,
-        JwtGuard,
-        JwtModule,
-        CommandBus,
-        QueryBus,
-        EventBus,
-      ],
-    };
-  }
-}
-
-class NoopEventPublisher implements IEventPublisher {
-  async publish(_event: Record<string, unknown>): Promise<void> {
-    // no-op
-  }
-}
+@Module({
+  imports: [
+    CqrsModule,
+    TypeOrmModule.forFeature([UserAccountEntity, OAuthAccountEntity, SessionEntity]),
+  ],
+  providers: [
+    ...CommandHandlers,
+    { provide: IUserAccountRepository, useClass: TypeOrmUserAccountRepository },
+    { provide: IDomainEventPublisher, useClass: KafkaEventPublisher },
+    TypeOrmUserAccountRepository,
+    UserAccountMapper,
+    KafkaEventPublisher,
+    KafkaEventListener,
+  ],
+  exports: [
+    IUserAccountRepository,
+    IDomainEventPublisher,
+    CqrsModule,
+  ],
+})
+export class AuthModule {}
