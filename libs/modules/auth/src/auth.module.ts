@@ -15,6 +15,8 @@ import { LoginHandler } from './application/handlers/login.handler';
 import { LogoutHandler } from './application/handlers/logout.handler';
 import { IUserAccountRepository } from './domain/ports/user-account-repository.port';
 import { IDomainEventPublisher } from './domain/ports/event-publisher.port';
+import { AuthGrpcController } from './presentation/grpc/auth-grpc.controller';
+import { AuthRestController } from './presentation/rest/auth-rest.controller';
 
 const CommandHandlers = [
   RegisterHandler,
@@ -36,6 +38,7 @@ const CommandHandlers = [
     KafkaEventPublisher,
     KafkaEventListener,
   ],
+  controllers: [AuthGrpcController, AuthRestController],
   exports: [
     IUserAccountRepository,
     IDomainEventPublisher,
