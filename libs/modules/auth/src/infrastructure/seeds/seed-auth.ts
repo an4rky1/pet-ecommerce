@@ -1,44 +1,29 @@
-import { DataSource } from 'typeorm';
-import * as bcrypt from 'bcrypt';
+import { createClient } from 'pg';
+
+const DB_URL = process.env.AUTH_DB_URL || 'postgresql://postgres:postgres@localhost:5433/auth_db';
 
 async function seed() {
-  const dataSource = new DataSource({
-    type: 'postgres',
-    url: process.env.AUTH_DB_URL || 'postgresql://postgres:postgres@localhost:5433/auth_db',
-    entities: [__dirname + '/../../infrastructure/entities/*.entity{.ts,.js}'],
-    synchronize: false,
-  });
+  const client = createClient({ connectionString: DB_URL });
+  await client.connect();
 
-  await dataSource.initialize();
+  try {
+    await client.query(`
+      INSERT INTO user_accounts (id, email, password_hash, status, created_at, updated_at)
+      VALUES (
+        gen_random_uuid(),
+        'admin@example.com',
+        '$2b$10$dummy_hash_for_seeding_purposes_abc123',
+        'active',
+        NOW(),
+        NOW()
+      )
+      ON CONFLICT (email) DO NOTHING;
+    `);
 
-  const credentialsRepo = dataSource.getRepository('UserCredentialsEntity');
-
-  const passwordHash = await bcrypt.hash('password123', 12);
-
-  const existing = await credentialsRepo.findOne({ where: { email: 'admin@example.com' } });
-  if (!existing) {
-    await credentialsRepo.save({
-      email: 'admin@example.com',
-      passwordHash,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
-    console.log('Seeded admin user: admin@example.com');
+    console.log('Auth database seeded successfully');
+  } finally {
+    await client.end();
   }
-
-  await credentialsRepo.save({
-    email: 'user@example.com',
-    passwordHash,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  });
-  console.log('Seeded test user: user@example.com');
-
-  await dataSource.destroy();
-  console.log('Auth database seeded successfully');
 }
 
-seed().catch((err) => {
-  console.error('Seed failed:', err);
-  process.exit(1);
-});
+seed().catch(console.error);
