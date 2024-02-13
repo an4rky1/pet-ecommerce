@@ -1,112 +1,70 @@
-import { Test } from '@nestjs/testing';
-import * as bcrypt from 'bcrypt';
-import { IEventPublisher } from '@org/core';
-import { JwtTokenService } from '../services/jwt-token.service';
-import { ICredentialsRepository } from '../../domain/ports';
-import { LoginCommandHandler, LoginResult } from './login.handler';
-import { LoginCommand } from '../commands/login.command';
+import { Test, TestingModule } from '@nestjs/testing';
+import { IUserAccountRepository, IDomainEventPublisher } from '../../domain/ports';
+import { UserAccount } from '../../domain/aggregates';
+import { LoginCommand } from '../../application/commands';
+import { LoginHandler } from '../../application/handlers';
 
-const mockCredentialsRepo: Partial<ICredentialsRepository> = {
-  findByEmail: jest.fn(),
-};
-
-const mockJwtTokenService: Partial<JwtTokenService> = {
-  generateAccessToken: jest.fn().mockReturnValue('mock-access-token'),
-  generateRefreshToken: jest.fn().mockReturnValue('mock-refresh-token'),
-};
-
-const mockEventPublisher: Partial<IEventPublisher> = {
-  publish: jest.fn(),
-};
-
-describe('LoginCommandHandler', () => {
-  let handler: LoginCommandHandler;
-  let credentialsRepo: ICredentialsRepository;
-  let eventPublisher: IEventPublisher;
+describe('LoginHandler', () => {
+  let handler: LoginHandler;
+  let mockRepo: jest.Mocked<IUserAccountRepository>;
+  let mockPublisher: jest.Mocked<IDomainEventPublisher>;
 
   beforeEach(async () => {
-    const module = await Test.createTestingModule({
+    mockRepo = {
+      findById: jest.fn(),
+      findByEmail: jest.fn(),
+      save: jest.fn(),
+      delete: jest.fn(),
+    };
+
+    mockPublisher = {
+      publish: jest.fn(),
+      publishMany: jest.fn(),
+    };
+
+    const module: TestingModule = await Test.createTestingModule({
       providers: [
-        LoginCommandHandler,
-        { provide: ICredentialsRepository, useValue: mockCredentialsRepo },
-        { provide: JwtTokenService, useValue: mockJwtTokenService },
-        { provide: IEventPublisher, useValue: mockEventPublisher },
+        LoginHandler,
+        { provide: IUserAccountRepository, useValue: mockRepo },
+        { provide: IDomainEventPublisher, useValue: mockPublisher },
       ],
     }).compile();
 
-    handler = module.get(LoginCommandHandler);
-    credentialsRepo = module.get(ICredentialsRepository);
-    eventPublisher = module.get(IEventPublisher);
+    handler = module.get<LoginHandler>(LoginHandler);
   });
 
-  it('should login user with valid credentials', async () => {
-    const userCredentials = {
-      id: 'user-1',
-      email: 'test@example.com',
-      passwordHash: await bcrypt.hash('password123', 12),
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
+  it('should login existing user and create session', async () => {
+    const userAccount = UserAccount.register('test@example.com', 'hashed_password');
+    mockRepo.findByEmail.mockResolvedValue(userAccount);
 
-    jest.spyOn(credentialsRepo, 'findByEmail').mockResolvedValue(userCredentials);
+    const command = new LoginCommand(
+      'test@example.com',
+      'hashed_password',
+      'token_abc123',
+      'refresh_hash_456',
+      { userAgent: 'Chrome', deviceName: 'MacBook', os: 'macOS', browser: 'Chrome' },
+      { ip: '127.0.0.1' },
+    );
 
-    const command = new LoginCommand('test@example.com', 'password123');
-    const result: LoginResult = await handler.execute(command);
+    const result = await handler.execute(command);
 
-    expect(result).toEqual({
-      accessToken: 'mock-access-token',
-      refreshToken: 'mock-refresh-token',
-      userId: 'user-1',
-      email: 'test@example.com',
-    });
+    expect(mockRepo.save).toHaveBeenCalled();
+    expect(mockPublisher.publishMany).toHaveBeenCalled();
+    expect(result.userId).toBeDefined();
   });
 
-  it('should throw error when user not found', async () => {
-    jest.spyOn(credentialsRepo, 'findByEmail').mockResolvedValue(null);
+  it('should throw if user not found', async () => {
+    mockRepo.findByEmail.mockResolvedValue(null);
 
-    const command = new LoginCommand('unknown@example.com', 'password123');
+    const command = new LoginCommand(
+      'unknown@example.com',
+      'password',
+      'token',
+      'refresh',
+      { userAgent: '', deviceName: '', os: '', browser: '' },
+      { ip: '127.0.0.1' },
+    );
 
     await expect(handler.execute(command)).rejects.toThrow('User not found');
-  });
-
-  it('should throw error when password is invalid', async () => {
-    const userCredentials = {
-      id: 'user-1',
-      email: 'test@example.com',
-      passwordHash: await bcrypt.hash('correct-password', 12),
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-
-    jest.spyOn(credentialsRepo, 'findByEmail').mockResolvedValue(userCredentials);
-
-    const command = new LoginCommand('test@example.com', 'wrong-password');
-
-    await expect(handler.execute(command)).rejects.toThrow('Invalid password');
-  });
-
-  it('should publish UserLoggedInEvent on successful login', async () => {
-    const userCredentials = {
-      id: 'user-1',
-      email: 'test@example.com',
-      passwordHash: await bcrypt.hash('password123', 12),
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-
-    jest.spyOn(credentialsRepo, 'findByEmail').mockResolvedValue(userCredentials);
-
-    const command = new LoginCommand('test@example.com', 'password123', '192.168.1.1', 'Mozilla/5.0');
-    await handler.execute(command);
-
-    expect(eventPublisher.publish).toHaveBeenCalledWith(
-      expect.objectContaining({
-        type: expect.any(String),
-        userId: 'user-1',
-        email: 'test@example.com',
-        ip: '192.168.1.1',
-        userAgent: 'Mozilla/5.0',
-      })
-    );
   });
 });
