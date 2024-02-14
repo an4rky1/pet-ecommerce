@@ -12,9 +12,7 @@ import { AuthModule } from '@org/auth';
 import { NotificationModule } from '@org/notification';
 import { authEnvSchema } from '../env.schema';
 import { PORT, ENV, GRPC } from '@org/shared';
-import { AuthEntities } from '@org/auth';
-
-const { UserCredentialsEntity, SessionEntity, TokenEntity } = AuthEntities;
+import { UserAccountEntity, OAuthAccountEntity, SessionEntity } from '@org/auth';
 
 @Module({
   imports: [
@@ -24,9 +22,9 @@ const { UserCredentialsEntity, SessionEntity, TokenEntity } = AuthEntities;
         const dbUrl = config.get('AUTH_DB_URL');
         if (!dbUrl) return undefined;
         return {
-          type: ENV.DB_TYPE,
+          type: 'postgres',
           url: dbUrl,
-          entities: [UserCredentialsEntity, SessionEntity, TokenEntity],
+          entities: [UserAccountEntity, OAuthAccountEntity, SessionEntity],
           synchronize: process.env.NODE_ENV === 'development',
           logging: false,
         };
@@ -38,7 +36,7 @@ const { UserCredentialsEntity, SessionEntity, TokenEntity } = AuthEntities;
     RedisModule.forRoot({ url: ENV.REDIS_URL, ttl: ENV.REDIS_TTL, keyPrefix: 'auth:' }),
     KafkaModule.forRoot({ brokers: ENV.KAFKA_BROKERS, clientId: 'auth-service', groupId: ENV.KAFKA_GROUP_ID }),
     HealthModule.forRoot({ enableDisk: true, enableMemory: true, enableRedis: true, enableKafka: true, memoryThresholdMB: 150 }),
-    AuthModule.forRoot({ jwtSecret: ENV.JWT_SECRET, enableEvents: true }),
+    AuthModule,
     NotificationModule.forRoot({ enableEvents: true, emailProvider: 'mock', smsProvider: 'mock' }),
   ],
   controllers: [],

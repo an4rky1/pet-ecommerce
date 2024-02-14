@@ -4,3 +4,6 @@ export * from './domain/ports/user-account-repository.port';
 export * from './domain/ports/event-publisher.port';
 export * from './application/commands';
 export * from './application/queries';
+export * from './infrastructure/persistence/entities/user-account.entity';
+export * from './infrastructure/persistence/entities/oauth-account.entity';
+export * from './infrastructure/persistence/entities/session.entity';
