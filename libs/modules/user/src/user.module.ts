@@ -1,79 +1,46 @@
-import { DynamicModule, Module, Provider } from '@nestjs/common';
+import { Module } from '@nestjs/common';
+import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { KafkaService, CommandBus, QueryBus, EventBus, IEventPublisher, KafkaEventPublisher } from '@org/core';
-import { UserEntity, ProfileEntity, UserSettingsEntity } from './infrastructure/entities';
-import { UserController } from './presentation/controllers/user.controller';
-import { UserGrpcController } from './presentation/grpc/user.grpc.controller';
-import { UserResolver } from './presentation/resolvers/user.resolver';
-import { UserMapper } from './infrastructure/mappers/user.mapper';
-import { UserRepository } from './infrastructure/repositories/user.repository.impl';
-import { ProfileRepository } from './infrastructure/repositories/profile.repository.impl';
-import { SettingsRepository } from './infrastructure/repositories/settings.repository.impl';
-import { UserService } from './application/services/user.service';
-import { ProfileService } from './application/services/profile.service';
-import { SettingsService } from './application/services/settings.service';
-import { IUserRepository, IProfileRepository, ISettingsRepository } from './domain/ports';
-import {
-  UpdateUserCommandHandler,
-  DeleteUserCommandHandler,
-  UpdateProfileCommandHandler,
-  UpdateSettingsCommandHandler,
-  GetUserByIdQueryHandler,
-  GetUserByEmailQueryHandler,
-  ListUsersQueryHandler,
-  GetProfileByUserIdQueryHandler,
-  GetSettingsByUserIdQueryHandler,
-} from './application/handlers';
 
-export interface UserModuleConfig {
-  enableEvents?: boolean;
-}
+import { UserEntity } from './infrastructure/persistence/entities/user.entity';
+import { ProfileEntity } from './infrastructure/persistence/entities/profile.entity';
+import { UserSettingsEntity } from './infrastructure/persistence/entities/settings.entity';
+import { TypeOrmUserRepository } from './infrastructure/persistence/repositories/user.repository.impl';
+import { UserMapper } from './infrastructure/persistence/mappers/user.mapper';
+import { KafkaEventPublisher } from './infrastructure/event-publisher/kafka-event-publisher.impl';
+import { KafkaEventListener } from './infrastructure/event-publisher/kafka-event-listener';
 
-@Module({})
-export class UserModule {
-  static forRoot(config: UserModuleConfig = {}): DynamicModule {
-    const eventPublisher: Provider = {
-      provide: IEventPublisher,
-      useClass: config.enableEvents ? KafkaEventPublisher : NoopEventPublisher,
-    };
+import { CreateUserHandler, UpdateProfileHandler, UpdateSettingsHandler, DeactivateUserHandler } from './application/handlers';
+import { IUserRepository, IDomainEventPublisher } from './domain/ports';
+import { UserGrpcController } from './presentation/grpc/user-grpc.controller';
+import { UserRestController } from './presentation/rest/user-rest.controller';
 
-    const cqrsProviders: Provider[] = [
-      CommandBus,
-      QueryBus,
-      EventBus,
-      eventPublisher,
-      UpdateUserCommandHandler,
-      DeleteUserCommandHandler,
-      UpdateProfileCommandHandler,
-      UpdateSettingsCommandHandler,
-      GetUserByIdQueryHandler,
-      GetUserByEmailQueryHandler,
-      ListUsersQueryHandler,
-      GetProfileByUserIdQueryHandler,
-      GetSettingsByUserIdQueryHandler,
-    ];
+const CommandHandlers = [
+  CreateUserHandler,
+  UpdateProfileHandler,
+  UpdateSettingsHandler,
+  DeactivateUserHandler,
+];
 
-    return {
-      module: UserModule,
-      imports: [TypeOrmModule.forFeature([UserEntity, ProfileEntity, UserSettingsEntity])],
-      controllers: [UserController, UserGrpcController],
-      providers: [
-        UserMapper,
-        UserService,
-        ProfileService,
-        SettingsService,
-        { provide: IUserRepository, useClass: UserRepository },
-        { provide: IProfileRepository, useClass: ProfileRepository },
-        { provide: ISettingsRepository, useClass: SettingsRepository },
-        ...cqrsProviders,
-      ],
-      exports: [CommandBus, QueryBus, EventBus, UserMapper],
-    };
-  }
-}
-
-class NoopEventPublisher implements IEventPublisher {
-  async publish(_event: Record<string, unknown>): Promise<void> {
-    // no-op
-  }
-}
+@Module({
+  imports: [
+    CqrsModule,
+    TypeOrmModule.forFeature([UserEntity, ProfileEntity, UserSettingsEntity]),
+  ],
+  providers: [
+    ...CommandHandlers,
+    { provide: IUserRepository, useClass: TypeOrmUserRepository },
+    { provide: IDomainEventPublisher, useClass: KafkaEventPublisher },
+    TypeOrmUserRepository,
+    UserMapper,
+    KafkaEventPublisher,
+    KafkaEventListener,
+  ],
+  controllers: [UserGrpcController, UserRestController],
+  exports: [
+    IUserRepository,
+    IDomainEventPublisher,
+    CqrsModule,
+  ],
+})
+export class UserModule {}

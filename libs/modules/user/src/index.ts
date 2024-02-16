@@ -1,8 +1,9 @@
 export * from './user.module';
-export * from './application/services/user.service';
-export * from './application/services/profile.service';
-export * from './application/services/settings.service';
-export * from './application/dtos/user.dtos';
-export * from './presentation/controllers/user.controller';
-export * from './presentation/grpc/user.grpc.controller';
-export * as UserEntities from './infrastructure/entities';
+export * from './domain/aggregates';
+export * from './domain/ports/user-repository.port';
+export * from './domain/ports/event-publisher.port';
+export * from './application/commands';
+export * from './application/queries';
+export * from './infrastructure/persistence/entities/user.entity';
+export * from './infrastructure/persistence/entities/profile.entity';
+export * from './infrastructure/persistence/entities/settings.entity';
