@@ -1,67 +1,24 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { ICommandHandler, IEventPublisher } from '@org/core';
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { UpdateProfileCommand } from '../commands/update-profile.command';
-import { IProfileRepository } from '../../domain/ports';
-import { USER_EVENT_TYPES, ProfileUpdatedEvent } from '@org/contracts';
+import { IUserRepository, IDomainEventPublisher } from '../../domain/ports';
 
-export interface UpdateProfileResult {
-  id: string;
-  userId: string;
-  bio: string;
-  website: string;
-  location: string;
-  avatar: string | null;
-}
-
-@Injectable()
-export class UpdateProfileCommandHandler implements ICommandHandler<UpdateProfileCommand, UpdateProfileResult> {
+@CommandHandler(UpdateProfileCommand)
+export class UpdateProfileHandler implements ICommandHandler<UpdateProfileCommand> {
   constructor(
-    @Inject(IProfileRepository) private readonly profileRepo: IProfileRepository,
-    @Inject(IEventPublisher) private readonly eventPublisher: IEventPublisher,
+    private readonly userRepo: IUserRepository,
+    private readonly eventPublisher: IDomainEventPublisher,
   ) {}
 
-  async execute(command: UpdateProfileCommand): Promise<UpdateProfileResult> {
-    let profile = await this.profileRepo.findByUserId(command.userId);
-
-    if (!profile) {
-      profile = {
-        id: crypto.randomUUID(),
-        userId: command.userId,
-        bio: command.bio ?? '',
-        website: command.website ?? '',
-        location: command.location ?? '',
-        avatar: command.avatar ?? null,
-      };
-    } else {
-      profile.bio = command.bio ?? profile.bio;
-      profile.website = command.website ?? profile.website;
-      profile.location = command.location ?? profile.location;
-      profile.avatar = command.avatar ?? profile.avatar;
+  async execute({ userId, displayName, avatarUrl, bio }: UpdateProfileCommand) {
+    const user = await this.userRepo.findById(userId);
+    if (!user) {
+      throw new Error('User not found');
     }
 
-    const saved = await this.profileRepo.save(profile);
+    user.updateProfile(displayName, avatarUrl, bio);
+    await this.userRepo.save(user);
 
-    const event: ProfileUpdatedEvent = {
-      type: USER_EVENT_TYPES.PROFILE_UPDATED,
-      aggregateId: command.userId,
-      userId: command.userId,
-      changes: {
-        bio: saved.bio,
-        website: saved.website,
-        location: saved.location,
-        avatar: saved.avatar,
-      },
-      occurredAt: new Date().toISOString(),
-    };
-    await this.eventPublisher.publish(event);
-
-    return {
-      id: saved.id,
-      userId: saved.userId,
-      bio: saved.bio,
-      website: saved.website,
-      location: saved.location,
-      avatar: saved.avatar,
-    };
+    const events = user.uncommitAll();
+    await this.eventPublisher.publishMany(events);
   }
 }

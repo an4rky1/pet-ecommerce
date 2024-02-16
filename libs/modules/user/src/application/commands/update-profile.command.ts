@@ -1,11 +1,8 @@
 export class UpdateProfileCommand {
-  readonly timestamp: Date = new Date();
-
   constructor(
-    public readonly userId: string,
-    public readonly bio?: string,
-    public readonly website?: string,
-    public readonly location?: string,
-    public readonly avatar?: string | null,
+    readonly userId: string,
+    readonly displayName: string,
+    readonly avatarUrl: string | null,
+    readonly bio: string,
   ) {}
 }
