@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { KafkaModule } from '@org/core';
+import { ENV } from '@org/shared';
 
 import { UserAccountEntity } from './infrastructure/persistence/entities/user-account.entity';
 import { OAuthAccountEntity } from './infrastructure/persistence/entities/oauth-account.entity';
@@ -28,6 +30,11 @@ const CommandHandlers = [
   imports: [
     CqrsModule,
     TypeOrmModule.forFeature([UserAccountEntity, OAuthAccountEntity, SessionEntity]),
+    KafkaModule.forRoot({
+      brokers: ENV.KAFKA_BROKERS,
+      clientId: 'auth-service',
+      groupId: ENV.KAFKA_GROUP_ID,
+    }),
   ],
   providers: [
     ...CommandHandlers,
