@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { User, Profile } from '../../domain/aggregates';
-import { UserId, Email, Preferences } from '../../domain/value-objects';
+import { User, Profile } from '../../../domain/aggregates/user.aggregate';
+import { UserId, Email, Preferences } from '../../../domain/value-objects/user-settings.vo';
+import { UserId as UserIdVO } from '../../../domain/value-objects/user-id.vo';
+import { Email as EmailVO } from '../../../domain/value-objects/email.vo';
 import { UserEntity } from '../entities/user.entity';
 import { ProfileEntity } from '../entities/profile.entity';
 import { UserSettingsEntity } from '../entities/settings.entity';
@@ -9,8 +11,8 @@ import { UserSettingsEntity } from '../entities/settings.entity';
 export class UserMapper {
   toDomain(userEntity: UserEntity, profileEntity: ProfileEntity, settingsEntity: UserSettingsEntity): User {
     const domainUser = new User(
-      new UserId(userEntity.id),
-      new Email(userEntity.email),
+      new UserIdVO(userEntity.id),
+      new EmailVO(userEntity.email),
       new Profile(profileEntity.displayName, profileEntity.avatarUrl, profileEntity.bio),
       new Preferences(settingsEntity.theme, settingsEntity.language, settingsEntity.notificationsEnabled),
       userEntity.isActive,

@@ -1,7 +1,7 @@
 import { Controller, Get, Put, Patch, Body, Param } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import { UpdateProfileCommand, UpdateSettingsCommand, DeactivateUserCommand } from '../application/commands';
-import { GetUserByIdQuery } from '../application/queries';
+import { UpdateProfileCommand, UpdateSettingsCommand, DeactivateUserCommand } from '../../application/commands';
+import { GetUserByIdQuery } from '../../application/queries';
 
 @Controller('api/users')
 export class UserRestController {

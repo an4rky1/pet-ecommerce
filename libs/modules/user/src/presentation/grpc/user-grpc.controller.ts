@@ -1,8 +1,8 @@
 import { Controller } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import { CreateUserCommand, UpdateProfileCommand, UpdateSettingsCommand, DeactivateUserCommand } from '../application/commands';
-import { GetUserByIdQuery, GetUserByEmailQuery, ListUsersQuery } from '../application/queries';
+import { CreateUserCommand, UpdateProfileCommand, UpdateSettingsCommand, DeactivateUserCommand } from '../../application/commands';
+import { GetUserByIdQuery, GetUserByEmailQuery, ListUsersQuery } from '../../application/queries';
 
 @Controller('user-grpc')
 export class UserGrpcController {
