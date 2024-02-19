@@ -1,8 +1,7 @@
 import { Body, Controller, Get, Put, Delete, Param, Query } from '@nestjs/common';
-import { QueryBus, CommandBus } from '@org/core';
+import { QueryBus, CommandBus } from '@nestjs/cqrs';
 import { GatewayGetUserByIdQuery } from '../../application/queries/gateway-get-user-by-id.query';
 import { GatewayListUsersQuery } from '../../application/queries/gateway-list-users.query';
-import type { UpdateUserDto } from '@org/user';
 
 @Controller('users')
 export class GatewayUserController {
@@ -25,7 +24,7 @@ export class GatewayUserController {
   }
 
   @Put(':id')
-  async update(@Param('id') id: string, @Body() dto: UpdateUserDto) {
+  async update(@Param('id') id: string, @Body() dto: { name?: string; email?: string; avatar?: string }) {
     return this.commandBus.execute({
       userId: id,
       name: dto.name,

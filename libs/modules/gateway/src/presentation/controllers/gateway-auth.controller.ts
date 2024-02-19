@@ -1,10 +1,9 @@
 import { Body, Controller, Post, Get, Res } from '@nestjs/common';
 import type { Response } from 'express';
-import { CommandBus } from '@org/core';
+import { CommandBus } from '@nestjs/cqrs';
 import { GatewayLoginCommand } from '../../application/commands/gateway-login.command';
 import { GatewayRegisterCommand } from '../../application/commands/gateway-register.command';
 import { GatewayRefreshTokenCommand } from '../../application/commands/gateway-refresh-token.command';
-import type { LoginDto, RegisterDto, RefreshTokenDto } from '@org/auth';
 
 @Controller('auth')
 export class GatewayAuthController {
@@ -12,7 +11,7 @@ export class GatewayAuthController {
 
   @Post('login')
   async login(
-    @Body() dto: LoginDto,
+    @Body() dto: { email: string; password: string },
     @Res({ passthrough: true }) res: Response,
   ) {
     const result = await this.commandBus.execute(
@@ -24,7 +23,7 @@ export class GatewayAuthController {
 
   @Post('register')
   async register(
-    @Body() dto: RegisterDto,
+    @Body() dto: { email: string; password: string; name: string },
     @Res({ passthrough: true }) res: Response,
   ) {
     const result = await this.commandBus.execute(
@@ -35,7 +34,7 @@ export class GatewayAuthController {
   }
 
   @Post('refresh')
-  async refresh(@Body() dto: RefreshTokenDto) {
+  async refresh(@Body() dto: { refreshToken: string }) {
     return this.commandBus.execute(new GatewayRefreshTokenCommand(dto.refreshToken));
   }
 

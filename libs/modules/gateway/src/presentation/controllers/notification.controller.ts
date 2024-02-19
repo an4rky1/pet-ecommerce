@@ -1,5 +1,5 @@
 import { Controller, Get, Param } from '@nestjs/common';
-import { CommandBus, QueryBus } from '@org/core';
+import { CommandBus, QueryBus } from '@nestjs/cqrs';
 
 @Controller('notifications')
 export class NotificationController {
