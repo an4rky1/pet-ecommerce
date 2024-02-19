@@ -1,3 +1,4 @@
+@QueryHandler(GatewayListUsersQuery)
 import { Injectable } from '@nestjs/common';
 import { firstValueFrom } from 'rxjs';
 import { IQueryHandler } from '@org/core';

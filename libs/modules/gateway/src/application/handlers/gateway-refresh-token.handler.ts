@@ -1,3 +1,4 @@
+@CommandHandler(GatewayRefreshTokenCommand)
 import { Injectable } from '@nestjs/common';
 import { firstValueFrom } from 'rxjs';
 import { ICommandHandler } from '@org/core';

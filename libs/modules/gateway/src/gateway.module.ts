@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { CommandBus, QueryBus } from '@org/core';
+import { CqrsModule } from '@nestjs/cqrs';
 import { AppController } from './presentation/controllers/app.controller';
 import { GatewayAuthController } from './presentation/controllers/gateway-auth.controller';
 import { GatewayUserController } from './presentation/controllers/gateway-user.controller';
@@ -15,19 +15,26 @@ import {
   GatewayListUsersQueryHandler,
 } from './application/handlers';
 
+const CommandHandlers = [
+  GatewayLoginCommandHandler,
+  GatewayRegisterCommandHandler,
+  GatewayRefreshTokenCommandHandler,
+];
+
+const QueryHandlers = [
+  GatewayGetUserByIdQueryHandler,
+  GatewayListUsersQueryHandler,
+];
+
 @Module({
+  imports: [CqrsModule],
   controllers: [AppController, GatewayAuthController, GatewayUserController, NotificationController],
   providers: [
-    CommandBus,
-    QueryBus,
+    ...CommandHandlers,
+    ...QueryHandlers,
     AppService,
     AuthGrpcClient,
     UserGrpcClient,
-    GatewayLoginCommandHandler,
-    GatewayRegisterCommandHandler,
-    GatewayRefreshTokenCommandHandler,
-    GatewayGetUserByIdQueryHandler,
-    GatewayListUsersQueryHandler,
   ],
   exports: [AppService, AuthGrpcClient, UserGrpcClient],
 })
