@@ -5,7 +5,6 @@ import {
   GrpcModule,
   DatabaseModule,
   RedisModule,
-  KafkaModule,
   HealthModule,
 } from '@org/core';
 import { UserModule } from '@org/user';
@@ -34,7 +33,6 @@ import { UserEntity, ProfileEntity, UserSettingsEntity } from '@org/user';
     }),
     GrpcModule.forServer({ package: GRPC.USER_PACKAGE, protoPath: GRPC.USER_PROTO, url: `0.0.0.0:${PORT.GRPC_USER}` }),
     RedisModule.forRoot({ url: ENV.REDIS_URL, ttl: ENV.REDIS_TTL, keyPrefix: 'user:' }),
-    KafkaModule.forRoot({ brokers: ENV.KAFKA_BROKERS, clientId: 'user-service', groupId: ENV.KAFKA_GROUP_ID }),
     HealthModule.forRoot({ enableDisk: true, enableMemory: true, enableRedis: true, enableKafka: true, memoryThresholdMB: 150 }),
     UserModule,
     NotificationModule.forRoot({ enableEvents: true, emailProvider: 'mock', smsProvider: 'mock' }),

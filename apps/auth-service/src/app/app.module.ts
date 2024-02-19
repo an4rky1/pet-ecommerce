@@ -5,7 +5,6 @@ import {
   GrpcModule,
   DatabaseModule,
   RedisModule,
-  KafkaModule,
   HealthModule,
 } from '@org/core';
 import { AuthModule } from '@org/auth';
@@ -34,7 +33,6 @@ import { UserAccountEntity, OAuthAccountEntity, SessionEntity } from '@org/auth'
     }),
     GrpcModule.forServer({ package: GRPC.AUTH_PACKAGE, protoPath: GRPC.AUTH_PROTO, url: `0.0.0.0:${PORT.GRPC_AUTH}` }),
     RedisModule.forRoot({ url: ENV.REDIS_URL, ttl: ENV.REDIS_TTL, keyPrefix: 'auth:' }),
-    KafkaModule.forRoot({ brokers: ENV.KAFKA_BROKERS, clientId: 'auth-service', groupId: ENV.KAFKA_GROUP_ID }),
     HealthModule.forRoot({ enableDisk: true, enableMemory: true, enableRedis: true, enableKafka: true, memoryThresholdMB: 150 }),
     AuthModule,
     NotificationModule.forRoot({ enableEvents: true, emailProvider: 'mock', smsProvider: 'mock' }),
