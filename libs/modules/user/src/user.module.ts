@@ -13,7 +13,7 @@ import { KafkaEventPublisher } from './infrastructure/event-publisher/kafka-even
 import { KafkaEventListener } from './infrastructure/event-publisher/kafka-event-listener';
 import { UserEventConsumer } from './infrastructure/consumers/user-event.consumer';
 
-import { CreateUserHandler, UpdateProfileHandler, UpdateSettingsHandler, DeactivateUserHandler } from './application/handlers';
+import { CreateUserHandler, UpdateProfileHandler, UpdateSettingsHandler, DeactivateUserHandler, GetUserByIdHandler, ListUsersHandler } from './application/handlers';
 import { IUserRepository, IDomainEventPublisher } from './domain/ports';
 import { UserGrpcController } from './presentation/grpc/user-grpc.controller';
 import { UserRestController } from './presentation/rest/user-rest.controller';
@@ -23,6 +23,11 @@ const CommandHandlers = [
   UpdateProfileHandler,
   UpdateSettingsHandler,
   DeactivateUserHandler,
+];
+
+const QueryHandlers = [
+  GetUserByIdHandler,
+  ListUsersHandler,
 ];
 
 @Module({
@@ -37,6 +42,7 @@ const CommandHandlers = [
   ],
   providers: [
     ...CommandHandlers,
+    ...QueryHandlers,
     { provide: IUserRepository, useClass: TypeOrmUserRepository },
     { provide: IDomainEventPublisher, useClass: KafkaEventPublisher },
     TypeOrmUserRepository,

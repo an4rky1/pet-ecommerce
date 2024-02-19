@@ -1,8 +1,6 @@
 export class ListUsersQuery {
-  readonly timestamp: Date = new Date();
-
   constructor(
-    public readonly page: number,
-    public readonly limit: number,
+    readonly page: number = 1,
+    readonly limit: number = 20,
   ) {}
 }

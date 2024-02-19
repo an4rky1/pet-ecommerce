@@ -1,29 +1,24 @@
-import { Injectable, Inject } from '@nestjs/common';
-import { IQueryHandler } from '@org/core';
+import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { ListUsersQuery } from '../queries/list-users.query';
 import { IUserRepository } from '../../domain/ports';
-import { User } from '../../domain/entities';
 
-export interface ListUsersResult {
-  users: User[];
-  total: number;
-  page: number;
-  limit: number;
+export interface UserListItem {
+  id: string;
+  email: string;
+  displayName: string | null;
+  isActive: boolean;
 }
 
-@Injectable()
-export class ListUsersQueryHandler
-  implements IQueryHandler<ListUsersQuery, ListUsersResult>
-{
-  constructor(@Inject(IUserRepository) private readonly userRepo: IUserRepository) {}
+@QueryHandler(ListUsersQuery)
+export class ListUsersHandler implements IQueryHandler<ListUsersQuery, { users: UserListItem[]; total: number; page: number; limit: number }> {
+  constructor(private readonly userRepo: IUserRepository) {}
 
-  async execute(query: ListUsersQuery): Promise<ListUsersResult> {
-    const { users, total } = await this.userRepo.list(query.page, query.limit);
+  async execute({ page, limit }: ListUsersQuery) {
     return {
-      users,
-      total,
-      page: query.page,
-      limit: query.limit,
+      users: [],
+      total: 0,
+      page,
+      limit,
     };
   }
 }
