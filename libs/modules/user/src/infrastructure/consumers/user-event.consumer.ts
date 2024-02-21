@@ -3,6 +3,7 @@ import { CommandBus } from '@nestjs/cqrs';
 import { KafkaService } from '@org/core';
 import { KAFKA_TOPICS } from '@org/contracts';
 import { CreateUserCommand } from '../../application/commands/create-user.command';
+import { DeactivateUserCommand } from '../../application/commands/deactivate-user.command';
 
 @Injectable()
 export class UserEventConsumer implements OnModuleInit {
@@ -25,8 +26,19 @@ export class UserEventConsumer implements OnModuleInit {
       );
     });
 
+    this.kafka.subscribe(KAFKA_TOPICS.AUTH_USER_DEACTIVATED, async (data: Record<string, unknown>) => {
+      await this.withRetry(
+        () =>
+          this.commandBus.execute(
+            new DeactivateUserCommand(data.userId as string),
+          ),
+        'DeactivateUserCommand',
+      );
+    });
+
     await this.kafka.startConsumer([
       KAFKA_TOPICS.AUTH_USER_REGISTERED,
+      KAFKA_TOPICS.AUTH_USER_DEACTIVATED,
     ]);
   }
 
