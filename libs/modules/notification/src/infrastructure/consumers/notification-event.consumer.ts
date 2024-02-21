@@ -38,23 +38,24 @@ export class NotificationEventConsumer implements OnModuleInit {
               data.userId as string,
               data.email as string,
               data.ip as string | undefined,
-              data.userAgent as string | undefined
-            )
+              data.userAgent as string | undefined,
+            ),
           ),
-        'SendLoginAlertCommand'
+        'SendLoginAlertCommand',
       );
     });
 
     await this.kafka.startConsumer([
       KAFKA_TOPICS.AUTH_USER_REGISTERED,
       KAFKA_TOPICS.AUTH_USER_LOGGED_IN,
+      KAFKA_TOPICS.AUTH_USER_DEACTIVATED,
     ]);
   }
 
   private async withRetry(
     fn: () => Promise<void>,
     commandName: string,
-    retries = this.maxRetries
+    retries = this.maxRetries,
   ): Promise<void> {
     for (let i = 0; i < retries; i++) {
       try {
@@ -64,15 +65,15 @@ export class NotificationEventConsumer implements OnModuleInit {
         this.logger.error(
           `${commandName} failed (attempt ${i + 1}/${retries}): ${
             error instanceof Error ? error.message : error
-          }`
+          }`,
         );
         if (i === retries - 1) {
           this.logger.error(
-            `${commandName} failed after ${retries} retries, giving up`
+            `${commandName} failed after ${retries} retries, giving up`,
           );
         }
         await new Promise((resolve) =>
-          setTimeout(resolve, 1000 * Math.pow(2, i))
+          setTimeout(resolve, 1000 * Math.pow(2, i)),
         );
       }
     }
