@@ -33,11 +33,11 @@ describe('UpdateProfileHandler', () => {
     handler = module.get<UpdateProfileHandler>(UpdateProfileHandler);
   });
 
-  it('should update user profile', async () => {
+  it('should update user profile with display name and bio', async () => {
     const user = User.create('user-123', 'test@example.com');
     mockRepo.findById.mockResolvedValue(user);
 
-    const command = new UpdateProfileCommand('user-123', 'John Doe', null, 'Bio');
+    const command = new UpdateProfileCommand('user-123', 'John Doe', null, 'Developer');
     await handler.execute(command);
 
     expect(mockRepo.save).toHaveBeenCalled();
