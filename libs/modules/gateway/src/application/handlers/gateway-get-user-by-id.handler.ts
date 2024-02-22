@@ -1,7 +1,6 @@
-@QueryHandler(GatewayGetUserByIdQuery)
+import { QueryHandler, IQueryHandler } from '@nestjs/cqrs';
 import { Injectable } from '@nestjs/common';
 import { firstValueFrom } from 'rxjs';
-import { IQueryHandler } from '@org/core';
 import { GatewayGetUserByIdQuery } from '../queries/gateway-get-user-by-id.query';
 import { UserGrpcClient } from '../../infrastructure/clients/user-grpc.client';
 
@@ -15,6 +14,7 @@ export interface GatewayUserResult {
 }
 
 @Injectable()
+@QueryHandler(GatewayGetUserByIdQuery)
 export class GatewayGetUserByIdQueryHandler implements IQueryHandler<GatewayGetUserByIdQuery, GatewayUserResult | null> {
   constructor(private readonly userGrpc: UserGrpcClient) {}
 
