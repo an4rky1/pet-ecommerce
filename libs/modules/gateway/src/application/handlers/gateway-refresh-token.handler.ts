@@ -1,7 +1,6 @@
-@CommandHandler(GatewayRefreshTokenCommand)
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Injectable } from '@nestjs/common';
 import { firstValueFrom } from 'rxjs';
-import { ICommandHandler } from '@org/core';
 import { GatewayRefreshTokenCommand } from '../commands/gateway-refresh-token.command';
 import { AuthGrpcClient } from '../../infrastructure/clients/auth-grpc.client';
 
@@ -11,6 +10,7 @@ export interface GatewayRefreshTokenResult {
 }
 
 @Injectable()
+@CommandHandler(GatewayRefreshTokenCommand)
 export class GatewayRefreshTokenCommandHandler implements ICommandHandler<GatewayRefreshTokenCommand, GatewayRefreshTokenResult> {
   constructor(private readonly authGrpc: AuthGrpcClient) {}
 

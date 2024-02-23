@@ -1,7 +1,6 @@
-@CommandHandler(GatewayRegisterCommand)
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Injectable } from '@nestjs/common';
 import { firstValueFrom } from 'rxjs';
-import { ICommandHandler } from '@org/core';
 import { GatewayRegisterCommand } from '../commands/gateway-register.command';
 import { AuthGrpcClient, GrpcLoginResult } from '../../infrastructure/clients/auth-grpc.client';
 
@@ -13,6 +12,7 @@ export interface GatewayRegisterResult {
 }
 
 @Injectable()
+@CommandHandler(GatewayRegisterCommand)
 export class GatewayRegisterCommandHandler implements ICommandHandler<GatewayRegisterCommand, GatewayRegisterResult> {
   constructor(private readonly authGrpc: AuthGrpcClient) {}
 
