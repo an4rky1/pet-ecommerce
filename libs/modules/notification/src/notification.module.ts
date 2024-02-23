@@ -1,6 +1,6 @@
 import { DynamicModule, Module, Provider } from '@nestjs/common';
+import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { CommandBus, IEventPublisher, KafkaEventPublisher } from '@org/core';
 import { NotificationEntity } from './infrastructure/entities';
 import { NotificationRepository } from './infrastructure/repositories/notification.repository';
 import { MockEmailProvider } from './infrastructure/providers/mock-email.provider';
@@ -23,37 +23,23 @@ export interface NotificationModuleConfig {
 @Module({})
 export class NotificationModule {
   static forRoot(config: NotificationModuleConfig = {}): DynamicModule {
-    const eventPublisher: Provider = {
-      provide: IEventPublisher,
-      useClass: config.enableEvents ? KafkaEventPublisher : NoopEventPublisher,
-    };
-
-    const cqrsProviders: Provider[] = [
-      CommandBus,
-      eventPublisher,
-      SendWelcomeEmailCommandHandler,
-      SendLoginAlertCommandHandler,
-      SendPasswordResetCommandHandler,
-      SendSmsVerificationCommandHandler,
-    ];
-
     return {
       module: NotificationModule,
-      imports: [TypeOrmModule.forFeature([NotificationEntity])],
+      imports: [
+        CqrsModule,
+        TypeOrmModule.forFeature([NotificationEntity]),
+      ],
       providers: [
-        { provide: IEmailProvider, useClass: config.emailProvider === 'mock' || !config.emailProvider ? MockEmailProvider : MockEmailProvider },
-        { provide: ISmsProvider, useClass: config.smsProvider === 'mock' || !config.smsProvider ? MockSmsProvider : MockSmsProvider },
+        { provide: IEmailProvider, useClass: MockEmailProvider },
+        { provide: ISmsProvider, useClass: MockSmsProvider },
         { provide: INotificationRepository, useClass: NotificationRepository },
         NotificationEventConsumer,
-        ...cqrsProviders,
+        SendWelcomeEmailCommandHandler,
+        SendLoginAlertCommandHandler,
+        SendPasswordResetCommandHandler,
+        SendSmsVerificationCommandHandler,
       ],
-      exports: [CommandBus],
+      exports: [CqrsModule],
     };
-  }
-}
-
-class NoopEventPublisher implements IEventPublisher {
-  async publish(_event: Record<string, unknown>): Promise<void> {
-    // no-op
   }
 }

@@ -1,5 +1,5 @@
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Injectable, Inject } from '@nestjs/common';
-import { ICommandHandler, IEventPublisher } from '@org/core';
 import { SendWelcomeEmailCommand } from '../commands/send-welcome-email.command';
 import { IEmailProvider, INotificationRepository } from '../../domain/ports';
 import { Notification } from '../../domain/entities';
@@ -10,11 +10,11 @@ export interface SendNotificationResult {
 }
 
 @Injectable()
+@CommandHandler(SendWelcomeEmailCommand)
 export class SendWelcomeEmailCommandHandler implements ICommandHandler<SendWelcomeEmailCommand, SendNotificationResult> {
   constructor(
     @Inject(IEmailProvider) private readonly emailProvider: IEmailProvider,
     @Inject(INotificationRepository) private readonly notificationRepo: INotificationRepository,
-    @Inject(IEventPublisher) private readonly eventPublisher: IEventPublisher,
   ) {}
 
   async execute(command: SendWelcomeEmailCommand): Promise<SendNotificationResult> {
@@ -44,27 +44,10 @@ export class SendWelcomeEmailCommandHandler implements ICommandHandler<SendWelco
       saved.sentAt = new Date();
       await this.notificationRepo.save(saved);
 
-      await this.eventPublisher.publish({
-        type: 'notification.sent',
-        notificationId: saved.id,
-        userId: command.userId,
-        channel: 'EMAIL',
-        occurredAt: new Date().toISOString(),
-      });
-
       return { success: true, notificationId: saved.id };
-    } catch (error) {
+    } catch {
       saved.status = 'FAILED';
       await this.notificationRepo.save(saved);
-
-      await this.eventPublisher.publish({
-        type: 'notification.failed',
-        notificationId: saved.id,
-        userId: command.userId,
-        channel: 'EMAIL',
-        error: error instanceof Error ? error.message : 'Unknown error',
-        occurredAt: new Date().toISOString(),
-      });
 
       return { success: false, notificationId: saved.id };
     }
