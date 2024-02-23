@@ -9,7 +9,8 @@
       "Bash(pnpm *)",
       "Bash(node *)",
       "Bash(rm *)",
-      "Bash(jq *)"
+      "Bash(jq *)",
+      "Bash(sed *)"
     ]
   },
   "$version": 3
