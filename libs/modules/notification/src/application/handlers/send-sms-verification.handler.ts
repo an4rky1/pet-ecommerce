@@ -1,10 +1,11 @@
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Injectable, Inject } from '@nestjs/common';
-import { ICommandHandler } from '@org/core';
 import { SendSmsVerificationCommand } from '../commands/send-sms-verification.command';
 import { ISmsProvider, INotificationRepository } from '../../domain/ports';
 import { Notification } from '../../domain/entities';
 
 @Injectable()
+@CommandHandler(SendSmsVerificationCommand)
 export class SendSmsVerificationCommandHandler implements ICommandHandler<SendSmsVerificationCommand, void> {
   constructor(
     @Inject(ISmsProvider) private readonly smsProvider: ISmsProvider,
@@ -15,10 +16,10 @@ export class SendSmsVerificationCommandHandler implements ICommandHandler<SendSm
     const notification: Notification = {
       id: crypto.randomUUID(),
       userId: command.userId,
-      type: 'VERIFICATION_CODE',
+      type: 'SMS_VERIFICATION',
       channel: 'SMS',
       status: 'PENDING',
-      subject: 'Verification Code',
+      subject: 'Verification code',
       body: `Your verification code is: ${command.code}`,
       recipient: command.phoneNumber,
       sentAt: null,

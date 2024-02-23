@@ -45,7 +45,7 @@ export default function RegisterPage() {
         {success && (
           <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded mb-4">
             <p className="font-medium">Registration successful!</p>
-            <p className="text-sm mt-2">User ID: {success.userId}</p>
+            <p className="text-sm mt-2">User ID: {String(success.userId)}</p>
           </div>
         )}
 

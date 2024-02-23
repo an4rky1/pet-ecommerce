@@ -1,10 +1,11 @@
+import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Injectable, Inject } from '@nestjs/common';
-import { ICommandHandler } from '@org/core';
 import { SendPasswordResetCommand } from '../commands/send-password-reset.command';
 import { IEmailProvider, INotificationRepository } from '../../domain/ports';
 import { Notification } from '../../domain/entities';
 
 @Injectable()
+@CommandHandler(SendPasswordResetCommand)
 export class SendPasswordResetCommandHandler implements ICommandHandler<SendPasswordResetCommand, void> {
   constructor(
     @Inject(IEmailProvider) private readonly emailProvider: IEmailProvider,
