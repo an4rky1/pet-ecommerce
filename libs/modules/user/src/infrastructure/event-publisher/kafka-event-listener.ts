@@ -1,7 +1,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { EventBus } from '@nestjs/cqrs';
 import { KafkaEventPublisher } from './kafka-event-publisher.impl';
-import { UserDeactivatedEvent } from '../../domain/events';
+import { DomainEvent } from '../../domain/events';
 
 @Injectable()
 export class KafkaEventListener implements OnModuleInit {
@@ -11,8 +11,10 @@ export class KafkaEventListener implements OnModuleInit {
   ) {}
 
   onModuleInit() {
-    this.eventBus.ofType(UserDeactivatedEvent).subscribe((event) =>
-      this.kafkaPublisher.publish(event),
-    );
+    this.eventBus.subscribe((event: DomainEvent) => {
+      if (event.type === 'user.deactivated') {
+        this.kafkaPublisher.publish(event);
+      }
+    });
   }
 }
