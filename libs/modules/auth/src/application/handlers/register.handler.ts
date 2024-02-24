@@ -1,4 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { Inject } from '@nestjs/common';
 import { RegisterCommand } from '../commands/register.command';
 import { IUserAccountRepository } from '../../domain/ports/user-account-repository.port';
 import { IDomainEventPublisher } from '../../domain/ports/event-publisher.port';
@@ -7,8 +8,8 @@ import { UserAccount } from '../../domain/aggregates/user-account.aggregate';
 @CommandHandler(RegisterCommand)
 export class RegisterHandler implements ICommandHandler<RegisterCommand> {
   constructor(
-    private readonly userAccountRepo: IUserAccountRepository,
-    private readonly eventPublisher: IDomainEventPublisher,
+    @Inject(IUserAccountRepository) private readonly userAccountRepo: IUserAccountRepository,
+    @Inject(IDomainEventPublisher) private readonly eventPublisher: IDomainEventPublisher,
   ) {}
 
   async execute({ email, password }: RegisterCommand) {

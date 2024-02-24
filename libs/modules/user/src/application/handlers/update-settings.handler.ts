@@ -1,12 +1,13 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { Inject } from '@nestjs/common';
 import { UpdateSettingsCommand } from '../commands/update-settings.command';
 import { IUserRepository, IDomainEventPublisher } from '../../domain/ports';
 
 @CommandHandler(UpdateSettingsCommand)
 export class UpdateSettingsHandler implements ICommandHandler<UpdateSettingsCommand> {
   constructor(
-    private readonly userRepo: IUserRepository,
-    private readonly eventPublisher: IDomainEventPublisher,
+    @Inject(IUserRepository) private readonly userRepo: IUserRepository,
+    @Inject(IDomainEventPublisher) private readonly eventPublisher: IDomainEventPublisher,
   ) {}
 
   async execute({ userId, theme, language, notificationsEnabled }: UpdateSettingsCommand) {

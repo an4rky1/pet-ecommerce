@@ -1,4 +1,5 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import { Inject } from '@nestjs/common';
 import { GetUserByIdQuery } from '../queries/user.queries';
 import { IUserRepository } from '../../domain/ports';
 
@@ -16,7 +17,7 @@ export interface UserDto {
 
 @QueryHandler(GetUserByIdQuery)
 export class GetUserByIdHandler implements IQueryHandler<GetUserByIdQuery, UserDto | null> {
-  constructor(private readonly userRepo: IUserRepository) {}
+  constructor(@Inject(IUserRepository) private readonly userRepo: IUserRepository) {}
 
   async execute({ userId }: GetUserByIdQuery): Promise<UserDto | null> {
     const user = await this.userRepo.findById(userId);

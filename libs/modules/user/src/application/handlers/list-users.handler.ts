@@ -1,4 +1,5 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import { Inject } from '@nestjs/common';
 import { ListUsersQuery } from '../queries/list-users.query';
 import { IUserRepository } from '../../domain/ports';
 
@@ -11,7 +12,7 @@ export interface UserListItem {
 
 @QueryHandler(ListUsersQuery)
 export class ListUsersHandler implements IQueryHandler<ListUsersQuery, { users: UserListItem[]; total: number; page: number; limit: number }> {
-  constructor(private readonly userRepo: IUserRepository) {}
+  constructor(@Inject(IUserRepository) private readonly userRepo: IUserRepository) {}
 
   async execute({ page, limit }: ListUsersQuery) {
     return {

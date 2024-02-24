@@ -1,4 +1,5 @@
-import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { CommandHandler, ICommandHandler, IQueryHandler } from '@nestjs/cqrs';
+import { Inject } from '@nestjs/common';
 import { LoginCommand } from '../commands/login.command';
 import { IUserAccountRepository } from '../../domain/ports/user-account-repository.port';
 import { IDomainEventPublisher } from '../../domain/ports/event-publisher.port';
@@ -8,8 +9,8 @@ import { SessionToken, DeviceInfo, IpInfo } from '../../domain/value-objects';
 @CommandHandler(LoginCommand)
 export class LoginHandler implements ICommandHandler<LoginCommand> {
   constructor(
-    private readonly userAccountRepo: IUserAccountRepository,
-    private readonly eventPublisher: IDomainEventPublisher,
+    @Inject(IUserAccountRepository) private readonly userAccountRepo: IUserAccountRepository,
+    @Inject(IDomainEventPublisher) private readonly eventPublisher: IDomainEventPublisher,
   ) {}
 
   async execute(command: LoginCommand) {

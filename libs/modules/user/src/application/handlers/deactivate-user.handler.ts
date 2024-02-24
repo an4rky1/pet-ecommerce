@@ -1,12 +1,13 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { Inject } from '@nestjs/common';
 import { DeactivateUserCommand } from '../commands/deactivate-user.command';
 import { IUserRepository, IDomainEventPublisher } from '../../domain/ports';
 
 @CommandHandler(DeactivateUserCommand)
 export class DeactivateUserHandler implements ICommandHandler<DeactivateUserCommand> {
   constructor(
-    private readonly userRepo: IUserRepository,
-    private readonly eventPublisher: IDomainEventPublisher,
+    @Inject(IUserRepository) private readonly userRepo: IUserRepository,
+    @Inject(IDomainEventPublisher) private readonly eventPublisher: IDomainEventPublisher,
   ) {}
 
   async execute({ userId }: DeactivateUserCommand) {

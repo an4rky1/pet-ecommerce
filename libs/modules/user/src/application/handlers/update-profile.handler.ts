@@ -1,12 +1,13 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { Inject } from '@nestjs/common';
 import { UpdateProfileCommand } from '../commands/update-profile.command';
 import { IUserRepository, IDomainEventPublisher } from '../../domain/ports';
 
 @CommandHandler(UpdateProfileCommand)
 export class UpdateProfileHandler implements ICommandHandler<UpdateProfileCommand> {
   constructor(
-    private readonly userRepo: IUserRepository,
-    private readonly eventPublisher: IDomainEventPublisher,
+    @Inject(IUserRepository) private readonly userRepo: IUserRepository,
+    @Inject(IDomainEventPublisher) private readonly eventPublisher: IDomainEventPublisher,
   ) {}
 
   async execute({ userId, displayName, avatarUrl, bio }: UpdateProfileCommand) {
