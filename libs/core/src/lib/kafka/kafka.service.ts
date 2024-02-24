@@ -44,18 +44,32 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
   }
 
   async startConsumer(topics: string[]): Promise<void> {
-    await this.consumer.connect();
+    const isConnected = this.consumer && (this.consumer as unknown as { connected: boolean }).connected;
+    const isRunning = (this.consumer as unknown as { running: boolean }).running;
 
-    await this.consumer.subscribe({ topics, fromBeginning: this.options.consumer?.fromBeginning });
+    if (!isConnected) {
+      await this.consumer.connect();
+    }
 
-    await this.consumer.run({
-      eachMessage: async ({ topic, message }) => {
-        const handler = this.handlers.get(topic);
-        if (!handler || !message.value) return;
+    for (const topic of topics) {
+      if (!this.handlers.has(topic)) continue;
+      try {
+        await this.consumer.subscribe({ topic, fromBeginning: this.options.consumer?.fromBeginning });
+      } catch {
+        // topic already subscribed
+      }
+    }
 
-        const payload = JSON.parse(message.value.toString());
-        handler(payload);
-      },
-    });
+    if (!isRunning) {
+      await this.consumer.run({
+        eachMessage: async ({ topic, message }) => {
+          const handler = this.handlers.get(topic);
+          if (!handler || !message.value) return;
+
+          const payload = JSON.parse(message.value.toString());
+          handler(payload);
+        },
+      });
+    }
   }
 }
