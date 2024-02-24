@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { CommandBus } from '@org/core';
+import { CommandBus } from '@nestjs/cqrs';
 import { KafkaService } from '@org/core';
 import { KAFKA_TOPICS } from '@org/contracts';
 import { SendWelcomeEmailCommand } from '../../application/commands/send-welcome-email.command';
