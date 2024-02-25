@@ -23,6 +23,9 @@ auth:
 user:
 	pnpm exec nx serve user-service
 
+notification:
+	pnpm exec nx serve notification-service
+
 web:
 	cd apps/web && pnpm dev
 
@@ -53,6 +56,7 @@ help:
 	@echo "  make gateway        - Start API Gateway dev server"
 	@echo "  make auth           - Start Auth Service dev server"
 	@echo "  make user           - Start User Service dev server"
+	@echo "  make notification   - Start Notification Service dev server"
 	@echo "  make web            - Start Next.js web dev server"
 	@echo "  make db-auth-shell  - Open psql shell to auth_db"
 	@echo "  make db-user-shell  - Open psql shell to user_db"
