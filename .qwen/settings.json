@@ -10,7 +10,8 @@
       "Bash(node *)",
       "Bash(rm *)",
       "Bash(jq *)",
-      "Bash(sed *)"
+      "Bash(sed *)",
+      "Bash(grep *)"
     ]
   },
   "$version": 3

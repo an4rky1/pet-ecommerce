@@ -357,6 +357,15 @@ importers:
       '@nestjs/platform-express':
         specifier: ^11.0.0
         version: 11.1.18(@nestjs/common@11.1.18(reflect-metadata@0.1.14)(rxjs@7.8.2))(@nestjs/core@11.1.18)
+      '@org/core':
+        specifier: workspace:*
+        version: link:../../libs/core
+      '@org/notification':
+        specifier: workspace:*
+        version: link:../../libs/modules/notification
+      '@org/shared':
+        specifier: workspace:*
+        version: link:../../libs/shared
       reflect-metadata:
         specifier: ^0.1.13
         version: 0.1.14
