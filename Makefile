@@ -36,6 +36,9 @@ db-auth-shell:
 db-user-shell:
 	docker exec -it saas-pg-user psql -U postgres -d user_db
 
+db-notification-shell:
+	docker exec -it saas-pg-notification psql -U postgres -d notification_db
+
 redis-cli:
 	docker exec -it saas-redis redis-cli
 
@@ -60,6 +63,7 @@ help:
 	@echo "  make web            - Start Next.js web dev server"
 	@echo "  make db-auth-shell  - Open psql shell to auth_db"
 	@echo "  make db-user-shell  - Open psql shell to user_db"
+	@echo "  make db-notification-shell - Open psql shell to notification_db"
 	@echo "  make redis-cli      - Open redis-cli"
 	@echo "  make kafka-topics   - List Kafka topics"
 	@echo "  make build-all      - Build all projects"

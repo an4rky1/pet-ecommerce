@@ -35,6 +35,24 @@ services:
       timeout: 5s
       retries: 5
 
+  postgres-notification:
+    image: postgres:17-alpine
+    container_name: saas-pg-notification
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: notification_db
+    ports:
+      - '5435:5432'
+    volumes:
+      - postgres-notification-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   redis:
     image: redis:7-alpine
     container_name: saas-redis
@@ -99,6 +117,7 @@ services:
 volumes:
   postgres-auth-data:
   postgres-user-data:
+  postgres-notification-data:
   redis-data:
   zookeeper-data:
   zookeeper-logs:
