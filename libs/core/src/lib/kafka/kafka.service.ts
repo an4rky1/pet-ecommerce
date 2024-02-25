@@ -8,6 +8,7 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
   private producer: Producer;
   private consumer: Consumer;
   private handlers: Map<string, (message: Record<string, unknown>) => void> = new Map();
+  private consumerStarted = false;
 
   constructor(private readonly options: KafkaModuleOptions) {
     this.kafka = new Kafka({
@@ -44,12 +45,12 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
   }
 
   async startConsumer(topics: string[]): Promise<void> {
-    const isConnected = this.consumer && (this.consumer as unknown as { connected: boolean }).connected;
-    const isRunning = (this.consumer as unknown as { running: boolean }).running;
-
-    if (!isConnected) {
-      await this.consumer.connect();
+    if (this.consumerStarted) {
+      return;
     }
+    this.consumerStarted = true;
+
+    await this.consumer.connect();
 
     for (const topic of topics) {
       if (!this.handlers.has(topic)) continue;
@@ -60,16 +61,14 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
       }
     }
 
-    if (!isRunning) {
-      await this.consumer.run({
-        eachMessage: async ({ topic, message }) => {
-          const handler = this.handlers.get(topic);
-          if (!handler || !message.value) return;
+    await this.consumer.run({
+      eachMessage: async ({ topic, message }) => {
+        const handler = this.handlers.get(topic);
+        if (!handler || !message.value) return;
 
-          const payload = JSON.parse(message.value.toString());
-          handler(payload);
-        },
-      });
-    }
+        const payload = JSON.parse(message.value.toString());
+        handler(payload);
+      },
+    });
   }
 }
