@@ -8,7 +8,7 @@ import { OAuthAccountEntity } from '../entities/oauth-account.entity';
 
 @Injectable()
 export class UserAccountMapper {
-  toDomain(entity: UserAccountEntity, sessions: SessionEntity[] = [], oauthAccounts: OAuthAccountEntity[] = []): UserAccount {
+  toDomain(entity: UserAccountEntity): UserAccount {
     const credentials = entity.passwordHash
       ? new Credentials(
           new PasswordHash(entity.passwordHash),
@@ -17,15 +17,15 @@ export class UserAccountMapper {
         )
       : null;
 
-    const domainSessions = sessions.map(s => this.sessionToDomain(s));
-    const domainOAuth = oauthAccounts.map(oa => new OAuthAccount(oa.provider, oa.providerId, oa.email, oa.createdAt));
+    const sessions = (entity.sessions || []).map(s => this.sessionToDomain(s));
+    const oauthAccounts = (entity.oauthAccounts || []).map(oa => new OAuthAccount(oa.provider, oa.providerId, oa.email, oa.createdAt));
 
     return new UserAccount(
       new UserId(entity.id),
       new Email(entity.email),
       credentials,
-      domainOAuth,
-      domainSessions,
+      oauthAccounts,
+      sessions,
       new UserStatus(entity.status as any),
       entity.createdAt,
       entity.updatedAt,
@@ -43,9 +43,9 @@ export class UserAccountMapper {
   }
 
   private sessionToDomain(entity: SessionEntity): Session {
-    const session = new Session(
+    return new Session(
       new SessionId(entity.id),
-      new SessionToken('not_stored_in_db'),
+      new SessionToken('not_stored'),
       new RefreshTokenHash(entity.refreshTokenHash),
       DeviceInfo.create(entity.deviceInfo as any),
       IpInfo.create((entity.ipInfo || {}) as any),
@@ -53,11 +53,5 @@ export class UserAccountMapper {
       entity.expiresAt,
       entity.lastActivityAt ?? undefined,
     );
-
-    if (entity.isRevoked) {
-      session.revoke(entity.revokedReason || undefined);
-    }
-
-    return session;
   }
 }

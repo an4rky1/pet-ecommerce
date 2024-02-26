@@ -22,7 +22,7 @@ export class TypeOrmUserAccountRepository implements IUserAccountRepository {
 
     if (!entity) return null;
 
-    return this.mapper.toDomain(entity, entity.sessions || [], entity.oauthAccounts || []);
+    return this.mapper.toDomain(entity);
   }
 
   async findByEmail(email: string): Promise<UserAccount | null> {
@@ -33,12 +33,23 @@ export class TypeOrmUserAccountRepository implements IUserAccountRepository {
 
     if (!entity) return null;
 
-    return this.mapper.toDomain(entity, entity.sessions || [], entity.oauthAccounts || []);
+    return this.mapper.toDomain(entity);
   }
 
   async save(userAccount: UserAccount): Promise<void> {
     const entity = this.mapper.toEntity(userAccount);
-    await this.ormRepo.save(entity);
+
+    const existing = await this.ormRepo.findOne({
+      where: { id: entity.id },
+      relations: ['sessions'],
+    });
+
+    if (existing) {
+      Object.assign(existing, entity);
+      await this.ormRepo.save(existing);
+    } else {
+      await this.ormRepo.save(entity);
+    }
   }
 
   async delete(id: string): Promise<void> {

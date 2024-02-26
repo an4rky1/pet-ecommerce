@@ -1,4 +1,6 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, OneToMany } from 'typeorm';
+import { SessionEntity } from './session.entity';
+import { OAuthAccountEntity } from './oauth-account.entity';
 
 @Entity('user_accounts')
 export class UserAccountEntity {
@@ -13,6 +15,12 @@ export class UserAccountEntity {
 
   @Column({ default: 'active' })
   status: string;
+
+  @OneToMany(() => SessionEntity, session => session.user, { cascade: true })
+  sessions: SessionEntity[];
+
+  @OneToMany(() => OAuthAccountEntity, oauth => oauth.user, { cascade: true })
+  oauthAccounts: OAuthAccountEntity[];
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
