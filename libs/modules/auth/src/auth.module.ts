@@ -8,6 +8,7 @@ import { UserAccountEntity } from './infrastructure/persistence/entities/user-ac
 import { OAuthAccountEntity } from './infrastructure/persistence/entities/oauth-account.entity';
 import { SessionEntity } from './infrastructure/persistence/entities/session.entity';
 import { TypeOrmUserAccountRepository } from './infrastructure/persistence/repositories/user-account.repository.impl';
+import { SessionRepository } from './infrastructure/persistence/repositories/session.repository';
 import { UserAccountMapper } from './infrastructure/persistence/mappers/user-account.mapper';
 import { KafkaEventPublisher } from './infrastructure/event-publisher/kafka-event-publisher.impl';
 import { KafkaEventListener } from './infrastructure/event-publisher/kafka-event-listener';
@@ -41,6 +42,7 @@ const CommandHandlers = [
     { provide: IUserAccountRepository, useClass: TypeOrmUserAccountRepository },
     { provide: IDomainEventPublisher, useClass: KafkaEventPublisher },
     TypeOrmUserAccountRepository,
+    SessionRepository,
     UserAccountMapper,
     KafkaEventPublisher,
     KafkaEventListener,
