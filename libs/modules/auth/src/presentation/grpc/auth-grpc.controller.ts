@@ -12,15 +12,12 @@ export class AuthGrpcController {
   ) {}
 
   @GrpcMethod('AuthService', 'Login')
-  async login(data: { email: string; password: string; token: string; refreshTokenHash: string; deviceInfo: any; ipInfo: any; sessionTtlMs?: number }) {
+  async login(data: { email: string; password: string; deviceInfo?: any; ipInfo?: any }) {
     const command = new LoginCommand(
       data.email,
       data.password,
-      data.token,
-      data.refreshTokenHash,
       data.deviceInfo,
       data.ipInfo,
-      data.sessionTtlMs,
     );
 
     const result = await this.commandBus.execute(command);

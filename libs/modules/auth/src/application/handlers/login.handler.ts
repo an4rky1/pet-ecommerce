@@ -39,6 +39,9 @@ export class LoginHandler implements ICommandHandler<LoginCommand> {
 
     return {
       userId: userAccount.getId(),
+      email: userAccount.getEmail(),
+      accessToken: `mock_access_token_${userAccount.getId()}`,
+      refreshToken: command.refreshTokenHash,
       sessionId: userAccount.getActiveSessions().pop()?.id.toString(),
     };
   }

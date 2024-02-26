@@ -51,6 +51,9 @@ describe('LoginHandler', () => {
     expect(mockRepo.save).toHaveBeenCalled();
     expect(mockPublisher.publishMany).toHaveBeenCalled();
     expect(result.userId).toBeDefined();
+    expect(result.email).toBe('test@example.com');
+    expect(result.accessToken).toBeDefined();
+    expect(result.refreshToken).toBeDefined();
   });
 
   it('should throw if user not found', async () => {
