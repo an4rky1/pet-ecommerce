@@ -31,8 +31,8 @@ export class NotificationEntity {
   @Column()
   recipient!: string;
 
-  @Column({ nullable: true })
-  sentAt!: Date | null;
+  @Column({ type: 'timestamp', nullable: true })
+  sentAt: Date | null;
 
   @CreateDateColumn()
   createdAt!: Date;
