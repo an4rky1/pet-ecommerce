@@ -21,8 +21,9 @@ export class RegisterHandler implements ICommandHandler<RegisterCommand> {
     const userAccount = UserAccount.register(email, password);
     await this.userAccountRepo.save(userAccount);
 
-    const events = userAccount.uncommitAll();
-    await this.eventPublisher.publishMany(events);
+    const events = userAccount.getUncommittedEvents();
+    await this.eventPublisher.publishMany(events as any);
+    userAccount.uncommit();
 
     return {
       userId: userAccount.getId(),

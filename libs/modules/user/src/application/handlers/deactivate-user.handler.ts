@@ -19,7 +19,8 @@ export class DeactivateUserHandler implements ICommandHandler<DeactivateUserComm
     user.deactivate();
     await this.userRepo.save(user);
 
-    const events = user.uncommitAll();
-    await this.eventPublisher.publishMany(events);
+    const events = user.getUncommittedEvents();
+    await this.eventPublisher.publishMany(events as any);
+    user.uncommit();
   }
 }

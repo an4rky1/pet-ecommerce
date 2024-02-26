@@ -20,8 +20,9 @@ export class CreateUserHandler implements ICommandHandler<CreateUserCommand> {
     const user = User.create(userId, email);
     await this.userRepo.save(user);
 
-    const events = user.uncommitAll();
-    await this.eventPublisher.publishMany(events);
+    const events = user.getUncommittedEvents();
+    await this.eventPublisher.publishMany(events as any);
+    user.uncommit();
 
     return { userId: user.getId() };
   }

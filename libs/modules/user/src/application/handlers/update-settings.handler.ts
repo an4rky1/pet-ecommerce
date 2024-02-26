@@ -19,7 +19,8 @@ export class UpdateSettingsHandler implements ICommandHandler<UpdateSettingsComm
     user.updateSettings(theme, language, notificationsEnabled);
     await this.userRepo.save(user);
 
-    const events = user.uncommitAll();
-    await this.eventPublisher.publishMany(events);
+    const events = user.getUncommittedEvents();
+    await this.eventPublisher.publishMany(events as any);
+    user.uncommit();
   }
 }
