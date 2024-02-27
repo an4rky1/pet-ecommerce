@@ -45,12 +45,9 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
   }
 
   async startConsumer(topics: string[]): Promise<void> {
-    if (this.consumerStarted) {
-      return;
+    if (!this.consumer.connected) {
+      await this.consumer.connect();
     }
-    this.consumerStarted = true;
-
-    await this.consumer.connect();
 
     for (const topic of topics) {
       if (!this.handlers.has(topic)) continue;
@@ -61,14 +58,17 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
       }
     }
 
-    await this.consumer.run({
-      eachMessage: async ({ topic, message }) => {
-        const handler = this.handlers.get(topic);
-        if (!handler || !message.value) return;
+    if (!this.consumerStarted) {
+      this.consumerStarted = true;
+      await this.consumer.run({
+        eachMessage: async ({ topic, message }) => {
+          const handler = this.handlers.get(topic);
+          if (!handler || !message.value) return;
 
-        const payload = JSON.parse(message.value.toString());
-        handler(payload);
-      },
-    });
+          const payload = JSON.parse(message.value.toString());
+          handler(payload);
+        },
+      });
+    }
   }
 }
