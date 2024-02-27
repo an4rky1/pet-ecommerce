@@ -8,7 +8,6 @@ import {
   HealthModule,
 } from '@org/core';
 import { AuthModule } from '@org/auth';
-import { NotificationModule } from '@org/notification';
 import { authEnvSchema } from '../env.schema';
 import { PORT, ENV, GRPC } from '@org/shared';
 import { UserAccountEntity, OAuthAccountEntity, SessionEntity } from '@org/auth';
@@ -35,7 +34,6 @@ import { UserAccountEntity, OAuthAccountEntity, SessionEntity } from '@org/auth'
     RedisModule.forRoot({ url: ENV.REDIS_URL, ttl: ENV.REDIS_TTL, keyPrefix: 'auth:' }),
     HealthModule.forRoot({ enableDisk: true, enableMemory: true, enableRedis: true, enableKafka: true, memoryThresholdMB: 150 }),
     AuthModule,
-    NotificationModule.forRoot({ enableEvents: true, emailProvider: 'mock', smsProvider: 'mock' }),
   ],
   controllers: [],
   providers: [],

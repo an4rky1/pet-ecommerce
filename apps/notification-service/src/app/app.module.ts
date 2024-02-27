@@ -2,27 +2,26 @@ import { Module } from '@nestjs/common';
 import {
   ConfigModule,
   ConfigService,
-  GrpcModule,
   DatabaseModule,
   RedisModule,
   KafkaModule,
   HealthModule,
 } from '@org/core';
-import { NotificationModule } from '@org/notification';
+import { NotificationModule, NotificationEntity } from '@org/notification';
 import { notificationEnvSchema } from '../env.schema';
-import { PORT, ENV, GRPC } from '@org/shared';
+import { PORT, ENV } from '@org/shared';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ envFilePath: '../../.env', schema: notificationEnvSchema }),
     DatabaseModule.forRootAsync({
       useFactory: (config: ConfigService) => {
-        const dbUrl = config.get('NOTIFICATION_DB_URL');
+        const dbUrl = config.get<string>('NOTIFICATION_DB_URL');
         if (!dbUrl) return undefined;
         return {
-          type: ENV.DB_TYPE,
+          type: 'postgres',
           url: dbUrl,
-          entities: [],
+          entities: [NotificationEntity],
           synchronize: process.env.NODE_ENV === 'development',
           logging: false,
         };
