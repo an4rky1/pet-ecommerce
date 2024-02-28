@@ -17,33 +17,17 @@ export class TypeOrmUserRepository implements IUserRepository {
   ) {}
 
   async findById(id: string): Promise<User | null> {
-    const userEntity = await this.userRepo.findOne({
-      where: { id },
-      relations: ['profile', 'settings'],
-    });
-
+    const userEntity = await this.userRepo.findOne({ where: { id } });
     if (!userEntity) return null;
 
-    return this.mapper.toDomain(
-      userEntity,
-      userEntity.profile as ProfileEntity,
-      userEntity.settings as UserSettingsEntity,
-    );
+    return this.mapper.toDomain(userEntity);
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    const userEntity = await this.userRepo.findOne({
-      where: { email },
-      relations: ['profile', 'settings'],
-    });
-
+    const userEntity = await this.userRepo.findOne({ where: { email } });
     if (!userEntity) return null;
 
-    return this.mapper.toDomain(
-      userEntity,
-      userEntity.profile as ProfileEntity,
-      userEntity.settings as UserSettingsEntity,
-    );
+    return this.mapper.toDomain(userEntity);
   }
 
   async save(user: User): Promise<void> {
