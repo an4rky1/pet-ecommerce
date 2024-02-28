@@ -16,7 +16,10 @@ export class UserEventConsumer implements OnModuleInit {
   ) {}
 
   async onModuleInit(): Promise<void> {
+    this.logger.log('Subscribing to Kafka topics...');
+
     this.kafka.subscribe(KAFKA_TOPICS.AUTH_USER_REGISTERED, async (data: Record<string, unknown>) => {
+      this.logger.log(`Received AUTH_USER_REGISTERED: ${JSON.stringify(data)}`);
       await this.withRetry(
         () =>
           this.commandBus.execute(
@@ -27,6 +30,7 @@ export class UserEventConsumer implements OnModuleInit {
     });
 
     this.kafka.subscribe(KAFKA_TOPICS.AUTH_USER_DEACTIVATED, async (data: Record<string, unknown>) => {
+      this.logger.log(`Received AUTH_USER_DEACTIVATED: ${JSON.stringify(data)}`);
       await this.withRetry(
         () =>
           this.commandBus.execute(
@@ -36,10 +40,12 @@ export class UserEventConsumer implements OnModuleInit {
       );
     });
 
+    this.logger.log('Starting Kafka consumer...');
     await this.kafka.startConsumer([
       KAFKA_TOPICS.AUTH_USER_REGISTERED,
       KAFKA_TOPICS.AUTH_USER_DEACTIVATED,
     ]);
+    this.logger.log('Kafka consumer started');
   }
 
   private async withRetry(
