@@ -17,4 +17,7 @@ export * from './kafka-tracing.util';
 export * from './kafka-consumer.decorator';
 export * from './dlq-producer';
 export * from './idempotent-consumer';
-export * from './outbox-processor';
+export { OutboxProcessor, IOutboxRepository } from './outbox-processor';
+export type { OutboxEvent } from './outbox-processor';
+export type { ProcessedEvent } from './idempotent-consumer';
+export { IProcessedEventsRepository } from './idempotent-consumer';
