@@ -37,7 +37,11 @@ const QueryHandlers = [
     KafkaModule.forRoot({
       brokers: ENV.KAFKA_BROKERS,
       clientId: 'user-service',
-      groupId: 'user-events-consumer',
+      consumer: {
+        groupId: 'user-events-consumer',
+      },
+      dlq: { enabled: true },
+      tracing: { enabled: true },
     }),
   ],
   providers: [

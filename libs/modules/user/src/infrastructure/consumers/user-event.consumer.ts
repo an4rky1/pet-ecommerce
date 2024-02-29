@@ -1,77 +1,34 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
-import { KafkaService } from '@org/core';
+import { KafkaConsumer } from '@org/core';
 import { KAFKA_TOPICS } from '@org/contracts';
 import { CreateUserCommand } from '../../application/commands/create-user.command';
 import { DeactivateUserCommand } from '../../application/commands/deactivate-user.command';
 
 @Injectable()
-export class UserEventConsumer implements OnModuleInit {
-  private readonly logger = new Logger('UserEventConsumer');
-  private readonly maxRetries = 3;
+@KafkaConsumer({
+  serviceName: 'user-service',
+  topics: [
+    { topic: KAFKA_TOPICS.AUTH_USER_REGISTERED },
+    { topic: KAFKA_TOPICS.AUTH_USER_DEACTIVATED },
+  ],
+})
+export class UserEventConsumer {
+  private readonly logger = new Logger(UserEventConsumer.name);
 
-  constructor(
-    private readonly commandBus: CommandBus,
-    private readonly kafka: KafkaService,
-  ) {}
+  constructor(private readonly commandBus: CommandBus) {}
 
-  async onModuleInit(): Promise<void> {
-    this.logger.log('Subscribing to Kafka topics...');
-
-    this.kafka.subscribe(KAFKA_TOPICS.AUTH_USER_REGISTERED, async (data: Record<string, unknown>) => {
-      this.logger.log(`Received AUTH_USER_REGISTERED: ${JSON.stringify(data)}`);
-      await this.withRetry(
-        () =>
-          this.commandBus.execute(
-            new CreateUserCommand(data.userId as string, data.email as string),
-          ),
-        'CreateUserCommand',
-      );
-    });
-
-    this.kafka.subscribe(KAFKA_TOPICS.AUTH_USER_DEACTIVATED, async (data: Record<string, unknown>) => {
-      this.logger.log(`Received AUTH_USER_DEACTIVATED: ${JSON.stringify(data)}`);
-      await this.withRetry(
-        () =>
-          this.commandBus.execute(
-            new DeactivateUserCommand(data.userId as string),
-          ),
-        'DeactivateUserCommand',
-      );
-    });
-
-    this.logger.log('Starting Kafka consumer...');
-    await this.kafka.startConsumer([
-      KAFKA_TOPICS.AUTH_USER_REGISTERED,
-      KAFKA_TOPICS.AUTH_USER_DEACTIVATED,
-    ]);
-    this.logger.log('Kafka consumer started');
+  async auth_user_registered(data: Record<string, unknown>): Promise<void> {
+    this.logger.log(`Received user registered: ${data.userId}`);
+    await this.commandBus.execute(
+      new CreateUserCommand(data.userId as string, data.email as string),
+    );
   }
 
-  private async withRetry(
-    fn: () => Promise<void>,
-    commandName: string,
-    retries = this.maxRetries,
-  ): Promise<void> {
-    for (let i = 0; i < retries; i++) {
-      try {
-        await fn();
-        return;
-      } catch (error) {
-        this.logger.error(
-          `${commandName} failed (attempt ${i + 1}/${retries}): ${
-            error instanceof Error ? error.message : error
-          }`,
-        );
-        if (i === retries - 1) {
-          this.logger.error(
-            `${commandName} failed after ${retries} retries, giving up`,
-          );
-        }
-        await new Promise((resolve) =>
-          setTimeout(resolve, 1000 * Math.pow(2, i)),
-        );
-      }
-    }
+  async auth_user_deactivated(data: Record<string, unknown>): Promise<void> {
+    this.logger.log(`Received user deactivated: ${data.userId}`);
+    await this.commandBus.execute(
+      new DeactivateUserCommand(data.userId as string),
+    );
   }
 }

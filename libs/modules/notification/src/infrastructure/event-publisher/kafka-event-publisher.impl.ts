@@ -1,18 +1,24 @@
 import { Injectable } from '@nestjs/common';
-import { KafkaService } from '@org/core';
+import { KafkaProducerService, buildMessageHeaders } from '@org/core';
 import { EVENT_TO_TOPIC, KafkaTopic } from '@org/contracts';
-import { DomainEvent } from '../../domain/events';
 
 @Injectable()
 export class KafkaEventPublisher {
-  constructor(private readonly kafka: KafkaService) {}
+  constructor(private readonly producer: KafkaProducerService) {}
 
-  async publish(event: DomainEvent): Promise<void> {
-    const topic = EVENT_TO_TOPIC[event.type] as KafkaTopic | undefined;
+  async publish(event: Record<string, unknown>): Promise<void> {
+    const topic = EVENT_TO_TOPIC[event['type'] as string] as KafkaTopic | undefined;
     if (!topic) {
       return;
     }
 
-    await this.kafka.emit(topic, event as Record<string, unknown>);
+    const headers = buildMessageHeaders(
+      event['type'] as string,
+      undefined,
+      undefined,
+      'notification-service',
+    );
+
+    await this.producer.emit(topic, event, headers);
   }
 }

@@ -1,6 +1,8 @@
-import { DynamicModule, Module, Provider } from '@nestjs/common';
+import { DynamicModule, Module } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { KafkaModule } from '@org/core';
+import { ENV } from '@org/shared';
 import { NotificationEntity } from './infrastructure/entities';
 import { NotificationRepository } from './infrastructure/repositories/notification.repository';
 import { MockEmailProvider } from './infrastructure/providers/mock-email.provider';
@@ -28,6 +30,15 @@ export class NotificationModule {
       imports: [
         CqrsModule,
         TypeOrmModule.forFeature([NotificationEntity]),
+        KafkaModule.forRoot({
+          brokers: ENV.KAFKA_BROKERS,
+          clientId: 'notification-service',
+          consumer: {
+            groupId: 'notifications-consumer',
+          },
+          dlq: { enabled: true },
+          tracing: { enabled: true },
+        }),
       ],
       providers: [
         { provide: IEmailProvider, useClass: MockEmailProvider },

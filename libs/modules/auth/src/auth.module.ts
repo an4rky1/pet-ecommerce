@@ -34,7 +34,11 @@ const CommandHandlers = [
     KafkaModule.forRoot({
       brokers: ENV.KAFKA_BROKERS,
       clientId: 'auth-service',
-      groupId: ENV.KAFKA_GROUP_ID,
+      consumer: {
+        groupId: ENV.KAFKA_GROUP_ID,
+      },
+      dlq: { enabled: true },
+      tracing: { enabled: true },
     }),
   ],
   providers: [
