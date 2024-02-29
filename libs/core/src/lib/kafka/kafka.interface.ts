@@ -11,12 +11,45 @@ export type KafkaConfig = z.infer<typeof kafkaSchema>;
 export interface KafkaModuleOptions {
   brokers: readonly string[];
   clientId: string;
-  groupId: string;
   producer?: {
     allowAutoTopicCreation?: boolean;
+    transactional?: boolean;
+    transactionalId?: string;
   };
   consumer?: {
+    groupId: string;
     fromBeginning?: boolean;
+    sessionTimeout?: number;
+    heartbeatInterval?: number;
+    maxRetries?: number;
+    retryBackoffMs?: number;
+  };
+  dlq?: {
+    enabled?: boolean;
+    maxRetries?: number;
+    retryDelays?: number[];
+  };
+  tracing?: {
+    enabled?: boolean;
+  };
+}
+
+export interface KafkaMessageHeaders {
+  correlationId?: string;
+  causationId?: string;
+  eventType?: string;
+  timestamp?: string;
+  [key: string]: string | Buffer | undefined;
+}
+
+export interface KafkaMessageEnvelope<T = Record<string, unknown>> {
+  payload: T;
+  metadata: {
+    correlationId: string;
+    causationId?: string;
+    eventType: string;
+    timestamp: string;
+    source: string;
   };
 }
 

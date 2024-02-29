@@ -1,5 +1,8 @@
 import { DynamicModule, Module } from '@nestjs/common';
-import { KafkaService } from './kafka.service';
+import { KafkaProducerService } from './kafka-producer.service';
+import { KafkaConsumerService } from './kafka-consumer.service';
+import { DLQProducer } from './dlq-producer';
+import { IdempotentConsumer, IProcessedEventsRepository } from './idempotent-consumer';
 import { KafkaModuleOptions, KAFKA_MODULE_OPTIONS } from './kafka.interface';
 
 @Module({})
@@ -13,13 +16,45 @@ export class KafkaModule {
           provide: KAFKA_MODULE_OPTIONS,
           useValue: options,
         },
+        KafkaProducerService,
         {
-          provide: KafkaService,
-          useFactory: (opts: KafkaModuleOptions) => new KafkaService(opts),
-          inject: [KAFKA_MODULE_OPTIONS],
+          provide: KafkaConsumerService,
+          useFactory: (
+            opts: KafkaModuleOptions,
+            producer: KafkaProducerService,
+          ) => new KafkaConsumerService(opts, producer),
+          inject: [KAFKA_MODULE_OPTIONS, KafkaProducerService],
         },
+        DLQProducer,
       ],
-      exports: [KafkaService],
+      exports: [
+        KafkaProducerService,
+        KafkaConsumerService,
+        DLQProducer,
+      ],
+    };
+  }
+
+  static forRootWithIdempotency(
+    options: KafkaModuleOptions,
+    repositoryProvider: {
+      provide: typeof IProcessedEventsRepository;
+      useExisting: symbol;
+    },
+  ): DynamicModule {
+    const baseModule = this.forRoot(options);
+
+    return {
+      ...baseModule,
+      providers: [
+        ...(baseModule.providers ?? []),
+        {
+          provide: IProcessedEventsRepository,
+          useExisting: repositoryProvider.useExisting,
+        },
+        IdempotentConsumer,
+      ],
+      exports: [...(baseModule.exports ?? []), IdempotentConsumer],
     };
   }
 }

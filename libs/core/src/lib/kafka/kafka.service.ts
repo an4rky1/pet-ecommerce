@@ -10,10 +10,10 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
   private handlers: Map<string, (message: Record<string, unknown>) => void> = new Map();
   private consumerStarted = false;
 
-  constructor(private readonly options: KafkaModuleOptions) {
+  constructor(private readonly options: KafkaModuleOptions & { groupId: string }) {
     this.kafka = new Kafka({
       clientId: options.clientId,
-      brokers: options.brokers,
+      brokers: [...options.brokers],
     });
     this.producer = this.kafka.producer(options.producer);
     this.consumer = this.kafka.consumer({ groupId: options.groupId, ...options.consumer });
@@ -45,7 +45,7 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
   }
 
   async startConsumer(topics: string[]): Promise<void> {
-    if (!this.consumer.connected) {
+    if (!this.consumerStarted) {
       await this.consumer.connect();
     }
 

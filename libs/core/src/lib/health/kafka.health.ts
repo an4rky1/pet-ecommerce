@@ -13,10 +13,10 @@ export class KafkaHealthIndicator extends HealthIndicator {
       await admin.connect();
       await admin.describeCluster();
       await admin.disconnect();
-      return this.getStatus(key, 'up');
+      return this.getStatus(key, true);
     } catch (e) {
       try { await admin.disconnect(); } catch {}
-      return this.getStatus(key, 'down', { error: (e as Error).message });
+      return this.getStatus(key, false, { error: (e as Error).message });
     }
   }
 }

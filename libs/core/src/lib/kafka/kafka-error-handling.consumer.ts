@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { KafkaService } from '@org/core';
+import { KafkaConsumerService } from './kafka-consumer.service';
 
 @Injectable()
 export class KafkaErrorHandlingConsumer {
@@ -7,15 +7,13 @@ export class KafkaErrorHandlingConsumer {
   private readonly maxRetries = 3;
   private readonly retryDelays = [1000, 3000, 5000];
 
-  constructor(private readonly kafka: KafkaService) {}
+  constructor(private readonly consumer: KafkaConsumerService) {}
 
   subscribeWithRetry(
     topic: string,
     handler: (data: Record<string, unknown>) => Promise<void>,
   ): void {
-    this.kafka.subscribe(topic, async (data) => {
-      let lastError: unknown;
-
+    this.consumer.subscribe(topic, async (data) => {
       for (let attempt = 0; attempt <= this.maxRetries; attempt++) {
         try {
           await handler(data);
@@ -32,13 +30,13 @@ export class KafkaErrorHandlingConsumer {
       }
 
       this.logger.error(
-        `Failed to process ${topic} after ${this.maxRetries + 1} attempts, event: ${JSON.stringify(data)}`,
+        `Failed to process ${topic} after ${this.maxRetries + 1} attempts, event dropped: ${JSON.stringify({ topic })}`,
       );
     });
   }
 
   async start(topics: string[]): Promise<void> {
-    await this.kafka.startConsumer(topics);
+    await this.consumer.start();
   }
 
   private delay(ms: number): Promise<void> {
