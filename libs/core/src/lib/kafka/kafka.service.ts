@@ -1,6 +1,6 @@
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleDestroy, OnModuleInit, Inject } from '@nestjs/common';
 import { Kafka, Producer, Consumer, ProducerRecord, Message } from 'kafkajs';
-import type { KafkaModuleOptions } from './kafka.interface';
+import { KafkaModuleOptions, KAFKA_MODULE_OPTIONS } from './kafka.interface';
 
 @Injectable()
 export class KafkaService implements OnModuleInit, OnModuleDestroy {
@@ -10,7 +10,10 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
   private handlers: Map<string, (message: Record<string, unknown>) => void> = new Map();
   private consumerStarted = false;
 
-  constructor(private readonly options: KafkaModuleOptions & { groupId: string }) {
+  constructor(
+    @Inject(KAFKA_MODULE_OPTIONS)
+    private readonly options: KafkaModuleOptions & { groupId: string },
+  ) {
     this.kafka = new Kafka({
       clientId: options.clientId,
       brokers: [...options.brokers],

@@ -1,10 +1,14 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { CONFIG_MODULE_OPTIONS } from './config.interface';
 
 @Injectable()
 export class ConfigService {
   private config: Record<string, unknown>;
 
-  constructor(config: Record<string, unknown>) {
+  constructor(
+    @Inject(CONFIG_MODULE_OPTIONS)
+    config: Record<string, unknown>,
+  ) {
     this.config = config;
   }
 

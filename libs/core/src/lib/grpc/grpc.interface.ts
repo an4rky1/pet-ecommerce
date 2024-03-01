@@ -34,5 +34,5 @@ export interface GrpcLoaderOptions {
   includeDirs?: string[];
 }
 
-export const GRPC_CLIENT_OPTIONS = 'GRPC_CLIENT_OPTIONS';
-export const GRPC_SERVER_OPTIONS = 'GRPC_SERVER_OPTIONS';
+export const GRPC_CLIENT_OPTIONS = Symbol('GRPC_CLIENT_OPTIONS');
+export const GRPC_SERVER_OPTIONS = Symbol('GRPC_SERVER_OPTIONS');

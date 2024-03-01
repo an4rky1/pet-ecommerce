@@ -23,5 +23,5 @@ export interface Repository<T> {
   count(where?: Partial<T>): Promise<number>;
 }
 
-export const DATABASE_MODULE_OPTIONS = 'DATABASE_MODULE_OPTIONS';
+export const DATABASE_MODULE_OPTIONS = Symbol('DATABASE_MODULE_OPTIONS');
 export const DATABASE_DATA_SOURCE = 'DATABASE_DATA_SOURCE';

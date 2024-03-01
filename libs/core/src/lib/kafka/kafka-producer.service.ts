@@ -1,6 +1,6 @@
-import { Injectable, OnModuleDestroy, OnModuleInit, Logger } from '@nestjs/common';
+import { Injectable, OnModuleDestroy, OnModuleInit, Logger, Inject } from '@nestjs/common';
 import { Kafka, Producer, Admin } from 'kafkajs';
-import type { KafkaModuleOptions } from './kafka.interface';
+import { KafkaModuleOptions, KAFKA_MODULE_OPTIONS } from './kafka.interface';
 
 export interface KafkaMessageHeaders {
   [key: string]: string | Buffer | undefined;
@@ -19,7 +19,10 @@ export class KafkaProducerService implements OnModuleInit, OnModuleDestroy {
   private producer: Producer;
   private admin: Admin;
 
-  constructor(private readonly options: KafkaModuleOptions) {
+  constructor(
+    @Inject(KAFKA_MODULE_OPTIONS)
+    private readonly options: KafkaModuleOptions,
+  ) {
     this.kafka = new Kafka({
       clientId: options.clientId,
       brokers: [...options.brokers],

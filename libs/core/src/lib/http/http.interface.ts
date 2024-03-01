@@ -14,4 +14,4 @@ export interface HttpModuleOptions {
   headers?: Record<string, string>;
 }
 
-export const HTTP_MODULE_OPTIONS = 'HTTP_MODULE_OPTIONS';
+export const HTTP_MODULE_OPTIONS = Symbol('HTTP_MODULE_OPTIONS');

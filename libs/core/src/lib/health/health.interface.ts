@@ -10,4 +10,4 @@ export interface HealthModuleOptions {
   kafkaBrokers?: string[];
 }
 
-export const HEALTH_MODULE_OPTIONS = 'HEALTH_MODULE_OPTIONS';
+export const HEALTH_MODULE_OPTIONS = Symbol('HEALTH_MODULE_OPTIONS');

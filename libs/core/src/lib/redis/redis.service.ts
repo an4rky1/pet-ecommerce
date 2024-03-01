@@ -1,11 +1,15 @@
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, OnModuleDestroy, Inject } from '@nestjs/common';
 import Redis from 'ioredis';
+import { RedisModuleOptions, REDIS_MODULE_OPTIONS } from './redis.interface';
 
 @Injectable()
 export class RedisService implements OnModuleDestroy {
   private client: Redis;
 
-  constructor(private readonly options: { url: string; keyPrefix?: string }) {
+  constructor(
+    @Inject(REDIS_MODULE_OPTIONS)
+    private readonly options: RedisModuleOptions,
+  ) {
     this.client = new Redis(this.options.url, {
       keyPrefix: this.options.keyPrefix ?? '',
     });

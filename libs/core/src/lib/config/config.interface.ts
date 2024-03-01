@@ -14,6 +14,6 @@ export interface ConfigModuleOptions {
   isGlobal?: boolean;
 }
 
-export const CONFIG_MODULE_OPTIONS = 'CONFIG_MODULE_OPTIONS';
+export const CONFIG_MODULE_OPTIONS = Symbol('CONFIG_MODULE_OPTIONS');
 
-export const CONFIG_SERVICE = 'CONFIG_SERVICE';
+export const CONFIG_SERVICE = Symbol('CONFIG_SERVICE');

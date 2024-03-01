@@ -15,4 +15,4 @@ export interface RedisModuleOptions {
   retryDelay?: number;
 }
 
-export const REDIS_MODULE_OPTIONS = 'REDIS_MODULE_OPTIONS';
+export const REDIS_MODULE_OPTIONS = Symbol('REDIS_MODULE_OPTIONS');

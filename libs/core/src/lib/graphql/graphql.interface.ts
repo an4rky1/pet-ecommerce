@@ -26,4 +26,4 @@ export interface GraphQLGatewayModuleOptions {
   server?: Record<string, unknown>;
 }
 
-export const GRAPHQL_MODULE_OPTIONS = 'GRAPHQL_MODULE_OPTIONS';
+export const GRAPHQL_MODULE_OPTIONS = Symbol('GRAPHQL_MODULE_OPTIONS');

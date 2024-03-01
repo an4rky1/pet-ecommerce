@@ -1,12 +1,16 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject, Optional } from '@nestjs/common';
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
-import type { HttpModuleOptions } from './http.interface';
+import { HttpModuleOptions, HTTP_MODULE_OPTIONS } from './http.interface';
 
 @Injectable()
 export class HttpService {
   private client: AxiosInstance;
 
-  constructor(options?: HttpModuleOptions) {
+  constructor(
+    @Optional()
+    @Inject(HTTP_MODULE_OPTIONS)
+    options?: HttpModuleOptions,
+  ) {
     this.client = axios.create({
       timeout: options?.timeout ?? 5000,
       baseURL: options?.baseURL,
