@@ -52,16 +52,4 @@ test-output
 .next
 out
 
-# AI Assistant Context Files
-.agents/
-.claude/
-.codex/
-.cursor/
-.gemini/
-.opencode/
-.qwen/
-QWEN.md
-PROJECT_CONTEXT.md
-AGENTS.md
-CLAUDE.md
-opencode.json
+test-output

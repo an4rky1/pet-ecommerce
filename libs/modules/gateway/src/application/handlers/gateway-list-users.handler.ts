@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { QueryHandler, IQueryHandler } from '@org/core';
+import { QueryHandler, IQueryHandler } from '@nestjs/cqrs';
 import { GatewayListUsersQuery } from '../queries/gateway-list-users.query';
 import { UserGrpcClient } from '../../infrastructure/clients/user-grpc.client';
 
