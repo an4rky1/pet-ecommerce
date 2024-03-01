@@ -1,60 +1,37 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientGrpc } from '@nestjs/microservices';
-import { Observable } from 'rxjs';
-
-export interface GrpcUser {
-  id: string;
-  email: string;
-  name: string;
-  avatar: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface GrpcListUsersResult {
-  users: GrpcUser[];
-  total: number;
-  page: number;
-  limit: number;
-}
-
-interface UserServiceClient {
-  GetUser: (data: { email: string }) => Observable<GrpcUser>;
-  GetUserById: (data: { id: string }) => Observable<GrpcUser>;
-  UpdateUser: (data: { id: string; name?: string; email?: string; avatar?: string }) => Observable<GrpcUser>;
-  DeleteUser: (data: { id: string }) => Observable<{ success: boolean }>;
-  ListUsers: (data: { page: number; limit: number }) => Observable<GrpcListUsersResult>;
-}
+import { firstValueFrom } from 'rxjs';
+import { GrpcUserService, GrpcUserResponse, GrpcListUsersResponse, GrpcDeleteUserResponse } from '@org/contracts';
 
 @Injectable()
 export class UserGrpcClient implements OnModuleInit {
-  private client: UserServiceClient;
+  private client: GrpcUserService;
 
   constructor(
     @Inject('USER_SERVICE') private readonly grpc: ClientGrpc,
   ) {}
 
   onModuleInit(): void {
-    this.client = this.grpc.getService<UserServiceClient>('UserService');
+    this.client = this.grpc.getService<GrpcUserService>('UserService');
   }
 
-  getUserById(id: string): Observable<GrpcUser> {
-    return this.client.GetUserById({ id });
+  async getUserById(id: string): Promise<GrpcUserResponse> {
+    return firstValueFrom(this.client.GetUserById({ id }));
   }
 
-  getUserByEmail(email: string): Observable<GrpcUser> {
-    return this.client.GetUser({ email });
+  async getUserByEmail(email: string): Promise<GrpcUserResponse> {
+    return firstValueFrom(this.client.GetUser({ email }));
   }
 
-  updateUser(id: string, data: { name?: string; email?: string; avatar?: string }): Observable<GrpcUser> {
-    return this.client.UpdateUser({ id, ...data });
+  async updateUser(id: string, data: { name?: string; email?: string; avatar?: string }): Promise<GrpcUserResponse> {
+    return firstValueFrom(this.client.UpdateUser({ id, ...data }));
   }
 
-  deleteUser(id: string): Observable<{ success: boolean }> {
-    return this.client.DeleteUser({ id });
+  async deleteUser(id: string): Promise<GrpcDeleteUserResponse> {
+    return firstValueFrom(this.client.DeleteUser({ id }));
   }
 
-  listUsers(page: number, limit: number): Observable<GrpcListUsersResult> {
-    return this.client.ListUsers({ page, limit });
+  async listUsers(page: number, limit: number): Promise<GrpcListUsersResponse> {
+    return firstValueFrom(this.client.ListUsers({ page, limit }));
   }
 }

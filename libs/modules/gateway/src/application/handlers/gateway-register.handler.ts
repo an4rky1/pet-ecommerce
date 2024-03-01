@@ -1,8 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Injectable } from '@nestjs/common';
-import { firstValueFrom } from 'rxjs';
 import { GatewayRegisterCommand } from '../commands/gateway-register.command';
-import { AuthGrpcClient, GrpcLoginResult } from '../../infrastructure/clients/auth-grpc.client';
+import { AuthGrpcClient } from '../../infrastructure/clients/auth-grpc.client';
 
 export interface GatewayRegisterResult {
   accessToken: string;
@@ -17,7 +16,6 @@ export class GatewayRegisterCommandHandler implements ICommandHandler<GatewayReg
   constructor(private readonly authGrpc: AuthGrpcClient) {}
 
   async execute(command: GatewayRegisterCommand): Promise<GatewayRegisterResult> {
-    const result = await firstValueFrom(this.authGrpc.register(command.email, command.password, command.name));
-    return result;
+    return this.authGrpc.register(command.email, command.password, command.name);
   }
 }

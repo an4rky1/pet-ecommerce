@@ -1,6 +1,5 @@
 import { QueryHandler, IQueryHandler } from '@nestjs/cqrs';
 import { Injectable } from '@nestjs/common';
-import { firstValueFrom } from 'rxjs';
 import { GatewayGetUserByIdQuery } from '../queries/gateway-get-user-by-id.query';
 import { UserGrpcClient } from '../../infrastructure/clients/user-grpc.client';
 
@@ -20,7 +19,7 @@ export class GatewayGetUserByIdQueryHandler implements IQueryHandler<GatewayGetU
 
   async execute(query: GatewayGetUserByIdQuery): Promise<GatewayUserResult | null> {
     try {
-      return await firstValueFrom(this.userGrpc.getUserById(query.userId));
+      return await this.userGrpc.getUserById(query.userId);
     } catch {
       return null;
     }
