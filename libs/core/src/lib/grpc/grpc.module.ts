@@ -1,6 +1,6 @@
 import { DynamicModule, Module } from '@nestjs/common';
 import { Transport, GrpcOptions } from '@nestjs/microservices';
-import { GrpcClientOptions, GrpcServerOptions, GRPC_CLIENT_OPTIONS, GRPC_SERVER_OPTIONS } from './grpc.interface';
+import { GrpcClientOptions, GrpcServerOptions, GRPC_SERVER_OPTIONS } from './grpc.interface';
 import { ClientsModule, ClientProviderOptions } from '@nestjs/microservices';
 
 export function buildGrpcServerOptions(options: GrpcServerOptions): GrpcOptions {
