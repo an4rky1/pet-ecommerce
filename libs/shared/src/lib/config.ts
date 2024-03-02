@@ -10,13 +10,13 @@ export const PORT = {
   REDIS: 6379,
   KAFKA_UI: 8080,
   WEB: 4200,
-} as const
+} as const;
 
 export const SERVICE = {
   GATEWAY: 'api-gateway',
   AUTH: 'auth-service',
   USER: 'user-service',
-} as const
+} as const;
 
 export function getEnvValue(key: string, fallback: string): string {
   const val = process.env[key];
@@ -39,7 +39,7 @@ export const ENV = {
   GRAPHQL_PATH: '/graphql',
   REST_PATH: 'api',
   APOLLO_KEY: '',
-} as const
+} as const;
 
 export const APP = {
   NAME: 'org-saas',
@@ -47,7 +47,7 @@ export const APP = {
   GRAPH_NAME: 'api-saas',
   CORS_ORIGIN: `http://localhost:${PORT.WEB}`,
   API_URL: `http://localhost:${PORT.GATEWAY}/${ENV.REST_PATH}`,
-} as const
+} as const;
 
 export const GRPC = {
   AUTH_PACKAGE: 'auth',
@@ -56,18 +56,21 @@ export const GRPC = {
   USER_PACKAGE: 'user',
   USER_PROTO: `${ENV.GRPC_PROTO_PATH}/user.proto`,
   USER_URL: `localhost:${PORT.GRPC_USER}`,
-} as const
+} as const;
 
 export const SUBGRAPH = {
   AUTH_URL: `http://localhost:${PORT.AUTH}${ENV.GRAPHQL_PATH}`,
   USER_URL: `http://localhost:${PORT.USER}${ENV.GRAPHQL_PATH}`,
   AUTH_NAME: 'auth',
   USER_NAME: 'user',
-} as const
+} as const;
 
-export function getEnv(key: keyof typeof ENV): string {
+export function getEnv(
+  key: keyof typeof ENV,
+): string | string[] | readonly string[] {
   const val = process.env[key];
-  if (val === undefined) return ENV[key];
+  if (val === undefined)
+    return ENV[key] as string | string[] | readonly string[];
   if (key === 'KAFKA_BROKERS') return val;
   return val;
 }

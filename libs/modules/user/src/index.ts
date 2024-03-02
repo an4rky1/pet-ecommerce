@@ -6,4 +6,4 @@ export * from './application/commands';
 export * from './application/queries';
 export * from './infrastructure/persistence/entities/user.entity';
 export * from './infrastructure/persistence/entities/profile.entity';
-export * from './infrastructure/persistence/entities/settings.entity';
+export * from './infrastructure/persistence/entities/user-settings.entity';

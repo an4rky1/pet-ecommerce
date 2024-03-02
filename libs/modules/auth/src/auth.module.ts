@@ -17,24 +17,19 @@ import { ProcessedEventEntity } from './infrastructure/persistence/entities/proc
 import { TypeOrmUserAccountRepository } from './infrastructure/persistence/repositories/user-account.repository.impl';
 import { TypeOrmOutboxRepository } from './infrastructure/persistence/repositories/outbox.repository.impl';
 import { TypeOrmProcessedEventsRepository } from './infrastructure/persistence/repositories/processed-events.repository.impl';
-import { SessionRepository } from './infrastructure/persistence/repositories/session.repository';
+import { SessionRepository } from './infrastructure/persistence/repositories/session.repository.impl';
 import { UserAccountMapper } from './infrastructure/persistence/mappers/user-account.mapper';
-import { KafkaEventPublisher } from './infrastructure/messaging/kafka-messaging.impl';
-import { KafkaEventListener } from './infrastructure/messaging/kafka-event-listener';
+import { KafkaEventPublisher } from './infrastructure/messaging/kafka-event-publisher.impl';
 
 import { RegisterHandler } from './application/handlers/register.handler';
 import { LoginHandler } from './application/handlers/login.handler';
 import { LogoutHandler } from './application/handlers/logout.handler';
 import { IUserAccountRepository } from './domain/ports/user-account-repository.port';
-import { IDomainEventPublisher } from './domain/ports/messaging.port';
+import { IDomainEventPublisher } from './domain/ports/event-publisher.port';
 import { AuthGrpcController } from './presentation/grpc/auth-grpc.controller';
 import { AuthRestController } from './presentation/rest/auth-rest.controller';
 
-const CommandHandlers = [
-  RegisterHandler,
-  LoginHandler,
-  LogoutHandler,
-];
+const CommandHandlers = [RegisterHandler, LoginHandler, LogoutHandler];
 
 @Module({
   imports: [
@@ -71,14 +66,9 @@ const CommandHandlers = [
     SessionRepository,
     UserAccountMapper,
     KafkaEventPublisher,
-    KafkaEventListener,
     OutboxProcessor,
   ],
   controllers: [AuthGrpcController, AuthRestController],
-  exports: [
-    IUserAccountRepository,
-    IDomainEventPublisher,
-    CqrsModule,
-  ],
+  exports: [IUserAccountRepository, IDomainEventPublisher, CqrsModule],
 })
 export class AuthModule {}

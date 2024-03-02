@@ -2,8 +2,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import { KafkaConsumer } from '@org/core';
 import { KAFKA_TOPICS } from '@org/contracts';
-import { SendWelcomeEmailCommand } from '../../application/commands/send-welcome-email.command';
-import { SendLoginAlertCommand } from '../../application/commands/send-login-alert.command';
+import {
+  SendWelcomeEmailCommand,
+  SendLoginAlertCommand,
+} from '../../../application/commands';
 
 @Injectable()
 @KafkaConsumer({
