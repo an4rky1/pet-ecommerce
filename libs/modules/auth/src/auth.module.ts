@@ -65,7 +65,6 @@ const CommandHandlers = [RegisterHandler, LoginHandler, LogoutHandler];
     SessionRepository,
     UserAccountMapper,
     KafkaEventPublisher,
-    OutboxProcessor,
   ],
   controllers: [AuthGrpcController, AuthRestController],
   exports: [IUserAccountRepository, IDomainEventPublisher, CqrsModule],
