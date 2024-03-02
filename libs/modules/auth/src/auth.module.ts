@@ -3,7 +3,6 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import {
   KafkaModule,
-  OutboxProcessor,
   IOutboxRepository,
   IProcessedEventsRepository,
 } from '@org/core';
