@@ -2,7 +2,7 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Inject } from '@nestjs/common';
 import { LoginCommand } from '../commands/login.command';
 import { IUserAccountRepository } from '../../domain/ports/user-account-repository.port';
-import { IDomainEventPublisher } from '../../domain/ports/event-publisher.port';
+import { IDomainEventPublisher } from '../../domain/ports/messaging.port';
 import { UserAccount } from '../../domain/aggregates/user-account.aggregate';
 import { SessionToken, DeviceInfo, IpInfo } from '../../domain/value-objects';
 import { SessionRepository } from '../../infrastructure/persistence/repositories/session.repository';

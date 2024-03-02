@@ -2,7 +2,7 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Inject } from '@nestjs/common';
 import { RegisterCommand } from '../commands/register.command';
 import { IUserAccountRepository } from '../../domain/ports/user-account-repository.port';
-import { IDomainEventPublisher } from '../../domain/ports/event-publisher.port';
+import { IDomainEventPublisher } from '../../domain/ports/messaging.port';
 import { UserAccount } from '../../domain/aggregates/user-account.aggregate';
 
 @CommandHandler(RegisterCommand)

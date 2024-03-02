@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { KafkaProducerService, buildMessageHeaders } from '@org/core';
 import { EVENT_TO_TOPIC, KafkaTopic } from '@org/contracts';
-import { IDomainEventPublisher } from '../../../domain/ports/event-publisher.port';
+import { IDomainEventPublisher } from '../../../domain/ports/messaging.port';
 import { DomainEvent } from '../../../domain/events';
 
 @Injectable()

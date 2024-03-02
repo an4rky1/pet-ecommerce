@@ -19,14 +19,14 @@ import { TypeOrmOutboxRepository } from './infrastructure/persistence/repositori
 import { TypeOrmProcessedEventsRepository } from './infrastructure/persistence/repositories/processed-events.repository.impl';
 import { SessionRepository } from './infrastructure/persistence/repositories/session.repository';
 import { UserAccountMapper } from './infrastructure/persistence/mappers/user-account.mapper';
-import { KafkaEventPublisher } from './infrastructure/event-publisher/kafka-event-publisher.impl';
-import { KafkaEventListener } from './infrastructure/event-publisher/kafka-event-listener';
+import { KafkaEventPublisher } from './infrastructure/messaging/kafka-messaging.impl';
+import { KafkaEventListener } from './infrastructure/messaging/kafka-event-listener';
 
 import { RegisterHandler } from './application/handlers/register.handler';
 import { LoginHandler } from './application/handlers/login.handler';
 import { LogoutHandler } from './application/handlers/logout.handler';
 import { IUserAccountRepository } from './domain/ports/user-account-repository.port';
-import { IDomainEventPublisher } from './domain/ports/event-publisher.port';
+import { IDomainEventPublisher } from './domain/ports/messaging.port';
 import { AuthGrpcController } from './presentation/grpc/auth-grpc.controller';
 import { AuthRestController } from './presentation/rest/auth-rest.controller';
 
