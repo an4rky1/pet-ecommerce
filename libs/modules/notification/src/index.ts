@@ -5,5 +5,5 @@ export * from './domain/entities';
 export * from './domain/ports';
 export * from './domain/value-objects';
 export * from './infrastructure/providers';
-export * from './infrastructure/consumers';
-export * from './infrastructure/entities';
+export * from './infrastructure/persistence/entities';
+export * from './infrastructure/messaging/consumers';
