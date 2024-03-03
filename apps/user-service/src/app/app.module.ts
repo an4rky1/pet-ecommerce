@@ -18,7 +18,7 @@ import { UserEntity, ProfileEntity, UserSettingsEntity } from '@org/user';
     DatabaseModule.forRoot({
       url:
         process.env.USER_DB_URL ||
-        'postgres://postgres:postgres@localhost:5434/user',
+        'postgres://postgres:postgres@localhost:5434/user_db',
       entities: [UserEntity, ProfileEntity, UserSettingsEntity],
       synchronize: process.env.NODE_ENV === 'development',
       logging: false,
