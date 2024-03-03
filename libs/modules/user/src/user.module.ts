@@ -3,7 +3,6 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import {
   KafkaModule,
-  OutboxProcessor,
   IOutboxRepository,
   IProcessedEventsRepository,
 } from '@org/core';
@@ -53,7 +52,7 @@ const QueryHandlers = [GetUserByIdHandler, ListUsersHandler];
       OutboxEventEntity,
       ProcessedEventEntity,
     ]),
-    KafkaModule.forRoot({
+    KafkaModule.forRootWithOutbox({
       brokers: ENV.KAFKA_BROKERS,
       clientId: 'user-service',
       consumer: {
@@ -80,7 +79,6 @@ const QueryHandlers = [GetUserByIdHandler, ListUsersHandler];
     KafkaEventPublisher,
     KafkaEventListener,
     UserEventConsumer,
-    OutboxProcessor,
   ],
   controllers: [UserGrpcController, UserRestController],
   exports: [IUserRepository, IDomainEventPublisher, CqrsModule],

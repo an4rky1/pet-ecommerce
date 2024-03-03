@@ -29,26 +29,16 @@ export class KafkaModule {
           ) => new KafkaConsumerService(opts, producer),
           inject: [KAFKA_MODULE_OPTIONS, KafkaProducerService],
         },
-        {
-          provide: IOutboxRepository,
-          useClass: OutboxProcessor,
-        },
-        {
-          provide: OutboxProcessor,
-          useFactory: (producer: KafkaProducerService) => {
-            return new OutboxProcessor({} as IOutboxRepository, producer);
-          },
-          inject: [KafkaProducerService],
-        },
         DLQProducer,
       ],
-      exports: [
-        KafkaProducerService,
-        KafkaConsumerService,
-        DLQProducer,
-        IOutboxRepository,
-        OutboxProcessor,
-      ],
+      exports: [KafkaProducerService, KafkaConsumerService, DLQProducer],
+    };
+  }
+
+  static forRootWithOutbox(options: KafkaModuleOptions): DynamicModule {
+    const kafkaModule = this.forRoot(options);
+    return {
+      ...kafkaModule,
     };
   }
 
