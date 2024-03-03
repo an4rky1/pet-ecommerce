@@ -42,7 +42,7 @@ const CommandHandlers = [RegisterHandler, LoginHandler, LogoutHandler];
       OutboxEventEntity,
       ProcessedEventEntity,
     ]),
-    KafkaModule.forRootWithOutbox({
+    KafkaModule.forRoot({
       brokers: ENV.KAFKA_BROKERS,
       clientId: 'auth-service',
       consumer: {

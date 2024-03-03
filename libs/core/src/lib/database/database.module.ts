@@ -1,7 +1,10 @@
 import { DynamicModule, Module, Logger } from '@nestjs/common';
-import { TypeOrmModule, TypeOrmModuleAsyncOptions } from '@nestjs/typeorm';
-import { DatabaseModuleOptions, DATABASE_MODULE_OPTIONS, DATABASE_DATA_SOURCE } from './database.interface';
-import { DrizzleDatabaseModule } from './drizzle/drizzle-database.module';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import {
+  DatabaseModuleOptions,
+  DATABASE_MODULE_OPTIONS,
+  DATABASE_DATA_SOURCE,
+} from './database.interface';
 
 const logger = new Logger('DatabaseModule');
 
@@ -26,46 +29,6 @@ export class DatabaseModule {
       };
     }
 
-    return this.buildTypeOrmModule(options);
-  }
-
-  static forRootAsync(asyncOptions: DatabaseModuleAsyncOptions): DynamicModule {
-    const typeOrmAsync: TypeOrmModuleAsyncOptions = {
-      useFactory: (...args: any[]) => {
-        const options = asyncOptions.useFactory(...args);
-        if (!options?.url) {
-          logger.warn('No database URL provided, skipping database connection');
-          return undefined as any;
-        }
-        return {
-          type: 'postgres',
-          url: options.url,
-          entities: options.entities ?? [],
-          synchronize: options.synchronize ?? false,
-          logging: options.logging ?? false,
-          extra: { max: options.poolSize ?? 10 },
-        };
-      },
-      inject: asyncOptions.inject ?? [],
-      imports: asyncOptions.imports ?? [],
-    };
-
-    return {
-      module: DatabaseModule,
-      imports: [TypeOrmModule.forRootAsync(typeOrmAsync)],
-      providers: [
-        {
-          provide: DATABASE_MODULE_OPTIONS,
-          useFactory: (...args: any[]) => asyncOptions.useFactory(...args),
-          inject: asyncOptions.inject ?? [],
-        },
-        { provide: DATABASE_DATA_SOURCE, useValue: null },
-      ],
-      exports: [TypeOrmModule, DATABASE_DATA_SOURCE],
-    };
-  }
-
-  private static buildTypeOrmModule(options: DatabaseModuleOptions): DynamicModule {
     return {
       module: DatabaseModule,
       imports: [
@@ -76,10 +39,50 @@ export class DatabaseModule {
           synchronize: options.synchronize ?? false,
           logging: options.logging ?? false,
           extra: { max: options.poolSize ?? 10 },
+          retryAttempts: 0,
         }),
       ],
       providers: [
         { provide: DATABASE_MODULE_OPTIONS, useValue: options },
+        { provide: DATABASE_DATA_SOURCE, useValue: null },
+      ],
+      exports: [TypeOrmModule, DATABASE_DATA_SOURCE],
+    };
+  }
+
+  static forRootAsync(asyncOptions: DatabaseModuleAsyncOptions): DynamicModule {
+    return {
+      module: DatabaseModule,
+      imports: [
+        TypeOrmModule.forRootAsync({
+          useFactory: (...args: any[]) => {
+            const options = asyncOptions.useFactory(...args);
+            if (!options?.url) {
+              logger.warn(
+                'No database URL provided, skipping database connection',
+              );
+              return undefined;
+            }
+            return {
+              type: 'postgres' as const,
+              url: options.url,
+              entities: options.entities ?? [],
+              synchronize: options.synchronize ?? false,
+              logging: options.logging ?? false,
+              extra: { max: options.poolSize ?? 10 },
+              retryAttempts: 0,
+            };
+          },
+          inject: asyncOptions.inject ?? [],
+          imports: asyncOptions.imports ?? [],
+        }),
+      ],
+      providers: [
+        {
+          provide: DATABASE_MODULE_OPTIONS,
+          useFactory: (...args: any[]) => asyncOptions.useFactory(...args),
+          inject: asyncOptions.inject ?? [],
+        },
         { provide: DATABASE_DATA_SOURCE, useValue: null },
       ],
       exports: [TypeOrmModule, DATABASE_DATA_SOURCE],

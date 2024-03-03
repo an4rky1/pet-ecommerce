@@ -35,7 +35,9 @@ export const ENV = {
   KAFKA_GROUP_ID: 'org-saas-group',
   REDIS_URL: 'redis://localhost:6379',
   REDIS_TTL: 3600,
-  GRPC_PROTO_PATH: 'libs/contracts/proto',
+  GRPC_PROTO_PATH:
+    process.env.GRPC_PROTO_PATH ||
+    '/home/anarky/projects/saas/libs/contracts/proto',
   GRAPHQL_PATH: '/graphql',
   REST_PATH: 'api',
   APOLLO_KEY: '',

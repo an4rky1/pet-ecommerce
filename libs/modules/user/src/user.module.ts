@@ -5,6 +5,8 @@ import {
   KafkaModule,
   IOutboxRepository,
   IProcessedEventsRepository,
+  OutboxProcessor,
+  KafkaProducerService,
 } from '@org/core';
 import { ENV } from '@org/shared';
 
@@ -52,7 +54,7 @@ const QueryHandlers = [GetUserByIdHandler, ListUsersHandler];
       OutboxEventEntity,
       ProcessedEventEntity,
     ]),
-    KafkaModule.forRootWithOutbox({
+    KafkaModule.forRoot({
       brokers: ENV.KAFKA_BROKERS,
       clientId: 'user-service',
       consumer: {
@@ -71,6 +73,14 @@ const QueryHandlers = [GetUserByIdHandler, ListUsersHandler];
     {
       provide: IProcessedEventsRepository,
       useClass: TypeOrmProcessedEventsRepository,
+    },
+    {
+      provide: OutboxProcessor,
+      useFactory: (
+        repository: IOutboxRepository,
+        producer: KafkaProducerService,
+      ) => new OutboxProcessor(repository, producer),
+      inject: [IOutboxRepository, KafkaProducerService],
     },
     TypeOrmUserRepository,
     TypeOrmOutboxRepository,

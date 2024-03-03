@@ -6,7 +6,7 @@ import {
   IdempotentConsumer,
   IProcessedEventsRepository,
 } from './idempotent-consumer';
-import { OutboxProcessor, IOutboxRepository } from './outbox-processor';
+import { IOutboxRepository } from './outbox-processor';
 import { KafkaModuleOptions, KAFKA_MODULE_OPTIONS } from './kafka.interface';
 
 @Module({})
@@ -32,13 +32,6 @@ export class KafkaModule {
         DLQProducer,
       ],
       exports: [KafkaProducerService, KafkaConsumerService, DLQProducer],
-    };
-  }
-
-  static forRootWithOutbox(options: KafkaModuleOptions): DynamicModule {
-    const kafkaModule = this.forRoot(options);
-    return {
-      ...kafkaModule,
     };
   }
 
