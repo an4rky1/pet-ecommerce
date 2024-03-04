@@ -14,7 +14,7 @@ export class KafkaModule {
   static forRoot(options: KafkaModuleOptions): DynamicModule {
     return {
       module: KafkaModule,
-      global: true,
+      global: false,
       providers: [
         {
           provide: KAFKA_MODULE_OPTIONS,

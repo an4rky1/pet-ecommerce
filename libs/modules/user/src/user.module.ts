@@ -8,7 +8,7 @@ import {
   OutboxProcessor,
   KafkaProducerService,
 } from '@org/core';
-import { ENV } from '@org/shared';
+import { ENV, SERVICE, getKafkaConfig } from '@org/shared';
 
 import { UserEntity } from './infrastructure/persistence/entities/user.entity';
 import { ProfileEntity } from './infrastructure/persistence/entities/profile.entity';
@@ -54,15 +54,9 @@ const QueryHandlers = [GetUserByIdHandler, ListUsersHandler];
       OutboxEventEntity,
       ProcessedEventEntity,
     ]),
-    KafkaModule.forRoot({
-      brokers: ENV.KAFKA_BROKERS,
-      clientId: 'user-service',
-      consumer: {
-        groupId: 'user-events-consumer',
-      },
-      dlq: { enabled: true },
-      tracing: { enabled: true },
-    }),
+    KafkaModule.forRoot(
+      getKafkaConfig(SERVICE.USER, `${SERVICE.USER}-consumer`),
+    ),
   ],
   providers: [
     ...CommandHandlers,

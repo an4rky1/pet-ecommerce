@@ -8,7 +8,14 @@ import {
 } from '@org/core';
 import { AuthModule } from '@org/auth';
 import { authEnvSchema } from '../env.schema';
-import { PORT, ENV, GRPC } from '@org/shared';
+import {
+  PORT,
+  ENV,
+  GRPC,
+  getDatabaseUrl,
+  getRedisConfig,
+  getKafkaConfig,
+} from '@org/shared';
 import {
   UserAccountEntity,
   OAuthAccountEntity,
@@ -19,11 +26,9 @@ import {
   imports: [
     ConfigModule.forRoot({ envFilePath: '../../.env', schema: authEnvSchema }),
     DatabaseModule.forRoot({
-      url:
-        process.env.AUTH_DB_URL ||
-        'postgres://postgres:postgres@localhost:5433/auth',
+      url: getDatabaseUrl('AUTH'),
       entities: [UserAccountEntity, OAuthAccountEntity, SessionEntity],
-      synchronize: process.env.NODE_ENV === 'development',
+      synchronize: ENV.NODE_ENV === 'development',
       logging: false,
     }),
     GrpcModule.forServer({
@@ -31,17 +36,13 @@ import {
       protoPath: GRPC.AUTH_PROTO,
       url: `0.0.0.0:${PORT.GRPC_AUTH}`,
     }),
-    RedisModule.forRoot({
-      url: ENV.REDIS_URL,
-      ttl: ENV.REDIS_TTL,
-      keyPrefix: 'auth:',
-    }),
+    RedisModule.forRoot(getRedisConfig('auth:')),
     HealthModule.forRoot({
       enableDisk: true,
       enableMemory: true,
       enableRedis: true,
       enableKafka: true,
-      memoryThresholdMB: 150,
+      memoryThresholdMB: ENV.HEALTH_MEMORY_THRESHOLD,
     }),
     AuthModule,
   ],

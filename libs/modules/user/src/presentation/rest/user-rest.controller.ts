@@ -1,9 +1,13 @@
 import { Controller, Get, Put, Patch, Body, Param } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import { UpdateProfileCommand, UpdateSettingsCommand, DeactivateUserCommand } from '../../application/commands';
+import {
+  UpdateProfileCommand,
+  UpdateSettingsCommand,
+  DeactivateUserCommand,
+} from '../../application/commands';
 import { GetUserByIdQuery } from '../../application/queries';
 
-@Controller('api/users')
+@Controller('users')
 export class UserRestController {
   constructor(
     private readonly commandBus: CommandBus,
@@ -21,7 +25,12 @@ export class UserRestController {
     @Param('id') id: string,
     @Body() body: { displayName: string; avatarUrl: string; bio: string },
   ) {
-    const command = new UpdateProfileCommand(id, body.displayName, body.avatarUrl, body.bio);
+    const command = new UpdateProfileCommand(
+      id,
+      body.displayName,
+      body.avatarUrl,
+      body.bio,
+    );
     await this.commandBus.execute(command);
     return { success: true };
   }
@@ -29,9 +38,15 @@ export class UserRestController {
   @Patch(':id/settings')
   async updateSettings(
     @Param('id') id: string,
-    @Body() body: { theme: string; language: string; notificationsEnabled: boolean },
+    @Body()
+    body: { theme: string; language: string; notificationsEnabled: boolean },
   ) {
-    const command = new UpdateSettingsCommand(id, body.theme, body.language, body.notificationsEnabled);
+    const command = new UpdateSettingsCommand(
+      id,
+      body.theme,
+      body.language,
+      body.notificationsEnabled,
+    );
     await this.commandBus.execute(command);
     return { success: true };
   }

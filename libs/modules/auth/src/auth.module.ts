@@ -8,7 +8,7 @@ import {
   OutboxProcessor,
   KafkaProducerService,
 } from '@org/core';
-import { ENV } from '@org/shared';
+import { ENV, SERVICE, getKafkaConfig } from '@org/shared';
 
 import { UserAccountEntity } from './infrastructure/persistence/entities/user-account.entity';
 import { OAuthAccountEntity } from './infrastructure/persistence/entities/oauth-account.entity';
@@ -42,15 +42,9 @@ const CommandHandlers = [RegisterHandler, LoginHandler, LogoutHandler];
       OutboxEventEntity,
       ProcessedEventEntity,
     ]),
-    KafkaModule.forRoot({
-      brokers: ENV.KAFKA_BROKERS,
-      clientId: 'auth-service',
-      consumer: {
-        groupId: ENV.KAFKA_GROUP_ID,
-      },
-      dlq: { enabled: true },
-      tracing: { enabled: true },
-    }),
+    KafkaModule.forRoot(
+      getKafkaConfig(SERVICE.AUTH, `${SERVICE.AUTH}-consumer`),
+    ),
   ],
   providers: [
     ...CommandHandlers,

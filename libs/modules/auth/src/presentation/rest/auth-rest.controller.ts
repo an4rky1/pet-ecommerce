@@ -1,8 +1,12 @@
 import { Controller, Post, Body, HttpCode, HttpStatus } from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
-import { RegisterCommand, LoginCommand, LogoutCommand } from '../../application/commands';
+import {
+  RegisterCommand,
+  LoginCommand,
+  LogoutCommand,
+} from '../../application/commands';
 
-@Controller('api/auth')
+@Controller('auth')
 export class AuthRestController {
   constructor(private readonly commandBus: CommandBus) {}
 
