@@ -8,7 +8,11 @@ import { NotificationRepository } from './infrastructure/persistence/repositorie
 import { MockEmailProvider } from './infrastructure/providers/mock-email.provider';
 import { MockSmsProvider } from './infrastructure/providers/mock-sms.provider';
 import { NotificationEventConsumer } from './infrastructure/messaging/consumers';
-import { IEmailProvider, ISmsProvider, INotificationRepository } from './domain/ports';
+import {
+  IEmailProvider,
+  ISmsProvider,
+  INotificationRepository,
+} from './domain/ports/index';
 import {
   SendWelcomeEmailCommandHandler,
   SendLoginAlertCommandHandler,

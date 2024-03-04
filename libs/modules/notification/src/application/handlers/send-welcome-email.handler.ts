@@ -1,8 +1,11 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Injectable, Inject } from '@nestjs/common';
 import { SendWelcomeEmailCommand } from '../commands/send-welcome-email.command';
-import { IEmailProvider, INotificationRepository } from '../../domain/ports';
-import { Notification } from '../../domain/entities';
+import {
+  IEmailProvider,
+  INotificationRepository,
+  Notification,
+} from '../../domain/ports/index';
 
 export interface SendNotificationResult {
   success: boolean;
@@ -11,13 +14,19 @@ export interface SendNotificationResult {
 
 @Injectable()
 @CommandHandler(SendWelcomeEmailCommand)
-export class SendWelcomeEmailCommandHandler implements ICommandHandler<SendWelcomeEmailCommand, SendNotificationResult> {
+export class SendWelcomeEmailCommandHandler implements ICommandHandler<
+  SendWelcomeEmailCommand,
+  SendNotificationResult
+> {
   constructor(
     @Inject(IEmailProvider) private readonly emailProvider: IEmailProvider,
-    @Inject(INotificationRepository) private readonly notificationRepo: INotificationRepository,
+    @Inject(INotificationRepository)
+    private readonly notificationRepo: INotificationRepository,
   ) {}
 
-  async execute(command: SendWelcomeEmailCommand): Promise<SendNotificationResult> {
+  async execute(
+    command: SendWelcomeEmailCommand,
+  ): Promise<SendNotificationResult> {
     const notification: Notification = {
       id: crypto.randomUUID(),
       userId: command.userId,

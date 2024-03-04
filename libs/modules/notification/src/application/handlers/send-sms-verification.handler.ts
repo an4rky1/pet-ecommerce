@@ -1,15 +1,22 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Injectable, Inject } from '@nestjs/common';
 import { SendSmsVerificationCommand } from '../commands/send-sms-verification.command';
-import { ISmsProvider, INotificationRepository } from '../../domain/ports';
-import { Notification } from '../../domain/entities';
+import {
+  ISmsProvider,
+  INotificationRepository,
+  Notification,
+} from '../../domain/ports/index';
 
 @Injectable()
 @CommandHandler(SendSmsVerificationCommand)
-export class SendSmsVerificationCommandHandler implements ICommandHandler<SendSmsVerificationCommand, void> {
+export class SendSmsVerificationCommandHandler implements ICommandHandler<
+  SendSmsVerificationCommand,
+  void
+> {
   constructor(
     @Inject(ISmsProvider) private readonly smsProvider: ISmsProvider,
-    @Inject(INotificationRepository) private readonly notificationRepo: INotificationRepository,
+    @Inject(INotificationRepository)
+    private readonly notificationRepo: INotificationRepository,
   ) {}
 
   async execute(command: SendSmsVerificationCommand): Promise<void> {
@@ -29,10 +36,7 @@ export class SendSmsVerificationCommandHandler implements ICommandHandler<SendSm
     const saved = await this.notificationRepo.save(notification);
 
     try {
-      await this.smsProvider.send(
-        command.phoneNumber,
-        notification.body,
-      );
+      await this.smsProvider.send(command.phoneNumber, notification.body);
 
       saved.status = 'SENT';
       saved.sentAt = new Date();

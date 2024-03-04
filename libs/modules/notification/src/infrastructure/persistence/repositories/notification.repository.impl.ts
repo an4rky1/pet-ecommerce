@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { NotificationEntity } from '../entities';
-import type { INotificationRepository } from '../../domain/ports';
+import { INotificationRepository } from '../../domain/ports/index';
 import { Notification } from '../../domain/entities';
 
 @Injectable()
@@ -19,7 +19,10 @@ export class NotificationRepository implements INotificationRepository {
   }
 
   async findByUserId(userId: string): Promise<Notification[]> {
-    const entities = await this.entityRepo.find({ where: { userId }, order: { createdAt: 'DESC' } });
+    const entities = await this.entityRepo.find({
+      where: { userId },
+      order: { createdAt: 'DESC' },
+    });
     return entities.map((e) => this.toDomain(e));
   }
 

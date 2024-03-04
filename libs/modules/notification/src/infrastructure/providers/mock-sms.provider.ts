@@ -1,11 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { ISmsProvider, SmsSendResult } from '../../domain/ports';
+import { ISmsProvider, SmsSendResult } from '../../domain/ports/index';
 
 @Injectable()
 export class MockSmsProvider implements ISmsProvider {
   private readonly logger = new Logger('MockSmsProvider');
 
-  async send(to: string, body: string, _templateId?: string): Promise<SmsSendResult> {
+  async send(to: string, body: string): Promise<SmsSendResult> {
     this.logger.log(`Sending SMS to ${to}: ${body}`);
 
     return {

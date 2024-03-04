@@ -1,7 +1,7 @@
 export const ISmsProvider = Symbol('ISmsProvider');
 
 export interface ISmsProvider {
-  send(to: string, body: string, templateId?: string): Promise<SmsSendResult>;
+  send(to: string, body: string): Promise<SmsSendResult>;
 }
 
 export interface SmsSendResult {

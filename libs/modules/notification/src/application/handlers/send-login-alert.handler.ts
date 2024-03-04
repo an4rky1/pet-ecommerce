@@ -1,15 +1,22 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Injectable, Inject } from '@nestjs/common';
 import { SendLoginAlertCommand } from '../commands/send-login-alert.command';
-import { IEmailProvider, INotificationRepository } from '../../domain/ports';
-import { Notification } from '../../domain/entities';
+import {
+  IEmailProvider,
+  INotificationRepository,
+  Notification,
+} from '../../domain/ports/index';
 
 @Injectable()
 @CommandHandler(SendLoginAlertCommand)
-export class SendLoginAlertCommandHandler implements ICommandHandler<SendLoginAlertCommand, void> {
+export class SendLoginAlertCommandHandler implements ICommandHandler<
+  SendLoginAlertCommand,
+  void
+> {
   constructor(
     @Inject(IEmailProvider) private readonly emailProvider: IEmailProvider,
-    @Inject(INotificationRepository) private readonly notificationRepo: INotificationRepository,
+    @Inject(INotificationRepository)
+    private readonly notificationRepo: INotificationRepository,
   ) {}
 
   async execute(command: SendLoginAlertCommand): Promise<void> {
