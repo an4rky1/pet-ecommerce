@@ -1,4 +1,4 @@
-.PHONY: help infra up down logs clean db-shell redis-cli
+.PHONY: help infra up down logs clean db-shell redis-cli tunnel-auth tunnel-user tunnel-web tunnel-stop
 
 ## Infrastructure
 infra-up:
@@ -12,6 +12,25 @@ infra-logs:
 
 infra-clean:
 	docker compose down -v
+
+## Tunnels (cloudflared)
+tunnel-auth:
+	@echo "Starting auth-service tunnel..."
+	nohup cloudflared tunnel --url http://localhost:3001 > /tmp/tunnel-auth.log 2>&1 &
+
+tunnel-user:
+	@echo "Starting user-service tunnel..."
+	nohup cloudflared tunnel --url http://localhost:3002 > /tmp/tunnel-user.log 2>&1 &
+
+tunnel-web:
+	@echo "Starting web tunnel..."
+	nohup cloudflared tunnel --url http://localhost:3000 > /tmp/tunnel-web.log 2>&1 &
+
+tunnel-all: tunnel-auth tunnel-user tunnel-web
+
+tunnel-stop:
+	pkill -f cloudflared || true
+	@echo "All tunnels stopped"
 
 ## Services
 gateway:
@@ -56,20 +75,25 @@ help:
 	@echo "  make infra-down     - Stop all infrastructure"
 	@echo "  make infra-logs     - Tail infrastructure logs"
 	@echo "  make infra-clean    - Stop and remove all containers + volumes"
+	@echo ""
 	@echo "  make gateway        - Start API Gateway dev server"
 	@echo "  make auth           - Start Auth Service dev server"
 	@echo "  make user           - Start User Service dev server"
 	@echo "  make notification   - Start Notification Service dev server"
 	@echo "  make web            - Start Next.js web dev server"
+	@echo ""
+	@echo "  make tunnel-auth    - Start cloudflared tunnel for auth-service"
+	@echo "  make tunnel-user    - Start cloudflared tunnel for user-service"
+	@echo "  make tunnel-web    - Start cloudflared tunnel for web"
+	@echo "  make tunnel-all     - Start all tunnels"
+	@echo "  make tunnel-stop   - Stop all tunnels"
+	@echo ""
 	@echo "  make db-auth-shell  - Open psql shell to auth_db"
 	@echo "  make db-user-shell  - Open psql shell to user_db"
 	@echo "  make db-notification-shell - Open psql shell to notification_db"
 	@echo "  make redis-cli      - Open redis-cli"
 	@echo "  make kafka-topics   - List Kafka topics"
 	@echo "  make build-all      - Build all projects"
-	@echo "  make publish-auth   - Publish auth subgraph to Apollo Studio"
-	@echo "  make publish-user   - Publish user subgraph to Apollo Studio"
-	@echo "  make publish-all    - Publish all subgraphs to Apollo Studio"
 
 ## Apollo Subgraph Publishing
 publish-auth:
