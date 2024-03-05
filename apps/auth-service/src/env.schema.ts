@@ -16,6 +16,9 @@ export const authEnvSchema = baseEnvSchema.extend({
   KAFKA_BROKERS: z.string().default('localhost:9092'),
   KAFKA_CLIENT_ID: z.string().default('auth-service'),
   KAFKA_GROUP_ID: z.string().default('auth-service-group'),
+  TELEGRAM_BOT_TOKEN: z.string().optional(),
+  TELEGRAM_BOT_USERNAME: z.string().optional(),
+  PUBLIC_AUTH_URL: z.string().optional(),
 });
 
 export type AuthEnvConfig = z.infer<typeof authEnvSchema>;

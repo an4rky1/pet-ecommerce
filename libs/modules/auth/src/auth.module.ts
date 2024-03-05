@@ -7,6 +7,7 @@ import {
   IProcessedEventsRepository,
   OutboxProcessor,
   KafkaProducerService,
+  HttpModule,
 } from '@org/core';
 import { ENV, SERVICE, getKafkaConfig } from '@org/shared';
 
@@ -21,6 +22,9 @@ import { TypeOrmProcessedEventsRepository } from './infrastructure/persistence/r
 import { SessionRepository } from './infrastructure/persistence/repositories/session.repository.impl';
 import { UserAccountMapper } from './infrastructure/persistence/mappers/user-account.mapper';
 import { KafkaEventPublisher } from './infrastructure/messaging/kafka-event-publisher.impl';
+import { GoogleOAuthProvider } from './infrastructure/oauth/google-oauth.provider';
+import { GitHubOAuthProvider } from './infrastructure/oauth/github-oauth.provider';
+import { TelegramOAuthProvider } from './infrastructure/oauth/telegram-oauth.provider';
 
 import { RegisterHandler } from './application/handlers/register.handler';
 import { LoginHandler } from './application/handlers/login.handler';
@@ -45,6 +49,7 @@ const CommandHandlers = [RegisterHandler, LoginHandler, LogoutHandler];
     KafkaModule.forRoot(
       getKafkaConfig(SERVICE.AUTH, `${SERVICE.AUTH}-consumer`),
     ),
+    HttpModule.forRoot(),
   ],
   providers: [
     ...CommandHandlers,
@@ -69,6 +74,9 @@ const CommandHandlers = [RegisterHandler, LoginHandler, LogoutHandler];
     SessionRepository,
     UserAccountMapper,
     KafkaEventPublisher,
+    GoogleOAuthProvider,
+    GitHubOAuthProvider,
+    TelegramOAuthProvider,
   ],
   controllers: [AuthGrpcController, AuthRestController],
   exports: [IUserAccountRepository, IDomainEventPublisher, CqrsModule],
