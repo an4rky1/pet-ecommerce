@@ -5,6 +5,7 @@ import { KAFKA_TOPICS } from '@org/contracts';
 import {
   SendWelcomeEmailCommand,
   SendLoginAlertCommand,
+  SendSmsVerificationCommand,
 } from '../../../application/commands';
 
 @Injectable()
@@ -25,7 +26,9 @@ export class NotificationEventConsumer {
   ) {}
 
   async auth_user_registered(data: Record<string, unknown>): Promise<void> {
+    const testPhone = process.env.TEST_PHONE_NUMBER;
     this.logger.log(`Received user registered: ${data.userId}`);
+
     await this.commandBus.execute(
       new SendWelcomeEmailCommand(
         data.userId as string,
@@ -33,10 +36,22 @@ export class NotificationEventConsumer {
         data.name as string,
       ),
     );
+
+    if (testPhone) {
+      await this.commandBus.execute(
+        new SendSmsVerificationCommand(
+          data.userId as string,
+          testPhone,
+          'welcome',
+        ),
+      );
+    }
   }
 
   async auth_user_logged_in(data: Record<string, unknown>): Promise<void> {
+    const testPhone = process.env.TEST_PHONE_NUMBER;
     this.logger.log(`Received user logged in: ${data.userId}`);
+
     await this.commandBus.execute(
       new SendLoginAlertCommand(
         data.userId as string,
@@ -45,10 +60,19 @@ export class NotificationEventConsumer {
         data.userAgent as string | undefined,
       ),
     );
+
+    if (testPhone) {
+      await this.commandBus.execute(
+        new SendSmsVerificationCommand(
+          data.userId as string,
+          testPhone,
+          'login-alert',
+        ),
+      );
+    }
   }
 
   async auth_user_deactivated(_data: Record<string, unknown>): Promise<void> {
     this.logger.log(`Received user deactivated event`);
-    // Handle deactivation notifications if needed
   }
 }

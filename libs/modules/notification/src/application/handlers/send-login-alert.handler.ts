@@ -28,8 +28,8 @@ export class SendLoginAlertCommandHandler implements ICommandHandler<
       status: 'PENDING',
       subject: 'New login to your account',
       body: `New login detected from IP: ${command.ip ?? 'unknown'}, Device: ${command.userAgent ?? 'unknown'}`,
-      recipient: command.email,
-      sentAt: null,
+      recipient: command.email ?? '',
+      sentAt: undefined,
       createdAt: new Date(),
     };
 
@@ -37,7 +37,7 @@ export class SendLoginAlertCommandHandler implements ICommandHandler<
 
     try {
       await this.emailProvider.send(
-        command.email,
+        command.email ?? '',
         notification.subject,
         notification.body,
       );

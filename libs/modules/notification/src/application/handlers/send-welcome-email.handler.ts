@@ -6,6 +6,7 @@ import {
   INotificationRepository,
   Notification,
 } from '../../domain/ports/index';
+import { emailTemplateEngine } from '../../infrastructure/templates/email-templates';
 
 export interface SendNotificationResult {
   success: boolean;
@@ -27,16 +28,22 @@ export class SendWelcomeEmailCommandHandler implements ICommandHandler<
   async execute(
     command: SendWelcomeEmailCommand,
   ): Promise<SendNotificationResult> {
+    const template = emailTemplateEngine.render('welcome', {
+      appName: 'SaaS App',
+      firstName: command.name || 'User',
+      verificationUrl: command.verificationUrl || 'https://example.com/verify',
+    });
+
     const notification: Notification = {
       id: crypto.randomUUID(),
       userId: command.userId,
       type: 'WELCOME_EMAIL',
       channel: 'EMAIL',
       status: 'PENDING',
-      subject: 'Welcome to our platform!',
-      body: `Hello ${command.name}, welcome to our platform!`,
+      subject: template?.subject || 'Welcome to our platform!',
+      body: template?.body || `Hello ${command.name}, welcome to our platform!`,
       recipient: command.email,
-      sentAt: null,
+      sentAt: undefined,
       createdAt: new Date(),
     };
 
@@ -44,9 +51,10 @@ export class SendWelcomeEmailCommandHandler implements ICommandHandler<
 
     try {
       await this.emailProvider.send(
-        command.email,
+        command.email ?? '',
         notification.subject,
         notification.body,
+        'internal:welcome',
       );
 
       saved.status = 'SENT';

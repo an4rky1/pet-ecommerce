@@ -99,6 +99,17 @@ export const ENV = {
   APOLLO_KEY: getEnvValue('APOLLO_KEY', ''),
   APOLLO_GRAPH_REF: getEnvValue('APOLLO_GRAPH_REF', ''),
 
+  SENDGRID_API_KEY: getEnvValue('SENDGRID_API_KEY', ''),
+  SENDGRID_FROM_EMAIL: getEnvValue(
+    'SENDGRID_FROM_EMAIL',
+    'noreply@example.com',
+  ),
+  SENDGRID_FROM_NAME: getEnvValue('SENDGRID_FROM_NAME', 'SaaS App'),
+
+  TWILIO_ACCOUNT_SID: getEnvValue('TWILIO_ACCOUNT_SID', ''),
+  TWILIO_AUTH_TOKEN: getEnvValue('TWILIO_AUTH_TOKEN', ''),
+  TWILIO_FROM_NUMBER: getEnvValue('TWILIO_FROM_NUMBER', ''),
+
   PROJECT_ROOT: getEnvValue('PROJECT_ROOT', '/home/anarky/projects/saas'),
   LOG_LEVEL: getEnvValue('LOG_LEVEL', 'log'),
 

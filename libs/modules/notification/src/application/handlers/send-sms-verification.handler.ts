@@ -7,6 +7,13 @@ import {
   Notification,
 } from '../../domain/ports/index';
 
+const SMS_TEMPLATES: Record<string, string> = {
+  verification: 'Your verification code is: {{code}}',
+  'login-alert': 'New login to your account. If not you, contact support.',
+  welcome: 'Welcome to SaaS App! Your account has been created.',
+  'password-reset': 'Your password reset code is: {{code}}',
+};
+
 @Injectable()
 @CommandHandler(SendSmsVerificationCommand)
 export class SendSmsVerificationCommandHandler implements ICommandHandler<
@@ -20,23 +27,27 @@ export class SendSmsVerificationCommandHandler implements ICommandHandler<
   ) {}
 
   async execute(command: SendSmsVerificationCommand): Promise<void> {
+    const template =
+      SMS_TEMPLATES[command.code] || SMS_TEMPLATES['verification'];
+    const body = template.replace('{{code}}', command.code);
+
     const notification: Notification = {
       id: crypto.randomUUID(),
       userId: command.userId,
       type: 'SMS_VERIFICATION',
       channel: 'SMS',
       status: 'PENDING',
-      subject: 'Verification code',
-      body: `Your verification code is: ${command.code}`,
+      subject: 'SMS Notification',
+      body,
       recipient: command.phoneNumber,
-      sentAt: null,
+      sentAt: undefined,
       createdAt: new Date(),
     };
 
     const saved = await this.notificationRepo.save(notification);
 
     try {
-      await this.smsProvider.send(command.phoneNumber, notification.body);
+      await this.smsProvider.send(command.phoneNumber, body);
 
       saved.status = 'SENT';
       saved.sentAt = new Date();

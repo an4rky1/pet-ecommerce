@@ -30,8 +30,8 @@ export class SendPasswordResetCommandHandler implements ICommandHandler<
       status: 'PENDING',
       subject: 'Reset your password',
       body: `Click the link to reset your password: ${resetLink}`,
-      recipient: command.email,
-      sentAt: null,
+      recipient: command.email ?? '',
+      sentAt: undefined,
       createdAt: new Date(),
     };
 
@@ -39,7 +39,7 @@ export class SendPasswordResetCommandHandler implements ICommandHandler<
 
     try {
       await this.emailProvider.send(
-        command.email,
+        command.email ?? '',
         notification.subject,
         notification.body,
       );

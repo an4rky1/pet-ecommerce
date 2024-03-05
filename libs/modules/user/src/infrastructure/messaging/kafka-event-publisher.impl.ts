@@ -27,4 +27,10 @@ export class KafkaEventPublisher implements IDomainEventPublisher {
       headers,
     );
   }
+
+  async publishMany(events: DomainEvent[]): Promise<void> {
+    for (const event of events) {
+      await this.publish(event);
+    }
+  }
 }

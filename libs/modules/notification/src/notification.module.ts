@@ -19,16 +19,65 @@ import {
   SendPasswordResetCommandHandler,
   SendSmsVerificationCommandHandler,
 } from './application/handlers';
+import { SendGridEmailProvider } from './infrastructure/providers/sendgrid-email.provider';
+import { TwilioSmsProvider } from './infrastructure/providers/twilio.interface';
+import {
+  ISendGridOptions,
+  SENDGRID_MODULE_OPTIONS,
+} from './infrastructure/providers/sendgrid.interface';
+import {
+  ITwilioOptions,
+  TWILIO_MODULE_OPTIONS,
+} from './infrastructure/providers/twilio.interface';
 
 export interface NotificationModuleConfig {
   enableEvents?: boolean;
-  emailProvider?: 'mock' | 'sendgrid' | 'ses';
+  emailProvider?: 'mock' | 'sendgrid';
   smsProvider?: 'mock' | 'twilio';
+  sendgridOptions?: ISendGridOptions;
+  twilioOptions?: ITwilioOptions;
 }
 
 @Module({})
 export class NotificationModule {
   static forRoot(config: NotificationModuleConfig = {}): DynamicModule {
+    const emailProvider = config.emailProvider ?? 'mock';
+    const smsProvider = config.smsProvider ?? 'mock';
+
+    const emailProviders = [];
+    if (emailProvider === 'sendgrid' && config.sendgridOptions?.apiKey) {
+      emailProviders.push({
+        provide: SENDGRID_MODULE_OPTIONS,
+        useValue: config.sendgridOptions,
+      });
+      emailProviders.push({
+        provide: IEmailProvider,
+        useClass: SendGridEmailProvider,
+      });
+    } else {
+      emailProviders.push({
+        provide: IEmailProvider,
+        useClass: MockEmailProvider,
+      });
+    }
+
+    const smsProviders = [];
+    if (smsProvider === 'twilio' && config.twilioOptions?.accountSid) {
+      smsProviders.push({
+        provide: TWILIO_MODULE_OPTIONS,
+        useValue: config.twilioOptions,
+      });
+      smsProviders.push({
+        provide: ISmsProvider,
+        useClass: TwilioSmsProvider,
+      });
+    } else {
+      smsProviders.push({
+        provide: ISmsProvider,
+        useClass: MockSmsProvider,
+      });
+    }
+
     return {
       module: NotificationModule,
       imports: [
@@ -45,8 +94,8 @@ export class NotificationModule {
         }),
       ],
       providers: [
-        { provide: IEmailProvider, useClass: MockEmailProvider },
-        { provide: ISmsProvider, useClass: MockSmsProvider },
+        ...emailProviders,
+        ...smsProviders,
         { provide: INotificationRepository, useClass: NotificationRepository },
         NotificationEventConsumer,
         SendWelcomeEmailCommandHandler,
