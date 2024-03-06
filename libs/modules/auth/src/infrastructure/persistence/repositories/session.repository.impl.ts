@@ -20,17 +20,26 @@ export class SessionRepository implements ISessionRepository {
 
   async findByRefreshToken(refreshToken: string): Promise<Session | null> {
     const entity = await this.sessionEntityRepo.findOne({
-      where: { refreshToken },
+      where: { refreshToken, revokedAt: null },
     });
     return entity ? this.toDomain(entity) : null;
   }
 
-  async revoke(sessionId: string): Promise<void> {
-    await this.sessionEntityRepo.delete(sessionId);
+  async revoke(sessionId: string, reason?: string): Promise<void> {
+    await this.sessionEntityRepo.update(sessionId, {
+      revokedAt: new Date(),
+      revokedReason: reason || null,
+    });
   }
 
-  async revokeByUserId(userId: string): Promise<void> {
-    await this.sessionEntityRepo.delete({ userId });
+  async revokeByUserId(userId: string, reason?: string): Promise<void> {
+    await this.sessionEntityRepo.update(
+      { userId, revokedAt: null },
+      {
+        revokedAt: new Date(),
+        revokedReason: reason || null,
+      },
+    );
   }
 
   private toEntity(domain: Session): SessionEntity {
@@ -53,6 +62,8 @@ export class SessionRepository implements ISessionRepository {
       userAgent: entity.userAgent ?? undefined,
       ip: entity.ip ?? undefined,
       expiresAt: entity.expiresAt,
+      revokedAt: entity.revokedAt ?? undefined,
+      revokedReason: entity.revokedReason ?? undefined,
       createdAt: entity.createdAt,
     };
   }

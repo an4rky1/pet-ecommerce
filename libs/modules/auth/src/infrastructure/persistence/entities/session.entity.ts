@@ -11,6 +11,7 @@ import { UserAccountEntity } from './user-account.entity';
 @Entity('sessions')
 @Index(['refreshToken'])
 @Index(['userId'])
+@Index(['revokedAt'])
 export class SessionEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -35,6 +36,12 @@ export class SessionEntity {
 
   @Column()
   expiresAt!: Date;
+
+  @Column({ nullable: true })
+  revokedAt!: Date;
+
+  @Column({ nullable: true })
+  revokedReason!: string;
 
   @CreateDateColumn()
   createdAt!: Date;

@@ -1,8 +1,13 @@
-import { SessionId, SessionToken, RefreshTokenHash, DeviceInfo, IpInfo } from '../value-objects';
+import {
+  SessionId,
+  SessionToken,
+  RefreshTokenHash,
+  DeviceInfo,
+  IpInfo,
+} from '../value-objects';
 import { SessionRevokedEvent } from '../events';
 
 export class Session {
-  private _isRevoked = false;
   private _lastActivityAt: Date;
 
   constructor(
@@ -13,6 +18,8 @@ export class Session {
     readonly ipInfo: IpInfo,
     readonly createdAt: Date,
     readonly expiresAt: Date,
+    readonly revokedAt?: Date,
+    readonly revokedReason?: string,
     lastActivityAt?: Date,
   ) {
     this._lastActivityAt = lastActivityAt ?? createdAt;
@@ -23,7 +30,7 @@ export class Session {
   }
 
   get isRevoked(): boolean {
-    return this._isRevoked;
+    return this.revokedAt !== undefined;
   }
 
   static create(
@@ -50,7 +57,8 @@ export class Session {
   }
 
   revoke(reason?: string): SessionRevokedEvent {
-    this._isRevoked = true;
+    this.revokedAt = new Date();
+    this.revokedReason = reason;
     return new SessionRevokedEvent('unknown', this.id.toString(), reason);
   }
 
@@ -59,6 +67,6 @@ export class Session {
   }
 
   isValid(): boolean {
-    return !this._isRevoked && !this.isExpired();
+    return this.revokedAt === undefined && !this.isExpired();
   }
 }
