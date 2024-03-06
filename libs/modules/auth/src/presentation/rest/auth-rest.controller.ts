@@ -59,8 +59,7 @@ export class AuthRestController {
     if (!chatId) return { ok: true };
 
     if (text.startsWith('/start')) {
-      const loginUrl = `${PUBLIC_URLS.AUTH}/api/auth/callback/telegram?code=${chatId}`;
-      await this.telegramProvider.handleStartCommand(chatId, loginUrl);
+      await this.telegramProvider.handleStartCommand(chatId);
     }
 
     return { ok: true };
@@ -81,6 +80,7 @@ export class AuthRestController {
   @Redirect()
   async oauthCallback(
     @Param('provider') provider: string,
+    @Query('token') token: string,
     @Query('code') code: string,
   ) {
     const oauthProvider = this.getOAuthProvider(provider);
@@ -88,15 +88,20 @@ export class AuthRestController {
       return { url: '/login?error=unknown_provider' };
     }
 
+    const authCode = token || code;
+    if (!authCode) {
+      return { url: '/login?error=missing_token' };
+    }
+
     try {
-      const tokens = await oauthProvider.exchangeCodeForTokens(code);
+      const tokens = await oauthProvider.exchangeCodeForTokens(authCode);
       const userInfo = await oauthProvider.getUserInfo(tokens);
 
       return {
         url: `${PUBLIC_URLS.WEB}/login?success=oauth&provider=${provider}&email=${encodeURIComponent(userInfo.email)}&name=${encodeURIComponent(userInfo.name || '')}`,
       };
     } catch (error) {
-      return { url: `${PUBLIC_URLS.WEB}/login?error=oauth_failed` };
+      return { url: `${PUBLIC_URLS.WEB}/login?error=invalid_token` };
     }
   }
 

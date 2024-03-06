@@ -73,7 +73,7 @@ const CommandHandlers = [RegisterHandler, LoginHandler, LogoutHandler];
     },
     {
       provide: 'OAUTH_PROVIDERS',
-      useFactory: (configService: ConfigService) => {
+      useFactory: (configService: ConfigService, httpService: HttpService) => {
         const providers: OAuthProvider[] = [];
         const googleId = configService.get('GOOGLE_CLIENT_ID');
         const githubId = configService.get('GITHUB_CLIENT_ID');
@@ -82,11 +82,11 @@ const CommandHandlers = [RegisterHandler, LoginHandler, LogoutHandler];
         if (googleId) providers.push(new GoogleOAuthProvider(configService));
         if (githubId) providers.push(new GitHubOAuthProvider(configService));
         if (telegramToken)
-          providers.push(new TelegramOAuthProvider(configService));
+          providers.push(new TelegramOAuthProvider(configService, httpService));
 
         return providers;
       },
-      inject: [ConfigService],
+      inject: [ConfigService, HttpService],
     },
     TypeOrmUserAccountRepository,
     TypeOrmOutboxRepository,
