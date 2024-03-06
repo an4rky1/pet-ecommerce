@@ -2,7 +2,19 @@
   "name": "@org/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "dev": "nx run-many -t serve --parallel",
+    "dev:web": "nx serve web",
+    "dev:auth": "nx serve auth-service",
+    "dev:user": "nx serve user-service",
+    "dev:notification": "nx serve notification-service",
+    "build": "nx run-many -t build",
+    "build:web": "nx build web",
+    "test": "nx run-many -t test",
+    "lint": "nx run-many -t lint",
+    "migrate": "nx migrate",
+    "seed": "nx seed"
+  },
   "private": true,
   "devDependencies": {
     "@eslint/js": "^9.39.4",

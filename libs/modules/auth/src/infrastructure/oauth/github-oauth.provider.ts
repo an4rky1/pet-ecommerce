@@ -1,6 +1,6 @@
 import { Injectable, Inject, Logger } from '@nestjs/common';
 import { ConfigService } from '@org/core';
-import { HttpService } from '@org/core';
+import { HttpService, PUBLIC_URLS } from '@org/shared';
 import {
   OAuthProvider,
   OAuthTokens,
@@ -27,7 +27,7 @@ export class GitHubOAuthProvider implements OAuthProvider {
       clientSecret: configService.get('GITHUB_CLIENT_SECRET') || '',
       redirectUri:
         configService.get('GITHUB_REDIRECT_URI') ||
-        'http://localhost:3001/api/auth/callback/github',
+        `${PUBLIC_URLS.AUTH}/api/auth/callback/github`,
     };
     this.httpService = httpService;
   }

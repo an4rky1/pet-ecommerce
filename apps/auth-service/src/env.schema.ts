@@ -5,7 +5,9 @@ export const authEnvSchema = baseEnvSchema.extend({
   AUTH_PORT: z.coerce.number().default(3001),
   DB_TYPE: z.enum(['typeorm', 'drizzle']).default('typeorm'),
   AUTH_DB_URL: z.string().optional(),
-  AUTH_JWT_SECRET: z.string().default('change-me'),
+  AUTH_JWT_SECRET: z
+    .string()
+    .min(32, 'JWT_SECRET must be at least 32 characters'),
   AUTH_JWT_EXPIRES_IN: z.string().default('15m'),
   AUTH_REFRESH_TOKEN_EXPIRES_IN: z.string().default('7d'),
   AUTH_BCRYPT_ROUNDS: z.coerce.number().default(12),

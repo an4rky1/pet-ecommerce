@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, Global } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import {
@@ -8,6 +8,7 @@ import {
   OutboxProcessor,
   KafkaProducerService,
   HttpModule,
+  ConfigService,
 } from '@org/core';
 import { ENV, SERVICE, getKafkaConfig } from '@org/shared';
 
@@ -31,11 +32,13 @@ import { LoginHandler } from './application/handlers/login.handler';
 import { LogoutHandler } from './application/handlers/logout.handler';
 import { IUserAccountRepository } from './domain/ports/user-account-repository.port';
 import { IDomainEventPublisher } from './domain/ports/event-publisher.port';
+import { OAuthProvider } from './domain/ports/oauth-provider.port';
 import { AuthGrpcController } from './presentation/grpc/auth-grpc.controller';
 import { AuthRestController } from './presentation/rest/auth-rest.controller';
 
 const CommandHandlers = [RegisterHandler, LoginHandler, LogoutHandler];
 
+@Global()
 @Module({
   imports: [
     CqrsModule,
@@ -68,6 +71,23 @@ const CommandHandlers = [RegisterHandler, LoginHandler, LogoutHandler];
       ) => new OutboxProcessor(repository, producer),
       inject: [IOutboxRepository, KafkaProducerService],
     },
+    {
+      provide: 'OAUTH_PROVIDERS',
+      useFactory: (configService: ConfigService) => {
+        const providers: OAuthProvider[] = [];
+        const googleId = configService.get('GOOGLE_CLIENT_ID');
+        const githubId = configService.get('GITHUB_CLIENT_ID');
+        const telegramToken = configService.get('TELEGRAM_BOT_TOKEN');
+
+        if (googleId) providers.push(new GoogleOAuthProvider(configService));
+        if (githubId) providers.push(new GitHubOAuthProvider(configService));
+        if (telegramToken)
+          providers.push(new TelegramOAuthProvider(configService));
+
+        return providers;
+      },
+      inject: [ConfigService],
+    },
     TypeOrmUserAccountRepository,
     TypeOrmOutboxRepository,
     TypeOrmProcessedEventsRepository,
@@ -79,6 +99,11 @@ const CommandHandlers = [RegisterHandler, LoginHandler, LogoutHandler];
     TelegramOAuthProvider,
   ],
   controllers: [AuthGrpcController, AuthRestController],
-  exports: [IUserAccountRepository, IDomainEventPublisher, CqrsModule],
+  exports: [
+    IUserAccountRepository,
+    IDomainEventPublisher,
+    CqrsModule,
+    'OAUTH_PROVIDERS',
+  ],
 })
 export class AuthModule {}

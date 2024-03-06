@@ -9,16 +9,19 @@ import {
   Query,
   Redirect,
   Headers,
+  UseInterceptors,
 } from '@nestjs/common';
+import { RateLimitInterceptor } from '@org/core';
+import { PUBLIC_URLS } from '@org/shared';
 import { CommandBus } from '@nestjs/cqrs';
 import {
   RegisterCommand,
   LoginCommand,
   LogoutCommand,
 } from '../../application/commands';
-import { GoogleOAuthProvider } from '../../infrastructure/oauth/google-oauth.provider';
-import { GitHubOAuthProvider } from '../../infrastructure/oauth/github-oauth.provider';
+import { OAuthProvider } from '../../domain/ports/oauth-provider.port';
 import { TelegramOAuthProvider } from '../../infrastructure/oauth/telegram-oauth.provider';
+import { Inject } from '@nestjs/common';
 
 interface TelegramUpdate {
   message?: {
@@ -28,13 +31,24 @@ interface TelegramUpdate {
 }
 
 @Controller('auth')
+@UseInterceptors(RateLimitInterceptor)
 export class AuthRestController {
+  private readonly oauthProviders: Map<string, OAuthProvider>;
+
   constructor(
     private readonly commandBus: CommandBus,
-    private readonly googleProvider: GoogleOAuthProvider,
-    private readonly githubProvider: GitHubOAuthProvider,
     private readonly telegramProvider: TelegramOAuthProvider,
-  ) {}
+    @Inject('OAUTH_PROVIDERS') oauthProviders: OAuthProvider[],
+  ) {
+    this.oauthProviders = new Map();
+    for (const provider of oauthProviders) {
+      this.oauthProviders.set(provider.name, provider);
+    }
+  }
+
+  private getOAuthProvider(name: string): OAuthProvider | undefined {
+    return this.oauthProviders.get(name);
+  }
 
   @Post('webhook/telegram')
   @HttpCode(HttpStatus.OK)
@@ -44,9 +58,8 @@ export class AuthRestController {
 
     if (!chatId) return { ok: true };
 
-    // Handle /start command
     if (text.startsWith('/start')) {
-      const loginUrl = `${process.env.PUBLIC_AUTH_URL || 'http://localhost:3001'}/api/auth/callback/telegram?code=${chatId}`;
+      const loginUrl = `${PUBLIC_URLS.AUTH}/api/auth/callback/telegram?code=${chatId}`;
       await this.telegramProvider.handleStartCommand(chatId, loginUrl);
     }
 
@@ -56,13 +69,7 @@ export class AuthRestController {
   @Get('oauth/:provider')
   @Redirect()
   oauth(@Param('provider') provider: string) {
-    const providers = {
-      google: this.googleProvider,
-      github: this.githubProvider,
-      telegram: this.telegramProvider,
-    };
-
-    const oauthProvider = providers[provider];
+    const oauthProvider = this.getOAuthProvider(provider);
     if (!oauthProvider) {
       return { url: '/login?error=unknown_provider' };
     }
@@ -76,13 +83,7 @@ export class AuthRestController {
     @Param('provider') provider: string,
     @Query('code') code: string,
   ) {
-    const providers = {
-      google: this.googleProvider,
-      github: this.githubProvider,
-      telegram: this.telegramProvider,
-    };
-
-    const oauthProvider = providers[provider];
+    const oauthProvider = this.getOAuthProvider(provider);
     if (!oauthProvider) {
       return { url: '/login?error=unknown_provider' };
     }
@@ -91,12 +92,11 @@ export class AuthRestController {
       const tokens = await oauthProvider.exchangeCodeForTokens(code);
       const userInfo = await oauthProvider.getUserInfo(tokens);
 
-      // Redirect to web (use localhost:4200 - user will copy to their browser)
       return {
-        url: `http://localhost:4200/login?success=oauth&provider=${provider}&email=${encodeURIComponent(userInfo.email)}&name=${encodeURIComponent(userInfo.name || '')}`,
+        url: `${PUBLIC_URLS.WEB}/login?success=oauth&provider=${provider}&email=${encodeURIComponent(userInfo.email)}&name=${encodeURIComponent(userInfo.name || '')}`,
       };
     } catch (error) {
-      return { url: `http://localhost:4200/login?error=oauth_failed` };
+      return { url: `${PUBLIC_URLS.WEB}/login?error=oauth_failed` };
     }
   }
 

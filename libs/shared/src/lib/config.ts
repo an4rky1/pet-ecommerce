@@ -127,6 +127,16 @@ export const APP = {
   CORS_ORIGIN: ENV.CORS_ORIGIN,
 } as const;
 
+export const PUBLIC_URLS = {
+  WEB: getEnvValue('PUBLIC_WEB_URL', `http://localhost:${PORT.WEB}`),
+  AUTH: getEnvValue('PUBLIC_AUTH_URL', `http://localhost:${PORT.AUTH}`),
+  USER: getEnvValue('PUBLIC_USER_URL', `http://localhost:${PORT.USER}`),
+  NOTIFICATION: getEnvValue(
+    'PUBLIC_NOTIFICATION_URL',
+    `http://localhost:${PORT.NOTIFICATION}`,
+  ),
+} as const;
+
 export const GRPC = {
   AUTH_PACKAGE: 'auth',
   AUTH_PROTO: ENV.GRPC_PROTO_PATH
