@@ -1,11 +1,3 @@
-export function isDevelopment(env: string): boolean {
-  return env === 'development';
-}
-
-export function isProduction(env: string): boolean {
-  return env === 'production';
-}
-
 export function generateId(prefix = ''): string {
   const timestamp = Date.now().toString(36);
   const random = Math.random().toString(36).substring(2, 8);

@@ -1,5 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
-import * as bcrypt from 'bcrypt';
+import { Injectable } from '@nestjs/common';
+import { hash, compare } from 'bcrypt';
 import * as jwt from 'jsonwebtoken';
 import {
   IHashService,
@@ -10,21 +10,19 @@ import {
 
 @Injectable()
 export class HashService implements IHashService {
-  private readonly logger = new Logger(HashService.name);
   private readonly defaultRounds = 12;
 
   async hash(data: string, rounds = this.defaultRounds): Promise<string> {
-    return bcrypt.hash(data, rounds);
+    return hash(data, rounds);
   }
 
-  async verify(data: string, hash: string): Promise<boolean> {
-    return bcrypt.compare(data, hash);
+  async verify(data: string, hashValue: string): Promise<boolean> {
+    return compare(data, hashValue);
   }
 }
 
 @Injectable()
 export class JwtService implements IJwtService {
-  private readonly logger = new Logger(JwtService.name);
   private readonly secret: string;
   private readonly accessExpires: string;
   private readonly refreshExpires: string;

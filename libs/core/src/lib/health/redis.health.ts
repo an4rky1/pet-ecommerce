@@ -1,26 +1,34 @@
 import { Injectable, Inject, Optional } from '@nestjs/common';
 import { HealthIndicator, HealthIndicatorResult } from '@nestjs/terminus';
-import { REDIS_MODULE_OPTIONS, RedisModuleOptions } from '../redis/redis.interface';
+import {
+  REDIS_MODULE_OPTIONS,
+  RedisModuleOptions,
+} from '../redis/redis.interface';
 import Redis from 'ioredis';
 
 @Injectable()
 export class RedisHealthIndicator extends HealthIndicator {
   constructor(
-    @Optional() @Inject(REDIS_MODULE_OPTIONS) private readonly opts?: RedisModuleOptions,
+    @Optional()
+    @Inject(REDIS_MODULE_OPTIONS)
+    private readonly opts?: RedisModuleOptions,
   ) {
     super();
   }
 
   async isHealthy(key: string): Promise<HealthIndicatorResult> {
     const url = this.opts?.url ?? 'redis://localhost:6379';
-    const redis = new Redis(url, { lazyConnect: true, retryStrategy: () => null });
+    const redis = new Redis(url, {
+      lazyConnect: true,
+      retryStrategy: () => null,
+    });
     try {
       await redis.connect();
       await redis.ping();
-      await redis.disconnect();
+      redis.disconnect();
       return this.getStatus(key, 'up');
     } catch (e) {
-      await redis.disconnect();
+      redis.disconnect();
       return this.getStatus(key, 'down', { error: (e as Error).message });
     }
   }

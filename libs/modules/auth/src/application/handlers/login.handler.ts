@@ -4,8 +4,14 @@ import { LoginCommand } from '../commands/login.command';
 import { IUserAccountRepository } from '../../domain/ports/user-account-repository.port';
 import { IDomainEventPublisher } from '../../domain/ports/event-publisher.port';
 import { UserAccount } from '../../domain/aggregates/user-account.aggregate';
-import { SessionToken, DeviceInfo, IpInfo } from '../../domain/value-objects';
+import {
+  SessionToken,
+  DeviceInfo,
+  IpInfo,
+  RefreshTokenHash,
+} from '../../domain/value-objects';
 import { SessionRepository } from '../../infrastructure/persistence/repositories/session.repository.impl';
+import { HashService, JwtService } from '@org/core';
 
 @CommandHandler(LoginCommand)
 export class LoginHandler implements ICommandHandler<LoginCommand> {
@@ -14,6 +20,8 @@ export class LoginHandler implements ICommandHandler<LoginCommand> {
     private readonly userAccountRepo: IUserAccountRepository,
     @Inject(IDomainEventPublisher)
     private readonly eventPublisher: IDomainEventPublisher,
+    private readonly hashService: HashService,
+    private readonly jwtService: JwtService,
     private readonly sessionRepo: SessionRepository,
   ) {}
 
@@ -23,43 +31,47 @@ export class LoginHandler implements ICommandHandler<LoginCommand> {
       throw new Error('User not found');
     }
 
-    const sessionToken = new SessionToken(command.token);
-    const deviceInfo = DeviceInfo.create(command.deviceInfo);
-    const ipInfo = IpInfo.create(command.ipInfo);
-
-    userAccount.login(
-      command.password,
-      sessionToken,
-      command.refreshTokenHash,
-      deviceInfo,
-      ipInfo,
-      command.sessionTtlMs,
-    );
-
-    await this.userAccountRepo.save(userAccount);
-
-    const newSession = userAccount.getActiveSessions().pop();
-    if (newSession) {
-      const expiresAt = new Date(Date.now() + command.sessionTtlMs);
-      await this.sessionRepo.saveForUser(
-        userAccount.getId(),
-        command.refreshTokenHash,
-        deviceInfo.toJSON(),
-        ipInfo.toJSON(),
-        expiresAt,
-      );
+    const credentials = userAccount.getCredentials();
+    if (
+      !credentials ||
+      !(await this.hashService.verify(
+        command.password,
+        credentials.passwordHash.value,
+      ))
+    ) {
+      throw new Error('Invalid password');
     }
 
-    const events = userAccount.getUncommittedEvents();
-    await this.eventPublisher.publishMany(events as any);
-    userAccount.uncommit();
+    const accessToken = this.jwtService.signAccess({
+      sub: userAccount.getId(),
+      email: userAccount.getEmail(),
+    });
+    const refreshToken = this.jwtService.signRefresh({
+      sub: userAccount.getId(),
+      email: userAccount.getEmail(),
+    });
+    const refreshTokenHash = new RefreshTokenHash(
+      await this.hashService.hash(refreshToken),
+    );
+
+    const deviceInfo = DeviceInfo.create(command.deviceInfo);
+    const ipInfo = IpInfo.create(command.ipInfo);
+    const expiresAt = new Date(Date.now() + command.sessionTtlMs);
+
+    await this.sessionRepo.saveForUser(
+      userAccount.getId(),
+      refreshTokenHash.value,
+      deviceInfo.toJSON(),
+      ipInfo.toJSON(),
+      expiresAt,
+    );
 
     return {
       userId: userAccount.getId(),
       email: userAccount.getEmail(),
-      accessToken: `mock_access_token_${userAccount.getId()}`,
-      refreshToken: command.refreshTokenHash,
-      sessionId: userAccount.getActiveSessions().pop()?.id.toString(),
+      accessToken,
+      refreshToken,
+      sessionId: crypto.randomUUID(),
     };
   }
 }

@@ -3,7 +3,8 @@ import {
   ExecutionContext,
   Injectable,
   NestInterceptor,
-  TooManyRequestsException,
+  HttpException,
+  HttpStatus,
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import Redis from 'ioredis';
@@ -16,7 +17,10 @@ export class RateLimitInterceptor implements NestInterceptor {
     private readonly windowMs: number = 60_000,
   ) {}
 
-  async intercept(context: ExecutionContext, next: CallHandler): Promise<Observable<unknown>> {
+  async intercept(
+    context: ExecutionContext,
+    next: CallHandler,
+  ): Promise<Observable<unknown>> {
     const request = context.switchToHttp().getRequest();
     const key = this.getKey(request);
 
@@ -26,14 +30,22 @@ export class RateLimitInterceptor implements NestInterceptor {
     }
 
     if (current > this.limit) {
-      throw new TooManyRequestsException('Rate limit exceeded');
+      throw new HttpException(
+        'Rate limit exceeded',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
 
     return next.handle();
   }
 
-  private getKey(request: Record<string, unknown>): string {
-    const ip = (request.headers?.['x-forwarded-for'] ?? request.ip ?? 'unknown') as string;
-    return `rate-limit:${ip}:${(request as Record<string, string>).path}`;
+  private getKey(request: {
+    headers?: Record<string, string>;
+    ip?: string;
+    path?: string;
+  }): string {
+    const ip = request.headers?.['x-forwarded-for'] ?? request.ip ?? 'unknown';
+    const path = request.path ?? 'unknown';
+    return `rate-limit:${ip}:${path}`;
   }
 }

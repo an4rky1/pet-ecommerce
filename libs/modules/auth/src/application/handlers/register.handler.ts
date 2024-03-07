@@ -4,6 +4,7 @@ import { RegisterCommand } from '../commands/register.command';
 import { IUserAccountRepository } from '../../domain/ports/user-account-repository.port';
 import { IDomainEventPublisher } from '../../domain/ports/event-publisher.port';
 import { UserAccount } from '../../domain/aggregates/user-account.aggregate';
+import { HashService, JwtService } from '@org/core';
 
 @CommandHandler(RegisterCommand)
 export class RegisterHandler implements ICommandHandler<RegisterCommand> {
@@ -12,6 +13,8 @@ export class RegisterHandler implements ICommandHandler<RegisterCommand> {
     private readonly userAccountRepo: IUserAccountRepository,
     @Inject(IDomainEventPublisher)
     private readonly eventPublisher: IDomainEventPublisher,
+    private readonly hashService: HashService,
+    private readonly jwtService: JwtService,
   ) {}
 
   async execute({ email, password }: RegisterCommand) {
@@ -20,18 +23,28 @@ export class RegisterHandler implements ICommandHandler<RegisterCommand> {
       throw new Error('User already exists');
     }
 
-    const userAccount = UserAccount.register(email, password);
+    const passwordHash = await this.hashService.hash(password);
+    const userAccount = UserAccount.register(email, passwordHash);
     await this.userAccountRepo.save(userAccount);
 
     const events = userAccount.getUncommittedEvents();
     await this.eventPublisher.publishMany(events as any);
     userAccount.uncommit();
 
+    const accessToken = this.jwtService.signAccess({
+      sub: userAccount.getId(),
+      email: userAccount.getEmail(),
+    });
+    const refreshToken = this.jwtService.signRefresh({
+      sub: userAccount.getId(),
+      email: userAccount.getEmail(),
+    });
+
     return {
       userId: userAccount.getId(),
       email: userAccount.getEmail(),
-      accessToken: `mock_access_token_${userAccount.getId()}`,
-      refreshToken: `mock_refresh_token_${userAccount.getId()}`,
+      accessToken,
+      refreshToken,
     };
   }
 }

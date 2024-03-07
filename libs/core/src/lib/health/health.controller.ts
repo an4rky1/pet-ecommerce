@@ -7,41 +7,55 @@ import {
   HealthCheckResult,
   HealthIndicatorResult,
 } from '@nestjs/terminus';
-import { HEALTH_MODULE_OPTIONS, type HealthModuleOptions } from './health.interface';
+import {
+  HEALTH_MODULE_OPTIONS,
+  type HealthModuleOptions,
+} from './health.interface';
 import { RedisHealthIndicator } from './redis.health';
 import { KafkaHealthIndicator } from './kafka.health';
 
 @Controller('health')
 export class HealthController {
+  private readonly opts: HealthModuleOptions;
+
   constructor(
     private readonly health: HealthCheckService,
     private readonly disk: DiskHealthIndicator,
     private readonly memory: MemoryHealthIndicator,
     @Optional() private readonly redis?: RedisHealthIndicator,
     @Optional() private readonly kafka?: KafkaHealthIndicator,
-    @Optional() @Inject(HEALTH_MODULE_OPTIONS) private readonly options?: HealthModuleOptions,
-  ) {}
+    @Optional()
+    @Inject(HEALTH_MODULE_OPTIONS)
+    options?: HealthModuleOptions,
+  ) {
+    this.opts = options ?? { memoryThresholdMB: 150 };
+  }
 
   @Get()
   @HealthCheck()
   async check(): Promise<HealthCheckResult> {
     const checks: Array<() => Promise<HealthIndicatorResult>> = [];
 
-    if (this.options?.enableDisk) {
-      checks.push(() => this.disk.checkStorage('disk', { path: '/', thresholdPercent: 0.9 }));
-    }
-
-    if (this.options?.enableMemory) {
+    if (this.opts.enableDisk) {
       checks.push(() =>
-        this.memory.checkHeap('memory_heap', this.options.memoryThresholdMB ?? 150),
+        this.disk.checkStorage('disk', { path: '/', thresholdPercent: 0.9 }),
       );
     }
 
-    if (this.options?.enableRedis && this.redis) {
+    if (this.opts.enableMemory) {
+      checks.push(() =>
+        this.memory.checkHeap(
+          'memory_heap',
+          this.opts.memoryThresholdMB ?? 150,
+        ),
+      );
+    }
+
+    if (this.opts.enableRedis && this.redis) {
       checks.push(() => this.redis.isHealthy('redis'));
     }
 
-    if (this.options?.enableKafka && this.kafka) {
+    if (this.opts.enableKafka && this.kafka) {
       checks.push(() => this.kafka.isHealthy('kafka'));
     }
 
@@ -56,15 +70,20 @@ export class HealthController {
   @HealthCheck()
   async readiness(): Promise<HealthCheckResult> {
     const checks: Array<() => Promise<HealthIndicatorResult>> = [
-      () => this.disk.checkStorage('disk', { path: '/', thresholdPercent: 0.9 }),
-      () => this.memory.checkHeap('memory_heap', this.options?.memoryThresholdMB ?? 150),
+      () =>
+        this.disk.checkStorage('disk', { path: '/', thresholdPercent: 0.9 }),
+      () =>
+        this.memory.checkHeap(
+          'memory_heap',
+          this.opts.memoryThresholdMB ?? 150,
+        ),
     ];
 
-    if (this.options?.enableRedis && this.redis) {
+    if (this.opts.enableRedis && this.redis) {
       checks.push(() => this.redis.isHealthy('redis'));
     }
 
-    if (this.options?.enableKafka && this.kafka) {
+    if (this.opts.enableKafka && this.kafka) {
       checks.push(() => this.kafka.isHealthy('kafka'));
     }
 
@@ -75,7 +94,11 @@ export class HealthController {
   @HealthCheck()
   async liveness(): Promise<HealthCheckResult> {
     return this.health.check([
-      () => this.memory.checkHeap('memory_heap', this.options?.memoryThresholdMB ?? 150),
+      () =>
+        this.memory.checkHeap(
+          'memory_heap',
+          this.opts.memoryThresholdMB ?? 150,
+        ),
     ]);
   }
 }

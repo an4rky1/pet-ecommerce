@@ -1,7 +1,18 @@
 import { AggregateRoot } from '@nestjs/cqrs';
 import { UserId, Email, PasswordHash, UserStatus } from '../value-objects';
-import { Session, SessionToken, RefreshTokenHash, DeviceInfo, IpInfo } from '../value-objects';
-import { UserRegisteredEvent, UserLoggedInEvent, UserDeactivatedEvent, PasswordChangedEvent } from '../events';
+import {
+  Session,
+  SessionToken,
+  RefreshTokenHash,
+  DeviceInfo,
+  IpInfo,
+} from '../value-objects';
+import {
+  UserRegisteredEvent,
+  UserLoggedInEvent,
+  UserDeactivatedEvent,
+  PasswordChangedEvent,
+} from '../events';
 
 export class Credentials {
   constructor(
@@ -56,7 +67,11 @@ export class UserAccount extends AggregateRoot {
     return user;
   }
 
-  static registerViaOAuth(provider: string, providerId: string, email: string): UserAccount {
+  static registerViaOAuth(
+    provider: string,
+    providerId: string,
+    email: string,
+  ): UserAccount {
     const now = new Date();
     const user = new UserAccount(
       new UserId(),
@@ -73,7 +88,14 @@ export class UserAccount extends AggregateRoot {
     return user;
   }
 
-  login(password: string, sessionToken: SessionToken, refreshTokenHash: string, deviceInfo: DeviceInfo, ipInfo: IpInfo, sessionTtlMs: number): void {
+  login(
+    password: string,
+    sessionToken: SessionToken,
+    refreshTokenHash: string,
+    deviceInfo: DeviceInfo,
+    ipInfo: IpInfo,
+    sessionTtlMs: number,
+  ): void {
     if (!this.credentials) {
       throw new Error('No credentials set');
     }
@@ -82,19 +104,27 @@ export class UserAccount extends AggregateRoot {
       throw new Error(`User account is ${this.status.value}`);
     }
 
-    const session = Session.create(sessionToken, new RefreshTokenHash(refreshTokenHash), deviceInfo, ipInfo, sessionTtlMs);
+    const session = Session.create(
+      sessionToken,
+      new RefreshTokenHash(refreshTokenHash),
+      deviceInfo,
+      ipInfo,
+      sessionTtlMs,
+    );
     this.sessions.push(session);
 
-    this.apply(new UserLoggedInEvent(
-      this.id.toString(),
-      this.email.value,
-      session.id.toString(),
-      deviceInfo.deviceName,
-    ));
+    this.apply(
+      new UserLoggedInEvent(
+        this.id.toString(),
+        this.email.value,
+        session.id.toString(),
+        deviceInfo.deviceName,
+      ),
+    );
   }
 
   revokeSession(sessionId: string, reason?: string): void {
-    const session = this.sessions.find(s => s.id.toString() === sessionId);
+    const session = this.sessions.find((s) => s.id.toString() === sessionId);
     if (!session) {
       throw new Error(`Session ${sessionId} not found`);
     }
@@ -136,11 +166,15 @@ export class UserAccount extends AggregateRoot {
     return this.email.value;
   }
 
+  getCredentials(): Credentials | null {
+    return this.credentials;
+  }
+
   getStatus(): string {
     return this.status.value;
   }
 
   getActiveSessions(): Session[] {
-    return this.sessions.filter(s => s.isValid());
+    return this.sessions.filter((s) => s.isValid());
   }
 }

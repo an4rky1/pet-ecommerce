@@ -1,4 +1,4 @@
-import { DynamicModule, Module } from '@nestjs/common';
+import { DynamicModule, Module, Provider } from '@nestjs/common';
 import { TerminusModule } from '@nestjs/terminus';
 import { HealthController } from './health.controller';
 import { RedisHealthIndicator } from './redis.health';
@@ -8,7 +8,7 @@ import { HealthModuleOptions, HEALTH_MODULE_OPTIONS } from './health.interface';
 @Module({})
 export class HealthModule {
   static forRoot(options?: HealthModuleOptions): DynamicModule {
-    const providers: unknown[] = [
+    const providers: Provider[] = [
       {
         provide: HEALTH_MODULE_OPTIONS,
         useValue: {

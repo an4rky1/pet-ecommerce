@@ -1,11 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { IDomainEvent, IEventHandler } from '../interfaces/event.interface';
+import type { IDomainEvent, IEventHandler } from './interfaces/event.interface';
 
 @Injectable()
 export class EventBus {
   private handlers = new Map<string, IEventHandler<any>[]>();
 
-  register<TEvent extends IDomainEvent>(eventClass: string, handler: IEventHandler<TEvent>) {
+  register<TEvent extends IDomainEvent>(
+    eventClass: string,
+    handler: IEventHandler<TEvent>,
+  ) {
     const existing = this.handlers.get(eventClass) || [];
     existing.push(handler);
     this.handlers.set(eventClass, existing);

@@ -5,6 +5,7 @@ import {
   DatabaseModule,
   RedisModule,
   HealthModule,
+  CryptoModule,
 } from '@org/core';
 import { AuthModule } from '@org/auth';
 import { authEnvSchema } from '../env.schema';
@@ -25,6 +26,12 @@ import {
 @Module({
   imports: [
     ConfigModule.forRoot({ envFilePath: '../../.env', schema: authEnvSchema }),
+    CryptoModule.forRoot({
+      jwtSecret: process.env.AUTH_JWT_SECRET || 'change-me',
+      jwtAccessExpires: process.env.AUTH_JWT_EXPIRES_IN || '15m',
+      jwtRefreshExpires: process.env.AUTH_REFRESH_TOKEN_EXPIRES_IN || '7d',
+      bcryptRounds: parseInt(process.env.AUTH_BCRYPT_ROUNDS || '12'),
+    }),
     DatabaseModule.forRoot({
       url: getDatabaseUrl('AUTH'),
       entities: [UserAccountEntity, OAuthAccountEntity, SessionEntity],

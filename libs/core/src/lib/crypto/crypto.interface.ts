@@ -1,9 +1,5 @@
-export interface HashOptions {
-  rounds?: number;
-}
-
 export interface IHashService {
-  hash(data: string, options?: HashOptions): Promise<string>;
+  hash(data: string, rounds?: number): Promise<string>;
   verify(data: string, hash: string): Promise<boolean>;
 }
 
