@@ -1,5 +1,4 @@
-import { ModuleMetadata, Type } from '@nestjs/common';
-import { BullModuleOptions, BullModuleOptionsFactory } from '@nestjs/bull';
+import type { ModuleMetadata } from '@nestjs/common';
 
 export interface QueueOptions {
   name: string;
@@ -14,7 +13,6 @@ export interface QueueOptions {
 
 export interface QueueModuleOptions extends Pick<ModuleMetadata, 'imports'> {
   queues: QueueOptions[];
-  inject?: Type<BullModuleOptionsFactory>[];
 }
 
 export interface IQueueService {

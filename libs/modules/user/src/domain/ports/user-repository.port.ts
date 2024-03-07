@@ -1,3 +1,5 @@
+import type { User } from '../aggregates';
+
 export const IUserRepository = Symbol('IUserRepository');
 
 export interface IUserRepository {

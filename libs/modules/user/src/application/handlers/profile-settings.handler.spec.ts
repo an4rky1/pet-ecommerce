@@ -1,9 +1,19 @@
+ 
 import { Test } from '@nestjs/testing';
 import { IEventPublisher } from '@org/core';
-import type { IProfileRepository, ISettingsRepository } from '../../domain/ports';
-import { UpdateProfileCommandHandler, UpdateProfileResult } from './update-profile.handler';
+import type {
+  IProfileRepository,
+  ISettingsRepository,
+} from '../../domain/ports';
+import {
+  UpdateProfileCommandHandler,
+  UpdateProfileResult,
+} from './update-profile.handler';
 import { UpdateProfileCommand } from '../commands/update-profile.command';
-import { UpdateSettingsCommandHandler, UpdateSettingsResult } from './update-settings.handler';
+import {
+  UpdateSettingsCommandHandler,
+  UpdateSettingsResult,
+} from './update-settings.handler';
 import { UpdateSettingsCommand } from '../commands/update-settings.command';
 
 const mockProfileRepo: Partial<IProfileRepository> = {
@@ -62,7 +72,12 @@ describe('UpdateProfileCommandHandler', () => {
     jest.spyOn(profileRepo, 'findByUserId').mockResolvedValue(existingProfile);
     jest.spyOn(profileRepo, 'save').mockResolvedValue(updatedProfile);
 
-    const command = new UpdateProfileCommand('user-1', 'New bio', 'https://example.com', 'New York');
+    const command = new UpdateProfileCommand(
+      'user-1',
+      'New bio',
+      'https://example.com',
+      'New York',
+    );
     const result: UpdateProfileResult = await handler.execute(command);
 
     expect(result.bio).toBe('New bio');
@@ -72,9 +87,15 @@ describe('UpdateProfileCommandHandler', () => {
 
   it('should create new profile if not exists', async () => {
     jest.spyOn(profileRepo, 'findByUserId').mockResolvedValue(null);
-    jest.spyOn(profileRepo, 'save').mockImplementation((p) => Promise.resolve(p as any));
+    jest
+      .spyOn(profileRepo, 'save')
+      .mockImplementation((p) => Promise.resolve(p as any));
 
-    const command = new UpdateProfileCommand('user-1', 'New bio', 'https://example.com');
+    const command = new UpdateProfileCommand(
+      'user-1',
+      'New bio',
+      'https://example.com',
+    );
     const result: UpdateProfileResult = await handler.execute(command);
 
     expect(result.userId).toBe('user-1');
@@ -83,7 +104,9 @@ describe('UpdateProfileCommandHandler', () => {
 
   it('should publish ProfileUpdatedEvent', async () => {
     jest.spyOn(profileRepo, 'findByUserId').mockResolvedValue(null);
-    jest.spyOn(profileRepo, 'save').mockImplementation((p) => Promise.resolve(p as any));
+    jest
+      .spyOn(profileRepo, 'save')
+      .mockImplementation((p) => Promise.resolve(p as any));
 
     const command = new UpdateProfileCommand('user-1');
     await handler.execute(command);
@@ -92,7 +115,7 @@ describe('UpdateProfileCommandHandler', () => {
       expect.objectContaining({
         type: expect.any(String),
         userId: 'user-1',
-      })
+      }),
     );
   });
 });
@@ -136,10 +159,18 @@ describe('UpdateSettingsCommandHandler', () => {
       timezone: 'Europe/Moscow',
     };
 
-    jest.spyOn(settingsRepo, 'findByUserId').mockResolvedValue(existingSettings);
+    jest
+      .spyOn(settingsRepo, 'findByUserId')
+      .mockResolvedValue(existingSettings);
     jest.spyOn(settingsRepo, 'save').mockResolvedValue(updatedSettings);
 
-    const command = new UpdateSettingsCommand('user-1', undefined, true, 'ru', 'Europe/Moscow');
+    const command = new UpdateSettingsCommand(
+      'user-1',
+      undefined,
+      true,
+      'ru',
+      'Europe/Moscow',
+    );
     const result: UpdateSettingsResult = await handler.execute(command);
 
     expect(result.twoFactorEnabled).toBe(true);
@@ -149,7 +180,9 @@ describe('UpdateSettingsCommandHandler', () => {
 
   it('should create new settings if not exists', async () => {
     jest.spyOn(settingsRepo, 'findByUserId').mockResolvedValue(null);
-    jest.spyOn(settingsRepo, 'save').mockImplementation((s) => Promise.resolve(s as any));
+    jest
+      .spyOn(settingsRepo, 'save')
+      .mockImplementation((s) => Promise.resolve(s as any));
 
     const command = new UpdateSettingsCommand('user-1');
     const result: UpdateSettingsResult = await handler.execute(command);
@@ -161,7 +194,9 @@ describe('UpdateSettingsCommandHandler', () => {
 
   it('should publish SettingsUpdatedEvent', async () => {
     jest.spyOn(settingsRepo, 'findByUserId').mockResolvedValue(null);
-    jest.spyOn(settingsRepo, 'save').mockImplementation((s) => Promise.resolve(s as any));
+    jest
+      .spyOn(settingsRepo, 'save')
+      .mockImplementation((s) => Promise.resolve(s as any));
 
     const command = new UpdateSettingsCommand('user-1');
     await handler.execute(command);
@@ -170,7 +205,7 @@ describe('UpdateSettingsCommandHandler', () => {
       expect.objectContaining({
         type: expect.any(String),
         userId: 'user-1',
-      })
+      }),
     );
   });
 });

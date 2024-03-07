@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Process, Processor } from '@nestjs/bull';
 import { InjectQueue } from '@nestjs/bull';
-import { Queue } from 'bull';
+import type { Queue } from 'bull';
 import { SendGridEmailProvider } from './providers/sendgrid-email.provider';
 import { EMAIL_QUEUE, QueuedEmailJob } from './providers/queued-email.provider';
 
@@ -11,7 +11,7 @@ export class EmailProcessor {
   private readonly logger = new Logger(EmailProcessor.name);
 
   constructor(
-    @InjectQueue(EMAIL_QUEUE) private readonly emailQueue: Queue,
+    @InjectQueue(EMAIL_QUEUE) _emailQueue: Queue,
     private readonly sendGridProvider: SendGridEmailProvider,
   ) {}
 

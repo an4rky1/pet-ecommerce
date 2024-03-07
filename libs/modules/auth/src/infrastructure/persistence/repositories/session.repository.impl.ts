@@ -42,6 +42,26 @@ export class SessionRepository implements ISessionRepository {
     );
   }
 
+  async saveForUser(
+    userId: string,
+    refreshToken: string,
+    userAgent: Record<string, unknown>,
+    ip: Record<string, unknown>,
+    expiresAt: Date,
+  ): Promise<Session> {
+    const entity = new SessionEntity();
+    entity.id = crypto.randomUUID();
+    entity.userId = userId;
+    entity.refreshToken = refreshToken;
+    entity.userAgent = JSON.stringify(userAgent);
+    entity.ip = JSON.stringify(ip);
+    entity.expiresAt = expiresAt;
+    entity.createdAt = new Date();
+
+    const saved = await this.sessionEntityRepo.save(entity);
+    return this.toDomain(saved);
+  }
+
   private toEntity(domain: Session): SessionEntity {
     const entity = new SessionEntity();
     entity.id = domain.id;

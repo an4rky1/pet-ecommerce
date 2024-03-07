@@ -10,9 +10,16 @@ export interface UserListItem {
   isActive: boolean;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-empty-function
 @QueryHandler(ListUsersQuery)
-export class ListUsersHandler implements IQueryHandler<ListUsersQuery, { users: UserListItem[]; total: number; page: number; limit: number }> {
-  constructor(@Inject(IUserRepository) private readonly userRepo: IUserRepository) {}
+export class ListUsersHandler implements IQueryHandler<
+  ListUsersQuery,
+  { users: UserListItem[]; total: number; page: number; limit: number }
+> {
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
+  constructor(@Inject(IUserRepository) _userRepo: IUserRepository) {
+    /* empty */
+  }
 
   async execute({ page, limit }: ListUsersQuery) {
     return {

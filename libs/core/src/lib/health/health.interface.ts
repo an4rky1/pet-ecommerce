@@ -1,12 +1,12 @@
 export interface HealthModuleOptions {
-  enableDisk: boolean;
-  enableMemory: boolean;
+  enableDisk?: boolean;
+  enableMemory?: boolean;
   memoryThresholdMB?: number;
   enableDb?: boolean;
   dbConnection?: string;
-  enableRedis: boolean;
+  enableRedis?: boolean;
   redisUrl?: string;
-  enableKafka: boolean;
+  enableKafka?: boolean;
   kafkaBrokers?: string[];
 }
 

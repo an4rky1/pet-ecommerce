@@ -9,7 +9,7 @@ import {
 const logger = new Logger('DatabaseModule');
 
 export interface DatabaseModuleAsyncOptions {
-  useFactory: (...args: any[]) => DatabaseModuleOptions | undefined;
+  useFactory: (...args: any[]) => DatabaseModuleOptions;
   inject?: any[];
   imports?: any[];
 }
@@ -61,7 +61,15 @@ export class DatabaseModule {
               logger.warn(
                 'No database URL provided, skipping database connection',
               );
-              return undefined;
+              return {
+                type: 'postgres' as const,
+                url: '',
+                entities: [],
+                synchronize: false,
+                logging: false,
+                extra: { max: 10 },
+                retryAttempts: 0,
+              };
             }
             return {
               type: 'postgres' as const,

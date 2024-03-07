@@ -1,25 +1,25 @@
 import { Test } from '@nestjs/testing';
-import { KafkaService } from '../kafka';
+import { KafkaProducerService } from '../kafka';
 import { KafkaEventPublisher } from './kafka-event.publisher';
 
-const mockKafkaService: Partial<KafkaService> = {
+const mockKafkaService: Partial<KafkaProducerService> = {
   emit: jest.fn(),
 };
 
 describe('KafkaEventPublisher', () => {
   let publisher: KafkaEventPublisher;
-  let kafka: KafkaService;
+  let kafka: KafkaProducerService;
 
   beforeEach(async () => {
     const module = await Test.createTestingModule({
       providers: [
         KafkaEventPublisher,
-        { provide: KafkaService, useFactory: () => mockKafkaService },
+        { provide: KafkaProducerService, useFactory: () => mockKafkaService },
       ],
     }).compile();
 
     publisher = module.get(KafkaEventPublisher);
-    kafka = module.get(KafkaService);
+    kafka = module.get(KafkaProducerService);
   });
 
   it('should publish event to correct kafka topic', async () => {
@@ -28,14 +28,14 @@ describe('KafkaEventPublisher', () => {
       aggregateId: 'user-1',
       userId: 'user-1',
       email: 'test@example.com',
-      occurredAt: new Date().toISOString(),
+      occurredAt: new Date(),
     };
 
     await publisher.publish(event);
 
     expect(kafka.emit).toHaveBeenCalledWith(
       'auth.user.logged_in',
-      expect.objectContaining({ type: 'user.logged_in' })
+      expect.objectContaining({ type: 'user.logged_in' }),
     );
   });
 
@@ -43,7 +43,7 @@ describe('KafkaEventPublisher', () => {
     const event = {
       type: 'unknown.event',
       aggregateId: 'user-1',
-      occurredAt: new Date().toISOString(),
+      occurredAt: new Date(),
     };
 
     await publisher.publish(event);
@@ -58,14 +58,14 @@ describe('KafkaEventPublisher', () => {
       userId: 'user-1',
       email: 'test@example.com',
       name: 'Test User',
-      occurredAt: new Date().toISOString(),
+      occurredAt: new Date(),
     };
 
     await publisher.publish(event);
 
     expect(kafka.emit).toHaveBeenCalledWith(
       'user.created',
-      expect.objectContaining({ type: 'user.created' })
+      expect.objectContaining({ type: 'user.created' }),
     );
   });
 });

@@ -2,7 +2,7 @@ import { Injectable, Inject, Optional } from '@nestjs/common';
 import { HealthIndicator, HealthIndicatorResult } from '@nestjs/terminus';
 import {
   REDIS_MODULE_OPTIONS,
-  RedisModuleOptions,
+  type RedisModuleOptions,
 } from '../redis/redis.interface';
 import Redis from 'ioredis';
 
@@ -26,10 +26,10 @@ export class RedisHealthIndicator extends HealthIndicator {
       await redis.connect();
       await redis.ping();
       redis.disconnect();
-      return this.getStatus(key, 'up');
+      return this.getStatus(key, true);
     } catch (e) {
       redis.disconnect();
-      return this.getStatus(key, 'down', { error: (e as Error).message });
+      return this.getStatus(key, false, { error: (e as Error).message });
     }
   }
 }

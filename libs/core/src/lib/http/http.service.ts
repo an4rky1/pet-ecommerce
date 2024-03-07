@@ -1,6 +1,7 @@
 import { Injectable, Inject, Optional } from '@nestjs/common';
-import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
-import { HttpModuleOptions, HTTP_MODULE_OPTIONS } from './http.interface';
+import axios from 'axios';
+import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
+import { HTTP_MODULE_OPTIONS, type HttpModuleOptions } from './http.interface';
 
 @Injectable()
 export class HttpService {
@@ -32,7 +33,11 @@ export class HttpService {
     data?: R,
     config?: AxiosRequestConfig,
   ): Promise<T> {
-    const response: AxiosResponse<T> = await this.client.post(url, data, config);
+    const response: AxiosResponse<T> = await this.client.post(
+      url,
+      data,
+      config,
+    );
     return response.data;
   }
 
@@ -45,7 +50,10 @@ export class HttpService {
     return response.data;
   }
 
-  async delete<T = unknown>(url: string, config?: AxiosRequestConfig): Promise<T> {
+  async delete<T = unknown>(
+    url: string,
+    config?: AxiosRequestConfig,
+  ): Promise<T> {
     const response: AxiosResponse<T> = await this.client.delete(url, config);
     return response.data;
   }
@@ -55,7 +63,11 @@ export class HttpService {
     data?: R,
     config?: AxiosRequestConfig,
   ): Promise<T> {
-    const response: AxiosResponse<T> = await this.client.patch(url, data, config);
+    const response: AxiosResponse<T> = await this.client.patch(
+      url,
+      data,
+      config,
+    );
     return response.data;
   }
 }

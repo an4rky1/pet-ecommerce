@@ -10,12 +10,15 @@ export interface ValidateTokenResult {
 }
 
 @Injectable()
-export class ValidateTokenQueryHandler implements IQueryHandler<ValidateTokenQuery, ValidateTokenResult> {
+export class ValidateTokenQueryHandler implements IQueryHandler<
+  ValidateTokenQuery,
+  ValidateTokenResult
+> {
   constructor(private readonly jwtTokenService: JwtTokenService) {}
 
   async execute(query: ValidateTokenQuery): Promise<ValidateTokenResult> {
     try {
-      const payload = this.jwtTokenService.verifyAccessToken(query.accessToken);
+      const payload = this.jwtTokenService.verifyAccessToken(query.token);
       return {
         isValid: true,
         userId: payload.sub,

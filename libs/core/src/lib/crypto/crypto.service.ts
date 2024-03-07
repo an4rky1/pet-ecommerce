@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { hash, compare } from 'bcrypt';
-import * as jwt from 'jsonwebtoken';
-import {
+import jwt from 'jsonwebtoken';
+import type {
   IHashService,
   IJwtService,
   JwtPayload,
@@ -34,15 +34,17 @@ export class JwtService implements IJwtService {
   }
 
   signAccess(payload: Omit<JwtPayload, 'iat' | 'exp'>): string {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return jwt.sign({ ...payload, type: 'access' }, this.secret, {
       expiresIn: this.accessExpires,
-    });
+    } as any);
   }
 
   signRefresh(payload: Omit<JwtPayload, 'iat' | 'exp'>): string {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return jwt.sign({ ...payload, type: 'refresh' }, this.secret, {
       expiresIn: this.refreshExpires,
-    });
+    } as any);
   }
 
   verifyAccess(token: string): JwtPayload {

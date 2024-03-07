@@ -4,10 +4,15 @@ import { Kafka } from 'kafkajs';
 
 @Injectable()
 export class KafkaHealthIndicator extends HealthIndicator {
-  private readonly brokers = (process.env.KAFKA_BROKERS ?? 'localhost:9092').split(',');
+  private readonly brokers = (
+    process.env.KAFKA_BROKERS ?? 'localhost:9092'
+  ).split(',');
 
   async isHealthy(key: string): Promise<HealthIndicatorResult> {
-    const kafka = new Kafka({ clientId: 'health-check', brokers: this.brokers });
+    const kafka = new Kafka({
+      clientId: 'health-check',
+      brokers: this.brokers,
+    });
     const admin = kafka.admin();
     try {
       await admin.connect();
@@ -15,7 +20,12 @@ export class KafkaHealthIndicator extends HealthIndicator {
       await admin.disconnect();
       return this.getStatus(key, true);
     } catch (e) {
-      try { await admin.disconnect(); } catch {}
+      // eslint-disable-next-line no-empty
+      try {
+        await admin.disconnect();
+      } catch {
+        /* ignore */
+      }
       return this.getStatus(key, false, { error: (e as Error).message });
     }
   }

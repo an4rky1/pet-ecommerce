@@ -1,6 +1,6 @@
 export class ListUsersQuery {
   constructor(
-    readonly page: number = 1,
-    readonly limit: number = 20,
+    readonly page = 1,
+    readonly limit = 20,
   ) {}
 }

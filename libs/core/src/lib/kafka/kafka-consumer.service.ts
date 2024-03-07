@@ -1,6 +1,17 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit, Inject, Optional } from '@nestjs/common';
-import { Kafka, Consumer, EachMessagePayload } from 'kafkajs';
-import { KafkaModuleOptions, KAFKA_MODULE_OPTIONS } from './kafka.interface';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+  Inject,
+  Optional,
+} from '@nestjs/common';
+import type { EachMessagePayload } from 'kafkajs';
+import { Kafka, Consumer } from 'kafkajs';
+import {
+  KAFKA_MODULE_OPTIONS,
+  type KafkaModuleOptions,
+} from './kafka.interface';
 import { KafkaProducerService } from './kafka-producer.service';
 
 export type MessageHandler = (
@@ -100,10 +111,7 @@ export class KafkaConsumerService implements OnModuleInit, OnModuleDestroy {
 
     try {
       const parsed = this.parseMessage(rawValue);
-      await subscription.handler(
-        parsed as Record<string, unknown>,
-        headers,
-      );
+      await subscription.handler(parsed as Record<string, unknown>, headers);
     } catch (error) {
       this.logger.error(
         `Error processing message from ${topic}: ${error instanceof Error ? error.message : error}`,
@@ -114,12 +122,17 @@ export class KafkaConsumerService implements OnModuleInit, OnModuleDestroy {
   }
 
   private parseHeaders(
-    rawHeaders: Record<string, Buffer | string | (string | Buffer)[] | undefined>,
+    rawHeaders: Record<
+      string,
+      Buffer | string | (string | Buffer)[] | undefined
+    >,
   ): Record<string, string | Buffer | undefined> {
     const result: Record<string, string | Buffer | undefined> = {};
     for (const [key, value] of Object.entries(rawHeaders)) {
       if (Array.isArray(value)) {
-        result[key] = value.map((v) => (v instanceof Buffer ? v.toString() : v)).join(',');
+        result[key] = value
+          .map((v) => (v instanceof Buffer ? v.toString() : v))
+          .join(',');
       } else {
         result[key] = value instanceof Buffer ? value.toString() : value;
       }

@@ -36,13 +36,13 @@ export class HealthController {
   async check(): Promise<HealthCheckResult> {
     const checks: Array<() => Promise<HealthIndicatorResult>> = [];
 
-    if (this.opts.enableDisk) {
+    if (this.opts?.enableDisk) {
       checks.push(() =>
         this.disk.checkStorage('disk', { path: '/', thresholdPercent: 0.9 }),
       );
     }
 
-    if (this.opts.enableMemory) {
+    if (this.opts?.enableMemory) {
       checks.push(() =>
         this.memory.checkHeap(
           'memory_heap',
@@ -51,12 +51,12 @@ export class HealthController {
       );
     }
 
-    if (this.opts.enableRedis && this.redis) {
-      checks.push(() => this.redis.isHealthy('redis'));
+    if (this.opts?.enableRedis && this.redis) {
+      checks.push(() => this.redis!.isHealthy('redis'));
     }
 
-    if (this.opts.enableKafka && this.kafka) {
-      checks.push(() => this.kafka.isHealthy('kafka'));
+    if (this.opts?.enableKafka && this.kafka) {
+      checks.push(() => this.kafka!.isHealthy('kafka'));
     }
 
     if (checks.length === 0) {
@@ -75,16 +75,16 @@ export class HealthController {
       () =>
         this.memory.checkHeap(
           'memory_heap',
-          this.opts.memoryThresholdMB ?? 150,
+          this.opts?.memoryThresholdMB ?? 150,
         ),
     ];
 
-    if (this.opts.enableRedis && this.redis) {
-      checks.push(() => this.redis.isHealthy('redis'));
+    if (this.opts?.enableRedis && this.redis) {
+      checks.push(() => this.redis!.isHealthy('redis'));
     }
 
-    if (this.opts.enableKafka && this.kafka) {
-      checks.push(() => this.kafka.isHealthy('kafka'));
+    if (this.opts?.enableKafka && this.kafka) {
+      checks.push(() => this.kafka!.isHealthy('kafka'));
     }
 
     return this.health.check(checks);
@@ -97,7 +97,7 @@ export class HealthController {
       () =>
         this.memory.checkHeap(
           'memory_heap',
-          this.opts.memoryThresholdMB ?? 150,
+          this.opts?.memoryThresholdMB ?? 150,
         ),
     ]);
   }

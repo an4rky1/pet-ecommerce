@@ -13,7 +13,10 @@ export interface UpdateUserResult {
 }
 
 @Injectable()
-export class UpdateUserCommandHandler implements ICommandHandler<UpdateUserCommand, UpdateUserResult> {
+export class UpdateUserCommandHandler implements ICommandHandler<
+  UpdateUserCommand,
+  UpdateUserResult
+> {
   constructor(
     @Inject(IUserRepository) private readonly userRepo: IUserRepository,
     @Inject(IEventPublisher) private readonly eventPublisher: IEventPublisher,
@@ -25,28 +28,34 @@ export class UpdateUserCommandHandler implements ICommandHandler<UpdateUserComma
       throw new Error('User not found');
     }
 
-    user.name = command.name;
-    user.email = command.email;
-    user.avatar = command.avatar ?? user.avatar;
-    user.updatedAt = new Date();
+    // Use aggregate methods for updates
+    const profile = user.getProfile();
+    profile.withDisplayName(command.name);
+    profile.withAvatarUrl(command.avatar ?? null);
+
+    user.updateProfile(command.name, command.avatar ?? null, profile.bio);
 
     const saved = await this.userRepo.save(user);
 
     const event: UserUpdatedDomainEvent = {
       type: USER_EVENT_TYPES.USER_UPDATED,
-      aggregateId: saved.id,
-      userId: saved.id,
-      changes: { name: saved.name, email: saved.email, avatar: saved.avatar },
+      aggregateId: saved.getId(),
+      userId: saved.getId(),
+      changes: {
+        name: command.name,
+        email: command.email,
+        avatar: command.avatar,
+      },
       occurredAt: new Date().toISOString(),
     };
     await this.eventPublisher.publish(event);
 
     return {
-      id: saved.id,
-      email: saved.email,
-      name: saved.name,
-      avatar: saved.avatar,
-      updatedAt: saved.updatedAt,
+      id: saved.getId(),
+      email: saved.getEmail(),
+      name: profile.displayName,
+      avatar: profile.avatarUrl,
+      updatedAt: new Date(),
     };
   }
 }

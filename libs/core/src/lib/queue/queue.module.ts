@@ -18,7 +18,7 @@ export class QueueModule {
         queue.redisUrl || process.env.REDIS_URL || 'redis://localhost:6379';
 
       return BullModule.forRoot(queue.name, {
-        urls: [redisUrl.replace('redis://', '')],
+        url: redisUrl,
         defaultJobOptions: {
           ...QUEUE_DEFAULT_OPTIONS,
           ...queue.defaultJobOptions,

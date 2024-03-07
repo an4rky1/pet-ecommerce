@@ -7,7 +7,8 @@ export type DatabaseType = z.infer<typeof databaseTypeSchema>;
 export interface DatabaseModuleOptions {
   type: DatabaseType;
   url: string;
-  entities?: (string | Function)[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  entities?: (string | any)[];
   synchronize?: boolean;
   logging?: boolean;
   poolSize?: number;

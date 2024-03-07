@@ -9,7 +9,7 @@ export type RedisConfig = z.infer<typeof redisSchema>;
 
 export interface RedisModuleOptions {
   url: string;
-  ttl: number;
+  ttl?: number;
   keyPrefix?: string;
   retryAttempts?: number;
   retryDelay?: number;

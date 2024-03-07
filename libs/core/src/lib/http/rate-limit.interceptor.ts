@@ -13,8 +13,8 @@ import Redis from 'ioredis';
 export class RateLimitInterceptor implements NestInterceptor {
   constructor(
     private readonly redisClient: Redis,
-    private readonly limit: number = 100,
-    private readonly windowMs: number = 60_000,
+    private readonly limit = 100,
+    private readonly windowMs = 60_000,
   ) {}
 
   async intercept(

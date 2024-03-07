@@ -1,6 +1,15 @@
-import { Injectable, OnModuleDestroy, OnModuleInit, Logger, Inject } from '@nestjs/common';
+import {
+  Injectable,
+  OnModuleDestroy,
+  OnModuleInit,
+  Logger,
+  Inject,
+} from '@nestjs/common';
 import { Kafka, Producer, Admin } from 'kafkajs';
-import { KafkaModuleOptions, KAFKA_MODULE_OPTIONS } from './kafka.interface';
+import {
+  KAFKA_MODULE_OPTIONS,
+  type KafkaModuleOptions,
+} from './kafka.interface';
 
 export interface KafkaMessageHeaders {
   [key: string]: string | Buffer | undefined;
@@ -93,10 +102,7 @@ export class KafkaProducerService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  async ensureTopicExists(
-    topic: string,
-    numPartitions = 1,
-  ): Promise<void> {
+  async ensureTopicExists(topic: string, numPartitions = 1): Promise<void> {
     try {
       const existingTopics = await this.admin.listTopics();
       if (!existingTopics.includes(topic)) {

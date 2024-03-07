@@ -3,11 +3,12 @@ import { User, Profile } from '../../../domain/aggregates/user.aggregate';
 import { UserId } from '../../../domain/value-objects/user-id.vo';
 import { Email } from '../../../domain/value-objects/email.vo';
 import { Preferences } from '../../../domain/value-objects/user-settings.vo';
-import { UserEntity } from '../entities/user.entity';
+import type { UserEntity } from '../entities/user.entity';
 
 @Injectable()
 export class UserMapper {
   toDomain(userEntity: UserEntity): User {
+    // Need to load profile and settings from their entities - for now using defaults
     const domainUser = new User(
       new UserId(userEntity.id),
       new Email(userEntity.email),

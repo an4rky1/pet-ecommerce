@@ -13,6 +13,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
+    "@nestjs/bull": "^11.0.1",
     "@org/contracts": "workspace:*",
     "jsonwebtoken": "^9.0.2"
   }

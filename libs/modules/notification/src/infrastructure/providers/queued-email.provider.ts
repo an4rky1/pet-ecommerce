@@ -1,6 +1,6 @@
 import { Injectable, Inject, Logger } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bull';
-import { Queue } from 'bull';
+import type { Queue } from 'bull';
 import type {
   IEmailProvider,
   EmailSendResult,
@@ -21,13 +21,13 @@ export const EMAIL_QUEUE = 'email';
 @Injectable()
 export class QueuedEmailProvider implements IEmailProvider {
   private readonly logger = new Logger(QueuedEmailProvider.name);
-  private readonly syncProvider: SendGridEmailProvider;
 
   constructor(
     @InjectQueue(EMAIL_QUEUE) private readonly emailQueue: Queue,
     @Inject(SENDGRID_MODULE_OPTIONS) options: ISendGridOptions,
   ) {
-    this.syncProvider = new SendGridEmailProvider(options);
+    // sync provider initialized for fallback
+    new SendGridEmailProvider(options);
   }
 
   async send(

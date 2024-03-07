@@ -6,7 +6,6 @@ import {
   IdempotentConsumer,
   IProcessedEventsRepository,
 } from './idempotent-consumer';
-import { IOutboxRepository } from './outbox-processor';
 import { KafkaModuleOptions, KAFKA_MODULE_OPTIONS } from './kafka.interface';
 
 @Module({})

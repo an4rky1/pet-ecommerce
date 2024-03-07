@@ -1,3 +1,5 @@
+import type { UserAccount } from '../entities';
+
 export const IUserAccountRepository = Symbol('IUserAccountRepository');
 
 export interface IUserAccountRepository {

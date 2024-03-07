@@ -1,6 +1,9 @@
 import { Injectable, OnModuleDestroy, Inject } from '@nestjs/common';
 import Redis from 'ioredis';
-import { RedisModuleOptions, REDIS_MODULE_OPTIONS } from './redis.interface';
+import {
+  REDIS_MODULE_OPTIONS,
+  type RedisModuleOptions,
+} from './redis.interface';
 
 @Injectable()
 export class RedisService implements OnModuleDestroy {
@@ -30,7 +33,8 @@ export class RedisService implements OnModuleDestroy {
   }
 
   async set(key: string, value: unknown, ttl?: number): Promise<'OK' | null> {
-    const serialized = typeof value === 'string' ? value : JSON.stringify(value);
+    const serialized =
+      typeof value === 'string' ? value : JSON.stringify(value);
     if (ttl) {
       return this.client.set(key, serialized, 'EX', ttl);
     }

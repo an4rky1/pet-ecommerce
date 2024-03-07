@@ -40,8 +40,8 @@ export class SendPasswordResetCommandHandler implements ICommandHandler<
     try {
       await this.emailProvider.send(
         command.email ?? '',
-        notification.subject,
-        notification.body,
+        notification.subject || '',
+        notification.body || '',
       );
 
       saved.status = 'SENT';
