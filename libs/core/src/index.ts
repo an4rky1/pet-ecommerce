@@ -8,4 +8,5 @@ export * from './lib/health';
 export * from './lib/database';
 export * from './lib/cqrs';
 export * from './lib/queue';
+export * from './lib/crypto';
 export * from './lib/core.module';
