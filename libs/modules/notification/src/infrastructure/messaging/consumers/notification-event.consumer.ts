@@ -12,7 +12,7 @@ import {
 @KafkaConsumer({
   serviceName: 'notification-service',
   topics: [
-    { topic: KAFKA_TOPICS.AUTH_USER_REGISTERED },
+    { topic: KAFKA_TOPICS.USER_CREATED },
     { topic: KAFKA_TOPICS.AUTH_USER_LOGGED_IN },
     { topic: KAFKA_TOPICS.AUTH_USER_DEACTIVATED },
   ],
@@ -25,15 +25,15 @@ export class NotificationEventConsumer {
     @Inject(KafkaConsumerService) readonly kafkaConsumer: KafkaConsumerService,
   ) {}
 
-  async auth_user_registered(data: Record<string, unknown>): Promise<void> {
+  async user_created(data: Record<string, unknown>): Promise<void> {
     const testPhone = process.env.TEST_PHONE_NUMBER;
-    this.logger.log(`Received user registered: ${data.userId}`);
+    this.logger.log(`Received user created: ${data.userId}`);
 
     await this.commandBus.execute(
       new SendWelcomeEmailCommand(
         data.userId as string,
         data.email as string,
-        data.name as string,
+        (data.name as string) || 'User',
       ),
     );
 
