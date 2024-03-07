@@ -7,4 +7,5 @@ export * from './lib/graphql';
 export * from './lib/health';
 export * from './lib/database';
 export * from './lib/cqrs';
+export * from './lib/queue';
 export * from './lib/core.module';

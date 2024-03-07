@@ -1,7 +1,8 @@
-import { DynamicModule, Module } from '@nestjs/common';
+import { DynamicModule, Module, Global } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { KafkaModule } from '@org/core';
+import { BullModule } from '@nestjs/bull';
+import { KafkaModule, QueueModule } from '@org/core';
 import { ENV } from '@org/shared';
 import { NotificationEntity } from './infrastructure/persistence/entities';
 import { NotificationRepository } from './infrastructure/persistence/repositories/notification.repository.impl';
@@ -20,6 +21,11 @@ import {
   SendSmsVerificationCommandHandler,
 } from './application/handlers';
 import { SendGridEmailProvider } from './infrastructure/providers/sendgrid-email.provider';
+import {
+  QueuedEmailProvider,
+  EMAIL_QUEUE,
+} from './infrastructure/providers/queued-email.provider';
+import { EmailProcessor } from './infrastructure/email.processor';
 import { TwilioSmsProvider } from './infrastructure/providers/twilio.interface';
 import {
   ISendGridOptions,
@@ -52,7 +58,7 @@ export class NotificationModule {
       });
       emailProviders.push({
         provide: IEmailProvider,
-        useClass: SendGridEmailProvider,
+        useClass: QueuedEmailProvider,
       });
     } else {
       emailProviders.push({
@@ -92,6 +98,7 @@ export class NotificationModule {
           dlq: { enabled: true },
           tracing: { enabled: true },
         }),
+        BullModule.registerQueue({ name: EMAIL_QUEUE }),
       ],
       providers: [
         ...emailProviders,
@@ -102,8 +109,10 @@ export class NotificationModule {
         SendLoginAlertCommandHandler,
         SendPasswordResetCommandHandler,
         SendSmsVerificationCommandHandler,
+        EmailProcessor,
+        SendGridEmailProvider,
       ],
-      exports: [CqrsModule],
+      exports: [CqrsModule, BullModule],
     };
   }
 }
