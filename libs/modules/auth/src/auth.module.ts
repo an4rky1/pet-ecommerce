@@ -8,6 +8,7 @@ import {
   OutboxProcessor,
   KafkaProducerService,
   HttpModule,
+  HttpService,
   ConfigService,
 } from '@org/core';
 import { ENV, SERVICE, getKafkaConfig } from '@org/shared';
