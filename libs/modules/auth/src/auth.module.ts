@@ -56,6 +56,7 @@ const CommandHandlers = [RegisterHandler, LoginHandler, LogoutHandler];
     ),
     HttpModule.forRoot(),
     JwtModule.register({
+      global: true,
       secret:
         process.env.AUTH_JWT_SECRET ?? 'default-secret-change-in-production',
       signOptions: { expiresIn: '15m' },
@@ -111,6 +112,7 @@ const CommandHandlers = [RegisterHandler, LoginHandler, LogoutHandler];
     IDomainEventPublisher,
     CqrsModule,
     'OAUTH_PROVIDERS',
+    JwtModule,
   ],
 })
 export class AuthModule {}
