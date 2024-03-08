@@ -7,15 +7,14 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
-import Redis from 'ioredis';
+import { RedisService } from '@org/core';
 
 @Injectable()
 export class RateLimitInterceptor implements NestInterceptor {
-  constructor(
-    private readonly redisClient: Redis,
-    private readonly limit = 100,
-    private readonly windowMs = 60_000,
-  ) {}
+  private readonly limit = 100;
+  private readonly windowMs = 60_000;
+
+  constructor(private readonly redisService: RedisService) {}
 
   async intercept(
     context: ExecutionContext,
@@ -24,9 +23,10 @@ export class RateLimitInterceptor implements NestInterceptor {
     const request = context.switchToHttp().getRequest();
     const key = this.getKey(request);
 
-    const current = await this.redisClient.incr(key);
+    const redisClient = this.redisService.getClient();
+    const current = await redisClient.incr(key);
     if (current === 1) {
-      await this.redisClient.pexpire(key, this.windowMs);
+      await redisClient.pexpire(key, this.windowMs);
     }
 
     if (current > this.limit) {

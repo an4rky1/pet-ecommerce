@@ -1,6 +1,6 @@
 import { Injectable, Inject, Logger } from '@nestjs/common';
-import { ConfigService } from '@org/core';
-import { HttpService, PUBLIC_URLS } from '@org/shared';
+import { ConfigService, HttpService } from '@org/core';
+import { PUBLIC_URLS } from '@org/shared';
 import {
   OAuthProvider,
   OAuthTokens,

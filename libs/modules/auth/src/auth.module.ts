@@ -4,6 +4,7 @@ import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import {
   KafkaModule,
+  CryptoModule,
   IOutboxRepository,
   IProcessedEventsRepository,
   OutboxProcessor,
@@ -11,6 +12,9 @@ import {
   HttpModule,
   HttpService,
   ConfigService,
+  RedisModule,
+  RateLimitInterceptor,
+  RedisService,
 } from '@org/core';
 import { ENV, SERVICE, getKafkaConfig } from '@org/shared';
 
@@ -55,11 +59,20 @@ const CommandHandlers = [RegisterHandler, LoginHandler, LogoutHandler];
       getKafkaConfig(SERVICE.AUTH, `${SERVICE.AUTH}-consumer`),
     ),
     HttpModule.forRoot(),
+    CryptoModule.forRoot({
+      jwtSecret:
+        process.env.AUTH_JWT_SECRET ?? 'default-secret-change-in-production',
+      jwtAccessExpires: '15m',
+      jwtRefreshExpires: '7d',
+    }),
     JwtModule.register({
       global: true,
       secret:
         process.env.AUTH_JWT_SECRET ?? 'default-secret-change-in-production',
       signOptions: { expiresIn: '15m' },
+    }),
+    RedisModule.forRoot({
+      url: process.env.REDIS_URL ?? 'redis://localhost:6379',
     }),
   ],
   providers: [
@@ -95,6 +108,13 @@ const CommandHandlers = [RegisterHandler, LoginHandler, LogoutHandler];
         return providers;
       },
       inject: [ConfigService, HttpService],
+    },
+    {
+      provide: RateLimitInterceptor,
+      useFactory: (redisService: RedisService) => {
+        return new RateLimitInterceptor(redisService);
+      },
+      inject: [RedisService],
     },
     TypeOrmUserAccountRepository,
     TypeOrmOutboxRepository,

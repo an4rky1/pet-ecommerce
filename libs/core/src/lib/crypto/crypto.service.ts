@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
 import { hash, compare } from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import type {
@@ -27,7 +27,9 @@ export class JwtService implements IJwtService {
   private readonly accessExpires: string;
   private readonly refreshExpires: string;
 
-  constructor(options: CryptoModuleOptions) {
+  constructor(
+    @Inject('CRYPTO_OPTIONS') private readonly options: CryptoModuleOptions,
+  ) {
     this.secret = options.jwtSecret;
     this.accessExpires = options.jwtAccessExpires || '15m';
     this.refreshExpires = options.jwtRefreshExpires || '7d';
