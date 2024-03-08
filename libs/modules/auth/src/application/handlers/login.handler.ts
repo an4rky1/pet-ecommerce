@@ -11,7 +11,8 @@ import {
   RefreshTokenHash,
 } from '../../domain/value-objects';
 import { SessionRepository } from '../../infrastructure/persistence/repositories/session.repository.impl';
-import { HashService, JwtService } from '@org/core';
+import { JwtService } from '@nestjs/jwt';
+import { HashService } from '@org/core';
 
 @CommandHandler(LoginCommand)
 export class LoginHandler implements ICommandHandler<LoginCommand> {

@@ -4,7 +4,8 @@ import { RegisterCommand } from '../commands/register.command';
 import { IUserAccountRepository } from '../../domain/ports/user-account-repository.port';
 import { IDomainEventPublisher } from '../../domain/ports/event-publisher.port';
 import { UserAccount } from '../../domain/aggregates/user-account.aggregate';
-import { HashService, JwtService } from '@org/core';
+import { JwtService } from '@nestjs/jwt';
+import { HashService } from '@org/core';
 
 @CommandHandler(RegisterCommand)
 export class RegisterHandler implements ICommandHandler<RegisterCommand> {

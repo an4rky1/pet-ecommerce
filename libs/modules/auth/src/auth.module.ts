@@ -1,4 +1,5 @@
 import { Module, Global } from '@nestjs/common';
+import { JwtModule } from '@nestjs/jwt';
 import { CqrsModule } from '@nestjs/cqrs';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import {
@@ -54,6 +55,11 @@ const CommandHandlers = [RegisterHandler, LoginHandler, LogoutHandler];
       getKafkaConfig(SERVICE.AUTH, `${SERVICE.AUTH}-consumer`),
     ),
     HttpModule.forRoot(),
+    JwtModule.register({
+      secret:
+        process.env.AUTH_JWT_SECRET ?? 'default-secret-change-in-production',
+      signOptions: { expiresIn: '15m' },
+    }),
   ],
   providers: [
     ...CommandHandlers,
