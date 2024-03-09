@@ -53,6 +53,15 @@
     },
     {
       "path": "./libs/modules/notification"
+    },
+    {
+      "path": "./apps/product-service-e2e"
+    },
+    {
+      "path": "./apps/product-service"
+    },
+    {
+      "path": "./libs/modules/product"
     }
   ]
 }
