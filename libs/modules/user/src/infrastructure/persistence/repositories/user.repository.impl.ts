@@ -3,9 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { IUserRepository } from '../../../domain/ports';
 import { User } from '../../../domain/aggregates';
-import { UserEntity } from '../entities/user.entity';
-import { ProfileEntity } from '../entities/profile.entity';
-import { UserSettingsEntity } from '../entities/settings.entity';
+import { UserEntity, ProfileEntity, UserSettingsEntity } from '../entities';
 import { UserMapper } from '../mappers/user.mapper';
 
 @Injectable()

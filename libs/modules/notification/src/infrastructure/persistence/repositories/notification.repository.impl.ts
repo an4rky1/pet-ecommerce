@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import type { NotificationEntity } from '../entities/notification.entity';
+import { NotificationEntity } from '../entities/notification.entity';
 import { INotificationRepository } from '../../domain/ports/index';
 import { Notification } from '../../domain/entities/notification.entity';
 
