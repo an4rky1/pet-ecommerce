@@ -12,5 +12,9 @@
     },
     "./package.json": "./package.json"
   },
-  "dependencies": {}
+  "dependencies": {
+    "@org/core": "workspace:*",
+    "@org/shared": "workspace:*",
+    "@org/contracts": "workspace:*"
+  }
 }

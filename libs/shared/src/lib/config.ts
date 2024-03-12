@@ -154,6 +154,16 @@ export const GRPC = {
     ? `${ENV.GRPC_PROTO_PATH}/user.proto`
     : `${ENV.PROJECT_ROOT}/libs/contracts/proto/user.proto`,
   USER_URL: `localhost:${PORT.GRPC_USER}`,
+  PRODUCT_PACKAGE: 'product',
+  PRODUCT_PROTO: ENV.GRPC_PROTO_PATH
+    ? `${ENV.GRPC_PROTO_PATH}/product.proto`
+    : `${ENV.PROJECT_ROOT}/libs/contracts/proto/product.proto`,
+  PRODUCT_URL: `localhost:${PORT.GRPC_PRODUCT}`,
+  CATEGORY_PACKAGE: 'category',
+  CATEGORY_PROTO: ENV.GRPC_PROTO_PATH
+    ? `${ENV.GRPC_PROTO_PATH}/category.proto`
+    : `${ENV.PROJECT_ROOT}/libs/contracts/proto/category.proto`,
+  CATEGORY_URL: `localhost:${PORT.GRPC_CATEGORY}`,
   NOTIFICATION_PACKAGE: 'notification',
   NOTIFICATION_PROTO: ENV.GRPC_PROTO_PATH
     ? `${ENV.GRPC_PROTO_PATH}/notification.proto`
@@ -164,9 +174,13 @@ export const GRPC = {
 export const SUBGRAPH = {
   AUTH_URL: `http://localhost:${PORT.AUTH}${ENV.GRAPHQL_PATH}`,
   USER_URL: `http://localhost:${PORT.USER}${ENV.GRAPHQL_PATH}`,
+  PRODUCT_URL: `http://localhost:${PORT.PRODUCT}${ENV.GRAPHQL_PATH}`,
+  CATEGORY_URL: `http://localhost:${PORT.CATEGORY}${ENV.GRAPHQL_PATH}`,
   NOTIFICATION_URL: `http://localhost:${PORT.NOTIFICATION}${ENV.GRAPHQL_PATH}`,
   AUTH_NAME: 'auth',
   USER_NAME: 'user',
+  PRODUCT_NAME: 'product',
+  CATEGORY_NAME: 'category',
   NOTIFICATION_NAME: 'notification',
 } as const;
 
@@ -179,12 +193,14 @@ export const getServiceConfig = (serviceName: keyof typeof SERVICE) => ({
 });
 
 export const getDatabaseUrl = (
-  service: 'AUTH' | 'USER' | 'NOTIFICATION',
+  service: 'AUTH' | 'USER' | 'PRODUCT' | 'CATEGORY' | 'NOTIFICATION',
 ): string => {
   const key = `${service}_DB_URL` as keyof typeof ENV;
   const defaultUrls = {
     AUTH: 'postgres://postgres:postgres@localhost:5433/auth_db',
     USER: 'postgres://postgres:postgres@localhost:5434/user_db',
+    PRODUCT: 'postgres://postgres:postgres@localhost:5436/product_db',
+    CATEGORY: 'postgres://postgres:postgres@localhost:5437/category_db',
     NOTIFICATION: 'postgres://postgres:postgres@localhost:5435/notification_db',
   };
   return (ENV[key] as string) || defaultUrls[service];
