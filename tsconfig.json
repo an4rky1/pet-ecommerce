@@ -62,6 +62,15 @@
     },
     {
       "path": "./libs/modules/product"
+    },
+    {
+      "path": "./apps/cart-service-e2e"
+    },
+    {
+      "path": "./apps/cart-service"
+    },
+    {
+      "path": "./libs/modules/cart"
     }
   ]
 }
