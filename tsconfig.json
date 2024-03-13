@@ -71,6 +71,9 @@
     },
     {
       "path": "./libs/modules/cart"
+    },
+    {
+      "path": "./libs/modules/order"
     }
   ]
 }
