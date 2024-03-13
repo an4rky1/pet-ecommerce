@@ -23,7 +23,7 @@ import {
   GetProductByIdHandler,
 } from './application/handlers';
 import { ProductGrpcController } from './presentation/grpc/product-grpc.controller';
-import { IProductRepository, IDomainEventPublisher } from './domain/ports';
+import { IProductRepository, IDomainEventPublisher, IProductQuery } from './domain/ports';
 
 const CommandHandlers = [
   CreateProductHandler,
@@ -46,6 +46,7 @@ const QueryHandlers = [GetProductByIdHandler];
     ...CommandHandlers,
     ...QueryHandlers,
     { provide: IProductRepository, useClass: TypeOrmProductRepository },
+    { provide: IProductQuery, useClass: TypeOrmProductRepository },
     { provide: IDomainEventPublisher, useClass: KafkaEventPublisher },
     { provide: IOutboxRepository, useClass: TypeOrmOutboxRepository },
     {

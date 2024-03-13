@@ -37,11 +37,13 @@ export const PORT = {
   USER: getEnvNum('PORT_USER', 3002),
   PRODUCT: getEnvNum('PORT_PRODUCT', 3003),
   CATEGORY: getEnvNum('PORT_CATEGORY', 3004),
+  CART: getEnvNum('PORT_CART', 3006),
   NOTIFICATION: getEnvNum('PORT_NOTIFICATION', 3005),
   GRPC_AUTH: getEnvNum('PORT_GRPC_AUTH', 50051),
   GRPC_USER: getEnvNum('PORT_GRPC_USER', 50052),
   GRPC_PRODUCT: getEnvNum('PORT_GRPC_PRODUCT', 50053),
   GRPC_CATEGORY: getEnvNum('PORT_GRPC_CATEGORY', 50054),
+  GRPC_CART: getEnvNum('PORT_GRPC_CART', 50056),
   GRPC_NOTIFICATION: getEnvNum('PORT_GRPC_NOTIFICATION', 50055),
   KAFKA: getEnvNum('PORT_KAFKA', 9092),
   REDIS: getEnvNum('PORT_REDIS', 6379),
@@ -55,6 +57,7 @@ export const SERVICE = {
   USER: 'user-service',
   PRODUCT: 'product-service',
   CATEGORY: 'category-service',
+  CART: 'cart-service',
   NOTIFICATION: 'notification-service',
 } as const;
 

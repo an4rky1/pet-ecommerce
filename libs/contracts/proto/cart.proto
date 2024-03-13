@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package cart;
+
+service CartService {
+  rpc GetCartByUserId (GetCartByUserIdRequest) returns (CartResponse);
+  rpc AddItemToCart (AddItemToCartRequest) returns (AddItemToCartResponse);
+  rpc RemoveItemFromCart (RemoveItemFromCartRequest) returns (RemoveItemFromCartResponse);
+  rpc UpdateItemQuantity (UpdateItemQuantityRequest) returns (UpdateItemQuantityResponse);
+  rpc ClearCart (ClearCartRequest) returns (ClearCartResponse);
+}
+
+message GetCartByUserIdRequest {
+  string userId = 1;
+}
+
+message GetCartByUserIdResponse {
+  string id = 1;
+  string userId = 2;
+  repeated CartItem items = 3;
+  int32 totalItems = 4;
+  double totalPrice = 5;
+  string createdAt = 6;
+  string updatedAt = 7;
+}
+
+message AddItemToCartRequest {
+  string userId = 1;
+  string productId = 2;
+  int32 quantity = 3;
+}
+
+message AddItemToCartResponse {
+  bool success = 1;
+}
+
+message RemoveItemFromCartRequest {
+  string userId = 1;
+  string productId = 2;
+}
+
+message RemoveItemFromCartResponse {
+  bool success = 1;
+}
+
+message UpdateItemQuantityRequest {
+  string userId = 1;
+  string productId = 2;
+  int32 quantity = 3;
+}
+
+message UpdateItemQuantityResponse {
+  bool success = 1;
+}
+
+message ClearCartRequest {
+  string userId = 1;
+}
+
+message ClearCartResponse {
+  bool success = 1;
+}
+
+message CartItem {
+  string id = 1;
+  string productId = 2;
+  string productName = 3;
+  double price = 4;
+  int32 quantity = 5;
+}
