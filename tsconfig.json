@@ -74,6 +74,12 @@
     },
     {
       "path": "./libs/modules/order"
+    },
+    {
+      "path": "./apps/order-service-e2e"
+    },
+    {
+      "path": "./apps/order-service"
     }
   ]
 }
