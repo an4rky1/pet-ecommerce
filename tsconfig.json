@@ -80,6 +80,15 @@
     },
     {
       "path": "./apps/order-service"
+    },
+    {
+      "path": "./apps/payment-service-e2e"
+    },
+    {
+      "path": "./apps/payment-service"
+    },
+    {
+      "path": "./libs/modules/payment"
     }
   ]
 }
