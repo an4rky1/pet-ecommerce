@@ -6,8 +6,8 @@ import { OrderEntity } from './infrastructure/persistence/entities/order.entity'
 import { OrderItemEntity } from './infrastructure/persistence/entities/order-item.entity';
 import { TypeOrmOrderRepository } from './infrastructure/persistence/repositories/order.repository.impl';
 import { OrderMapper } from './infrastructure/persistence/mappers/order.mapper';
-import { ICartRepository } from '@org/cart';
-import { IUserRepository } from '@org/user';
+import { OrgCartModule } from '@org/cart';
+import { UserModule } from '@org/user';
 import { IOrderRepository } from './domain/ports/order-repository.port';
 import { CreateOrderHandler } from './application/handlers/create-order.handler';
 
@@ -23,12 +23,12 @@ const CommandHandlers = [
       OrderItemEntity,
     ]),
     RedisModule,
+    OrgCartModule,
+    UserModule,
   ],
   providers: [
     ...CommandHandlers,
     { provide: IOrderRepository, useClass: TypeOrmOrderRepository },
-    { provide: ICartRepository, useClass: require('@org/cart').ICartRepository }, // This is a placeholder; we'll adjust based on how we import
-    { provide: IUserRepository, useClass: require('@org/user').IUserRepository },
     OrderMapper,
   ],
   exports: [IOrderRepository, CqrsModule],
