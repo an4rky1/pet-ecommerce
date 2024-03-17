@@ -14,6 +14,11 @@ export interface GrpcUserService {
   ListUsers: (request: { page: number; limit: number }) => Promise<GrpcListUsersResponse>;
 }
 
+export interface GrpcPaymentService {
+  CreatePaymentIntent: (request: { orderId: string; userId: string; provider: string }) => Promise<GrpcPaymentIntentResponse>;
+  GetPayment: (request: { paymentId: string }) => Promise<GrpcPaymentResponse>;
+}
+
 export interface GrpcAuthResponse {
   accessToken: string;
   refreshToken: string;
@@ -49,4 +54,25 @@ export interface GrpcListUsersResponse {
   total: number;
   page: number;
   limit: number;
+}
+
+export interface GrpcPaymentIntentResponse {
+  success: boolean;
+  paymentId: string;
+  clientSecret: string;
+  amount: number;
+  provider: string;
+}
+
+export interface GrpcPaymentResponse {
+  success: boolean;
+  paymentId: string;
+  orderId: string;
+  userId: string;
+  amount: number;
+  provider: string;
+  status: string;
+  providerPaymentId: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
