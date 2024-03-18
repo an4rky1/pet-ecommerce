@@ -13,6 +13,7 @@ import { CreatePaymentIntentHandler } from './application/handlers/create-paymen
 import { PaymentSuccessHandler } from './application/event-handlers/payment-success.handler';
 import { PaymentRestController } from './presentation/rest/payment-rest.controller';
 import { PaymentWebhookController } from './presentation/rest/payment-webhook.controller';
+import { PaymentGrpcController } from './presentation/grpc/payment-grpc.controller';
 
 const CommandHandlers = [
   CreatePaymentIntentHandler,
@@ -35,6 +36,7 @@ const EventHandlers = [
   controllers: [
     PaymentRestController,
     PaymentWebhookController,
+    PaymentGrpcController,
   ],
   providers: [
     ...CommandHandlers,
