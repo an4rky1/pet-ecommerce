@@ -70,4 +70,4 @@ libs/*/dist
 *.log
 
 # Test coverage
-coverage
+coverageREFACTOR_PROGRESS.md
