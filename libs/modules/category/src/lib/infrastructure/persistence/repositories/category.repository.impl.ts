@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ICategoryRepository } from '../../../domain/ports';
-import { Category } from '../../../domain/aggregates';
-import { CategoryEntity } from '../entities';
+import { ICategoryRepository } from '../../../domain/ports/category-repository.port';
+import { Category } from '../../../domain/aggregates/category.aggregate';
+import { CategoryEntity } from '../entities/category.entity';
 import { CategoryMapper } from '../mappers/category.mapper';
 
 @Injectable()
@@ -30,7 +30,7 @@ export class TypeOrmCategoryRepository implements ICategoryRepository {
 
   async findAll(): Promise<Category[]> {
     const categoryEntities = await this.categoryRepo.find();
-    return categoryEntities.map(entity => this.mapper.toDomain(entity));
+    return categoryEntities.map((entity) => this.mapper.toDomain(entity));
   }
 
   async save(category: Category): Promise<void> {

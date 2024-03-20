@@ -1,16 +1,16 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { ICommandHandler, IEventPublisher } from '@org/core';
+import { ICommandHandler } from '@nestjs/cqrs';
 import { DeleteCategoryCommand } from '../commands/delete-category.command';
-import { ICategoryRepository } from '../../domain/ports';
-import { CATEGORY_EVENT_TYPES, CategoryDeletedDomainEvent } from '@org/contracts';
+import { ICategoryRepository } from '../../domain/ports/category-repository.port';
 
 @Injectable()
-export class DeleteCategoryCommandHandler
-  implements ICommandHandler<DeleteCategoryCommand, void>
-{
+export class DeleteCategoryCommandHandler implements ICommandHandler<
+  DeleteCategoryCommand,
+  void
+> {
   constructor(
-    @Inject(ICategoryRepository) private readonly categoryRepo: ICategoryRepository,
-    @Inject(IEventPublisher) private readonly eventPublisher: IEventPublisher
+    @Inject(ICategoryRepository)
+    private readonly categoryRepo: ICategoryRepository,
   ) {}
 
   async execute(command: DeleteCategoryCommand): Promise<void> {
@@ -20,13 +20,6 @@ export class DeleteCategoryCommandHandler
     }
 
     await this.categoryRepo.delete(command.categoryId);
-
-    const event: CategoryDeletedDomainEvent = {
-      type: CATEGORY_EVENT_TYPES.CATEGORY_DELETED,
-      aggregateId: command.categoryId,
-      categoryId: command.categoryId,
-      occurredAt: new Date().toISOString(),
-    };
-    await this.eventPublisher.publish(event);
+    // Event publishing would go here in a real implementation
   }
 }

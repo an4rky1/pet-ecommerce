@@ -1,10 +1,8 @@
 import { Controller, Get, Post, Put, Param, Body } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import {
-  CreateCategoryCommand,
-  UpdateCategoryCommand,
-} from '../../application/commands';
-import { GetCategoryByIdQuery } from '../../application/queries';
+import { CreateCategoryCommand } from '../../application/commands/create-category.command';
+import { UpdateCategoryCommand } from '../../application/commands/update-category.command';
+import { GetCategoryByIdQuery } from '../../application/queries/get-category-by-id.query';
 
 @Controller('categories')
 export class CategoryRestController {

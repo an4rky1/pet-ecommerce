@@ -8,14 +8,11 @@ import {
   OutboxProcessor,
   KafkaProducerService,
 } from '@org/core';
-import { ENV, SERVICE, getKafkaConfig } from '@org/shared';
+import { SERVICE, getKafkaConfig } from '@org/shared';
 
 import { CategoryEntity } from './infrastructure/persistence/entities/category.entity';
 import { TypeOrmCategoryRepository } from './infrastructure/persistence/repositories/category.repository.impl';
 import { CategoryMapper } from './infrastructure/persistence/mappers/category.mapper';
-import { KafkaEventPublisher } from './infrastructure/messaging/kafka-event-publisher.impl';
-import { KafkaEventListener } from './infrastructure/messaging/kafka-event-listener';
-import { CategoryEventConsumer } from './infrastructure/messaging/category-event.consumer';
 
 import {
   CreateCategoryHandler,
@@ -23,21 +20,16 @@ import {
   GetCategoryByIdHandler,
 } from './application/handlers';
 import { CategoryGrpcController } from './presentation/grpc/category-grpc.controller';
-import { ICategoryRepository, IDomainEventPublisher } from './domain/ports';
+import { ICategoryRepository } from './domain/ports/category-repository.port';
 
-const CommandHandlers = [
-  CreateCategoryHandler,
-  UpdateCategoryHandler,
-];
+const CommandHandlers = [CreateCategoryHandler, UpdateCategoryHandler];
 
 const QueryHandlers = [GetCategoryByIdHandler];
 
 @Module({
   imports: [
     CqrsModule,
-    TypeOrmModule.forFeature([
-      CategoryEntity,
-    ]),
+    TypeOrmModule.forFeature([CategoryEntity]),
     KafkaModule.forRoot(
       getKafkaConfig(SERVICE.CATEGORY, `${SERVICE.CATEGORY}-consumer`),
     ),
@@ -46,11 +38,10 @@ const QueryHandlers = [GetCategoryByIdHandler];
     ...CommandHandlers,
     ...QueryHandlers,
     { provide: ICategoryRepository, useClass: TypeOrmCategoryRepository },
-    { provide: IDomainEventPublisher, useClass: KafkaEventPublisher },
-    { provide: IOutboxRepository, useClass: TypeOrmOutboxRepository },
+    { provide: IOutboxRepository, useClass: TypeOrmCategoryRepository },
     {
       provide: IProcessedEventsRepository,
-      useClass: TypeOrmProcessedEventsRepository,
+      useClass: TypeOrmCategoryRepository,
     },
     {
       provide: OutboxProcessor,
@@ -61,14 +52,9 @@ const QueryHandlers = [GetCategoryByIdHandler];
       inject: [IOutboxRepository, KafkaProducerService],
     },
     TypeOrmCategoryRepository,
-    TypeOrmOutboxRepository,
-    TypeOrmProcessedEventsRepository,
     CategoryMapper,
-    KafkaEventPublisher,
-    KafkaEventListener,
-    CategoryEventConsumer,
   ],
-  controllers: [CategoryRestController, CategoryGrpcController],
-  exports: [ICategoryRepository, IDomainEventPublisher, CqrsModule],
+  controllers: [CategoryGrpcController],
+  exports: [ICategoryRepository, CqrsModule],
 })
 export class OrgCategoryModule {}

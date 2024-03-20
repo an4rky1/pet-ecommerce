@@ -1,11 +1,9 @@
 import { Controller } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import {
-  CreateCategoryCommand,
-  UpdateCategoryCommand,
-} from '../../application/commands';
-import { GetCategoryByIdQuery } from '../../application/queries';
+import { CreateCategoryCommand } from '../../application/commands/create-category.command';
+import { UpdateCategoryCommand } from '../../application/commands/update-category.command';
+import { GetCategoryByIdQuery } from '../../application/queries/get-category-by-id.query';
 
 @Controller('category-grpc')
 export class CategoryGrpcController {
@@ -37,9 +35,9 @@ export class CategoryGrpcController {
   }
 
   @GrpcMethod('CategoryService', 'UpdateCategory')
-  async updateCategory(data: { 
-    id: string; 
-    name?: string; 
+  async updateCategory(data: {
+    id: string;
+    name?: string;
     description?: string;
   }) {
     // For update, we need to get the existing category first to fill in missing values

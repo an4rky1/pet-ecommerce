@@ -1,14 +1,14 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Inject } from '@nestjs/common';
 import { CreateCategoryCommand } from '../commands/create-category.command';
-import { ICategoryRepository, IDomainEventPublisher } from '../../domain/ports';
-import { Category } from '../../domain/aggregates';
+import { ICategoryRepository } from '../../domain/ports/category-repository.port';
+import { Category } from '../../domain/aggregates/category.aggregate';
 
 @CommandHandler(CreateCategoryCommand)
 export class CreateCategoryHandler implements ICommandHandler<CreateCategoryCommand> {
   constructor(
-    @Inject(ICategoryRepository) private readonly categoryRepo: ICategoryRepository,
-    @Inject(IDomainEventPublisher) private readonly eventPublisher: IDomainEventPublisher,
+    @Inject(ICategoryRepository)
+    private readonly categoryRepo: ICategoryRepository,
   ) {}
 
   async execute({ name, description }: CreateCategoryCommand) {
@@ -19,10 +19,6 @@ export class CreateCategoryHandler implements ICommandHandler<CreateCategoryComm
 
     const category = Category.create(name, description);
     await this.categoryRepo.save(category);
-
-    const events = category.getUncommittedEvents();
-    await this.eventPublisher.publishMany(events as any);
-    category.uncommit();
 
     return { categoryId: category.getId() };
   }

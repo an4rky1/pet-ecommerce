@@ -1,6 +1,10 @@
 import { AggregateRoot } from '@nestjs/cqrs';
 import { CategoryId } from '../value-objects/category-id.vo';
-import { CategoryCreatedEvent, CategoryUpdatedEvent, CategoryDeactivatedEvent } from '../events';
+import {
+  CategoryCreatedEvent,
+  CategoryUpdatedEvent,
+  CategoryDeactivatedEvent,
+} from '../events/category.events';
 
 export class Category extends AggregateRoot {
   private constructor(
@@ -25,7 +29,9 @@ export class Category extends AggregateRoot {
       now,
     );
 
-    category.apply(new CategoryCreatedEvent(category.id.toString(), category.name));
+    category.apply(
+      new CategoryCreatedEvent(category.id.toString(), category.name),
+    );
     return category;
   }
 
@@ -62,5 +68,9 @@ export class Category extends AggregateRoot {
 
   getIsActive(): boolean {
     return this.isActive;
+  }
+
+  getUpdatedAt(): Date {
+    return this.updatedAt;
   }
 }
