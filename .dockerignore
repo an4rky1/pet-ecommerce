@@ -3,10 +3,8 @@ dist
 .git
 .github
 .cursor
-.claude
 .codex
 .opencode
-.gemini
 .agents
 .env
 .env.*
