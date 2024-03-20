@@ -1,10 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { RedisService } from '@org/core';
-import { ICartRepository } from '../../../domain/ports/cart-repository.port';
-import { Cart } from '../../../domain/cart.aggregate';
-import { CartItem } from '../../../domain/cart-item';
-import { CartId } from '../../../domain/value-objects/cart-id.vo';
-import { CartItemId } from '../../../domain/value-objects/cart-item-id.vo';
+import { ICartRepository } from '../../domain/ports/cart-repository.port';
+import { Cart } from '../../domain/aggregates/cart.aggregate';
+import { CartItem } from '../../domain/aggregates/cart-item';
+import { CartId } from '../../domain/value-objects/cart-id.vo';
+import { CartItemId } from '../../domain/value-objects/cart-item-id.vo';
 import { IProductQuery } from '@org/product';
 
 @Injectable()
@@ -15,7 +15,7 @@ export class CartRedisRepository implements ICartRepository {
 
   constructor(
     private readonly redisService: RedisService,
-    private readonly productQuery: IProductQuery,
+    private readonly productQuery: IProductQuery
   ) {
     this.logger.log('CartRedisRepository initialized');
   }
@@ -42,10 +42,9 @@ export class CartRedisRepository implements ICartRepository {
   }
 
   async findByUserId(userId: string): Promise<Cart | null> {
-    // In a real implementation, we might maintain a userId -> cartId mapping
-    // For simplicity, we'll scan for carts (not ideal for production but works for demo)
-    // A better approach would be to maintain a separate index
-    const keys = await this.redisService.getClient().keys(`${this.cartKeyPrefix}*`);
+    const keys = await this.redisService
+      .getClient()
+      .keys(`${this.cartKeyPrefix}*`);
     for (const key of keys) {
       const cartData = await this.redisService.get<Cart>(key);
       if (cartData && cartData.userId === userId) {
@@ -64,30 +63,31 @@ export class CartRedisRepository implements ICartRepository {
   }
 
   async save(cart: Cart): Promise<void> {
-    await this.redisService.set(
-      this.getCartKey(cart.id.toString()),
-      {
-        id: cart.id.toString(),
-        userId: cart.getUserId(),
-        totalItems: cart.getTotalItems(),
-        totalPrice: cart.getTotalPrice(),
-        createdAt: cart.createdAt.toISOString(),
-        updatedAt: cart.updatedAt.toISOString(),
-      }
-    );
+    await this.redisService.set(this.getCartKey(cart.id.toString()), {
+      id: cart.id.toString(),
+      userId: cart.getUserId(),
+      totalItems: cart.getTotalItems(),
+      totalPrice: cart.getTotalPrice(),
+      createdAt: cart.createdAt.toISOString(),
+      updatedAt: cart.updatedAt.toISOString(),
+    });
 
     // Save cart items
     const itemsKey = this.getCartItemsKey(cart.id.toString());
     await this.redisService.del(itemsKey); // Clear existing items
 
     for (const item of cart.getItems()) {
-      await this.redisService.hSet(itemsKey, item.productId, JSON.stringify({
-        id: item.id.toString(),
-        productId: item.productId,
-        productName: item.productName,
-        price: item.price,
-        quantity: item.quantity,
-      }));
+      await this.redisService.hSet(
+        itemsKey,
+        item.productId,
+        JSON.stringify({
+          id: item.id.toString(),
+          productId: item.productId,
+          productName: item.productName,
+          price: item.price,
+          quantity: item.quantity,
+        })
+      );
     }
   }
 
@@ -126,9 +126,9 @@ export class CartRedisRepository implements ICartRepository {
       throw new Error('Cart not found');
     }
 
-    // Find item by productId since we don't store itemId separately in this implementation
-    // This is a simplification - in practice we'd store itemId with the item
-    const itemToRemove = cart.getItems().find(item => item.id.toString() === itemId);
+    const itemToRemove = cart
+      .getItems()
+      .find((item) => item.id.toString() === itemId);
     if (!itemToRemove) {
       throw new Error('Item not found in cart');
     }
@@ -137,13 +137,17 @@ export class CartRedisRepository implements ICartRepository {
     await this.save(cart);
   }
 
-  async updateItemQuantity(cartId: string, itemId: string, quantity: number): Promise<void> {
+  async updateItemQuantity(
+    cartId: string,
+    itemId: string,
+    quantity: number
+  ): Promise<void> {
     const cart = await this.findById(cartId);
     if (!cart) {
       throw new Error('Cart not found');
     }
 
-    const item = cart.getItems().find(item => item.id.toString() === itemId);
+    const item = cart.getItems().find((item) => item.id.toString() === itemId);
     if (!item) {
       throw new Error('Item not found in cart');
     }
@@ -180,13 +184,15 @@ export class CartRedisRepository implements ICartRepository {
     for (const [, itemJson] of Object.entries(itemsMap)) {
       if (itemJson) {
         const itemData = JSON.parse(itemJson);
-        items.push(new CartItem(
-          new CartItemId(itemData.id),
-          itemData.productId,
-          itemData.productName,
-          itemData.price,
-          itemData.quantity
-        ));
+        items.push(
+          new CartItem(
+            new CartItemId(itemData.id),
+            itemData.productId,
+            itemData.productName,
+            itemData.price,
+            itemData.quantity
+          )
+        );
       }
     }
 

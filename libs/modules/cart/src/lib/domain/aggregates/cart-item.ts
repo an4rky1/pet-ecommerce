@@ -1,4 +1,4 @@
-import { CartItemId } from './value-objects/cart-item-id.vo';
+import { CartItemId } from '../value-objects/cart-item-id.vo';
 
 export class CartItem {
   readonly id: CartItemId;
@@ -12,7 +12,7 @@ export class CartItem {
     productId: string,
     productName: string,
     price: number,
-    quantity: number,
+    quantity: number
   ) {
     this.id = id;
     this.productId = productId;
@@ -29,3 +29,4 @@ export class CartItem {
     return this.price * this.quantity;
   }
 }
+

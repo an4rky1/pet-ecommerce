@@ -621,7 +621,14 @@ importers:
         specifier: ^5.0.6
         version: 5.0.6
 
-  libs/modules/cart: {}
+  libs/modules/cart:
+    dependencies:
+      '@org/core':
+        specifier: workspace:*
+        version: link:../../core
+      '@org/product':
+        specifier: workspace:*
+        version: link:../product
 
   libs/modules/category:
     dependencies:

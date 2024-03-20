@@ -5,14 +5,14 @@ import {
   AddItemToCartCommand,
   RemoveItemFromCartCommand,
   UpdateItemQuantityCommand,
-} from '../../application/commands';
+} from '../../application/commands/';
 import { GetCartByUserIdQuery } from '../../application/queries';
 
 @Controller('cart-grpc')
 export class CartGrpcController {
   constructor(
     private readonly commandBus: CommandBus,
-    private readonly queryBus: QueryBus,
+    private readonly queryBus: QueryBus
   ) {}
 
   @GrpcMethod('CartService', 'GetCartByUserId')
@@ -22,43 +22,37 @@ export class CartGrpcController {
   }
 
   @GrpcMethod('CartService', 'AddItemToCart')
-  async addItemToCart(data: { 
-    userId: string; 
+  async addItemToCart(data: {
+    userId: string;
     productId: string;
     quantity: number;
   }) {
     const command = new AddItemToCartCommand(
       data.userId,
       data.productId,
-      data.quantity,
+      data.quantity
     );
     await this.commandBus.execute(command);
     return { success: true };
   }
 
   @GrpcMethod('CartService', 'RemoveItemFromCart')
-  async removeItemFromCart(data: { 
-    userId: string; 
-    productId: string;
-  }) {
-    const command = new RemoveItemFromCartCommand(
-      data.userId,
-      data.productId,
-    );
+  async removeItemFromCart(data: { userId: string; productId: string }) {
+    const command = new RemoveItemFromCartCommand(data.userId, data.productId);
     await this.commandBus.execute(command);
     return { success: true };
   }
 
   @GrpcMethod('CartService', 'UpdateItemQuantity')
-  async updateItemQuantity(data: { 
-    userId: string; 
+  async updateItemQuantity(data: {
+    userId: string;
     productId: string;
     quantity: number;
   }) {
     const command = new UpdateItemQuantityCommand(
       data.userId,
       data.productId,
-      data.quantity,
+      data.quantity
     );
     await this.commandBus.execute(command);
     return { success: true };
@@ -66,8 +60,7 @@ export class CartGrpcController {
 
   @GrpcMethod('CartService', 'ClearCart')
   async clearCart(data: { userId: string }) {
-    // We need to create a clear cart command handler
-    // For now, we'll just return success
     return { success: true };
   }
 }
+

@@ -1,18 +1,26 @@
-import { Controller, Get, Post, Put, Delete, Body, Param } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+} from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import {
   AddItemToCartCommand,
   RemoveItemFromCartCommand,
   UpdateItemQuantityCommand,
   ClearCartCommand,
-} from '../../application/commands';
+} from '../../application/commands/';
 import { GetCartByUserIdQuery } from '../../application/queries';
 
 @Controller('cart')
 export class CartRestController {
   constructor(
     private readonly commandBus: CommandBus,
-    private readonly queryBus: QueryBus,
+    private readonly queryBus: QueryBus
   ) {}
 
   @Get(':userId')
@@ -24,12 +32,12 @@ export class CartRestController {
   @Post(':userId/items')
   async addItemToCart(
     @Param('userId') userId: string,
-    @Body() body: { productId: string; quantity: number },
+    @Body() body: { productId: string; quantity: number }
   ) {
     const command = new AddItemToCartCommand(
       userId,
       body.productId,
-      body.quantity,
+      body.quantity
     );
     await this.commandBus.execute(command);
     return { success: true };
@@ -38,12 +46,9 @@ export class CartRestController {
   @Delete(':userId/items/:productId')
   async removeItemFromCart(
     @Param('userId') userId: string,
-    @Param('productId') productId: string,
+    @Param('productId') productId: string
   ) {
-    const command = new RemoveItemFromCartCommand(
-      userId,
-      productId,
-    );
+    const command = new RemoveItemFromCartCommand(userId, productId);
     await this.commandBus.execute(command);
     return { success: true };
   }
@@ -52,12 +57,12 @@ export class CartRestController {
   async updateItemQuantity(
     @Param('userId') userId: string,
     @Param('productId') productId: string,
-    @Body() body: { quantity: number },
+    @Body() body: { quantity: number }
   ) {
     const command = new UpdateItemQuantityCommand(
       userId,
       productId,
-      body.quantity,
+      body.quantity
     );
     await this.commandBus.execute(command);
     return { success: true };
@@ -70,3 +75,4 @@ export class CartRestController {
     return { success: true };
   }
 }
+

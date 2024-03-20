@@ -1,32 +1,40 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne } from 'typeorm';
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+} from 'typeorm';
 import { CartEntity } from './cart.entity';
 
 @Entity('cart_items')
 export class CartItemEntity {
   @PrimaryGeneratedColumn('uuid')
-  id: string;
+  id!: string;
 
   @Column()
-  cartId: string;
+  cartId!: string;
 
   @Column()
-  productId: string;
+  productId!: string;
 
   @Column()
-  productName: string;
+  productName!: string;
 
   @Column({ type: 'decimal', precision: 10, scale: 2 })
-  price: number;
+  price!: number;
 
   @Column({ type: 'int' })
-  quantity: number;
+  quantity!: number;
 
-  @ManyToOne(() => CartEntity, cart => cart.items, { onDelete: 'CASCADE' })
-  cart: CartEntity;
+  @ManyToOne(() => CartEntity, (cart) => cart.items, { onDelete: 'CASCADE' })
+  cart!: CartEntity;
 
   @CreateDateColumn({ name: 'created_at' })
-  createdAt: Date;
+  createdAt!: Date;
 
   @UpdateDateColumn({ name: 'updated_at' })
-  updatedAt: Date;
+  updatedAt!: Date;
 }
+

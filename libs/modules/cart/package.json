@@ -12,5 +12,8 @@
     },
     "./package.json": "./package.json"
   },
-  "dependencies": {}
+  "dependencies": {
+    "@org/product": "workspace:*",
+    "@org/core": "workspace:*"
+  }
 }
