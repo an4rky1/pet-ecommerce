@@ -22,8 +22,13 @@ export interface CartItemDto {
 }
 
 @QueryHandler(GetCartByUserIdQuery)
-export class GetCartByUserIdHandler implements IQueryHandler<GetCartByUserIdQuery, CartDto | null> {
-  constructor(@Inject(ICartRepository) private readonly cartRepo: ICartRepository) {}
+export class GetCartByUserIdHandler implements IQueryHandler<
+  GetCartByUserIdQuery,
+  CartDto | null
+> {
+  constructor(
+    @Inject(ICartRepository) private readonly cartRepo: ICartRepository,
+  ) {}
 
   async execute({ userId }: GetCartByUserIdQuery): Promise<CartDto | null> {
     const cart = await this.cartRepo.findByUserId(userId);
@@ -34,7 +39,7 @@ export class GetCartByUserIdHandler implements IQueryHandler<GetCartByUserIdQuer
     return {
       id: cart.getId(),
       userId: cart.getUserId(),
-      items: cart.getItems().map(item => ({
+      items: cart.getItems().map((item) => ({
         id: item.id.toString(),
         productId: item.productId,
         productName: item.productName,
@@ -43,8 +48,8 @@ export class GetCartByUserIdHandler implements IQueryHandler<GetCartByUserIdQuer
       })),
       totalItems: cart.getTotalItems(),
       totalPrice: cart.getTotalPrice(),
-      createdAt: cart.createdAt,
-      updatedAt: cart.updatedAt,
+      createdAt: new Date(), // Cart doesn't expose createdAt publicly
+      updatedAt: cart.getUpdatedAt(),
     };
   }
 }

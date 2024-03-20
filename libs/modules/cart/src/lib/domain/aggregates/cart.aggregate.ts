@@ -16,7 +16,7 @@ export class Cart extends AggregateRoot {
     private totalItems: number,
     private totalPrice: number,
     readonly createdAt: Date,
-    private updatedAt: Date
+    private updatedAt: Date,
   ) {
     super();
   }
@@ -33,13 +33,13 @@ export class Cart extends AggregateRoot {
     this.updateTotals();
     this.updatedAt = new Date();
     this.apply(
-      new CartItemAddedEvent(this.id.toString(), item.productId, item.quantity)
+      new CartItemAddedEvent(this.id.toString(), item.productId, item.quantity),
     );
   }
 
   removeItem(productId: string): void {
     const itemIndex = this.items.findIndex(
-      (item) => item.productId === productId
+      (item) => item.productId === productId,
     );
     if (itemIndex !== -1) {
       const removedItem = this.items.splice(itemIndex, 1)[0];
@@ -49,8 +49,8 @@ export class Cart extends AggregateRoot {
         new CartItemRemovedEvent(
           this.id.toString(),
           productId,
-          removedItem.quantity
-        )
+          removedItem.quantity,
+        ),
       );
     }
   }
@@ -62,7 +62,7 @@ export class Cart extends AggregateRoot {
       this.updateTotals();
       this.updatedAt = new Date();
       this.apply(
-        new CartItemUpdatedEvent(this.id.toString(), productId, quantity)
+        new CartItemUpdatedEvent(this.id.toString(), productId, quantity),
       );
     }
   }
@@ -78,7 +78,7 @@ export class Cart extends AggregateRoot {
     this.totalItems = this.items.reduce((sum, item) => sum + item.quantity, 0);
     this.totalPrice = this.items.reduce(
       (sum, item) => sum + item.getTotalPrice(),
-      0
+      0,
     );
   }
 
@@ -101,5 +101,8 @@ export class Cart extends AggregateRoot {
   getTotalPrice(): number {
     return this.totalPrice;
   }
-}
 
+  getUpdatedAt(): Date {
+    return this.updatedAt;
+  }
+}

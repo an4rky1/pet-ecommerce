@@ -623,6 +623,9 @@ importers:
 
   libs/modules/cart:
     dependencies:
+      '@org/contracts':
+        specifier: workspace:*
+        version: link:../../contracts
       '@org/core':
         specifier: workspace:*
         version: link:../../core

@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 import { ICartRepository } from '../../../domain/ports/cart-repository.port';
 import { Cart } from '../../../domain/aggregates/cart.aggregate';
 import { CartItem } from '../../../domain/aggregates/cart-item';
-import { CartEntity, CartItemEntity } from '../entities/';
+import { CartEntity } from '../entities/';
 import { CartMapper } from '../mappers/cart.mapper';
 
 @Injectable()
@@ -12,9 +12,7 @@ export class TypeOrmCartRepository implements ICartRepository {
   constructor(
     @InjectRepository(CartEntity)
     private readonly cartRepo: Repository<CartEntity>,
-    @InjectRepository(CartItemEntity)
-    private readonly cartItemRepo: Repository<CartItemEntity>,
-    private readonly mapper: CartMapper
+    private readonly mapper: CartMapper,
   ) {}
 
   async findById(id: string): Promise<Cart | null> {
@@ -80,7 +78,7 @@ export class TypeOrmCartRepository implements ICartRepository {
   async updateItemQuantity(
     cartId: string,
     itemId: string,
-    quantity: number
+    quantity: number,
   ): Promise<void> {
     const cart = await this.findById(cartId);
     if (!cart) {
@@ -106,4 +104,3 @@ export class TypeOrmCartRepository implements ICartRepository {
     await this.save(cart);
   }
 }
-

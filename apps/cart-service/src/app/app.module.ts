@@ -24,6 +24,12 @@ import { PORT, ENV, GRPC, getDatabaseUrl, getRedisConfig } from '@org/shared';
       protoPath: GRPC.CART_PROTO,
       url: `0.0.0.0:${PORT.GRPC_CART}`,
     }),
+    GrpcModule.forClient({
+      name: 'PRODUCT_SERVICE',
+      package: GRPC.PRODUCT_PACKAGE,
+      protoPath: GRPC.PRODUCT_PROTO,
+      url: GRPC.PRODUCT_URL,
+    }),
     RedisModule.forRoot(getRedisConfig('cart:')),
     HealthModule.forRoot({
       enableDisk: true,

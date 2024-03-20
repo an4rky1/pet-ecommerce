@@ -2,9 +2,10 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Inject, Logger } from '@nestjs/common';
 import { AddItemToCartCommand } from '../commands/add-item-to-cart.command';
 import { ICartRepository } from '../../domain/ports/cart-repository.port';
-import { IProductQuery } from '@org/product';
-import { CartItem } from '../../domain/cart-item';
+import { ProductGrpcClient } from '../../infrastructure/clients/product-grpc.client';
+import { CartItem } from '../../domain/aggregates/cart-item';
 import { CartItemId } from '../../domain/value-objects/cart-item-id.vo';
+import { Cart } from '../../domain/aggregates/cart.aggregate';
 
 @CommandHandler(AddItemToCartCommand)
 export class AddItemToCartHandler implements ICommandHandler<AddItemToCartCommand> {
@@ -12,7 +13,7 @@ export class AddItemToCartHandler implements ICommandHandler<AddItemToCartComman
 
   constructor(
     @Inject(ICartRepository) private readonly cartRepo: ICartRepository,
-    @Inject(IProductQuery) private readonly productQuery: IProductQuery,
+    @Inject(ProductGrpcClient) private readonly productGrpc: ProductGrpcClient,
   ) {
     this.logger.log('AddItemToCartHandler initialized');
   }
@@ -22,13 +23,13 @@ export class AddItemToCartHandler implements ICommandHandler<AddItemToCartComman
       throw new Error('Quantity must be greater than 0');
     }
 
-    // First, validate product exists and get its details
-    const product = await this.productQuery.findById(productId);
+    // First, validate product exists and get its details via gRPC
+    const product = await this.productGrpc.getProductById(productId);
     if (!product) {
       throw new Error(`Product with ID ${productId} not found`);
     }
 
-    if (product.getStock() < quantity) {
+    if (product.stock < quantity) {
       throw new Error(`Insufficient stock for product ${productId}`);
     }
 
@@ -38,20 +39,26 @@ export class AddItemToCartHandler implements ICommandHandler<AddItemToCartComman
     }
 
     // Check if item already exists in cart
-    const existingItem = cart.getItems().find(item => item.productId === productId);
-    
+    const existingItem = cart
+      .getItems()
+      .find((item) => item.productId === productId);
+
     if (existingItem) {
       // Update quantity if item exists
       const newQuantity = existingItem.quantity + quantity;
-      await this.cartRepo.updateItemQuantity(cart.getId(), existingItem.id.toString(), newQuantity);
+      await this.cartRepo.updateItemQuantity(
+        cart.getId(),
+        existingItem.id.toString(),
+        newQuantity,
+      );
     } else {
       // Add new item with product details snapshot
       const cartItem = new CartItem(
         new CartItemId(),
-        product.getId(),
-        product.getName(),
-        product.getPrice(),
-        quantity
+        product.id,
+        product.name,
+        product.price,
+        quantity,
       );
       await this.cartRepo.addItem(cartItem);
     }
@@ -59,8 +66,8 @@ export class AddItemToCartHandler implements ICommandHandler<AddItemToCartComman
     return { success: true };
   }
 
-  private async createCartIfNotExists(userId: string): Promise<import('../../domain/cart.aggregate').Cart> {
-    const cart = import('../../domain/cart.aggregate').Cart.create(userId);
+  private async createCartIfNotExists(userId: string): Promise<Cart> {
+    const cart = Cart.create(userId);
     await this.cartRepo.save(cart);
     return cart;
   }
