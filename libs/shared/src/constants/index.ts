@@ -1,3 +1,5 @@
+export * from './kafka.js';
+
 export const SERVICE_NAMES = {
   API_GATEWAY: 'api-gateway',
   AUTH_SERVICE: 'auth-service',
@@ -5,6 +7,7 @@ export const SERVICE_NAMES = {
   PRODUCT_SERVICE: 'product-service',
   CATEGORY_SERVICE: 'category-service',
   CART_SERVICE: 'cart-service',
+  NOTIFICATION_SERVICE: 'notification-service',
 } as const;
 
 export const DEFAULT_PORTS = {
@@ -14,11 +17,13 @@ export const DEFAULT_PORTS = {
   PRODUCT: 3003,
   CATEGORY: 3004,
   CART: 3006,
+  NOTIFICATION: 3005,
   GRPC_AUTH: 50051,
   GRPC_USER: 50052,
   GRPC_PRODUCT: 50053,
   GRPC_CATEGORY: 50054,
   GRPC_CART: 50056,
+  GRPC_NOTIFICATION: 50055,
 } as const;
 
 export const REDIS_KEYS = {
@@ -26,3 +31,7 @@ export const REDIS_KEYS = {
   RATE_LIMIT: (key: string) => `rate-limit:${key}`,
   CACHE: (key: string) => `cache:${key}`,
 } as const;
+
+export const DEFAULT_TIMEOUT = 30000;
+export const DEFAULT_RETRY_ATTEMPTS = 3;
+export const DEFAULT_RETRY_DELAY = 1000;

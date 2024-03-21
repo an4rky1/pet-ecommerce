@@ -1,4 +1,13 @@
-export type ServiceName = 'api-gateway' | 'auth-service' | 'user-service';
+export type ServiceName =
+  | 'api-gateway'
+  | 'auth-service'
+  | 'user-service'
+  | 'product-service'
+  | 'category-service'
+  | 'cart-service'
+  | 'notification-service'
+  | 'payment-service'
+  | 'order-service';
 
 export type Environment = 'development' | 'staging' | 'production';
 
