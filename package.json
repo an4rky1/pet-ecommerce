@@ -13,7 +13,10 @@
     "test": "nx run-many -t test",
     "lint": "nx run-many -t lint",
     "migrate": "nx migrate",
-    "seed": "nx seed"
+    "seed": "nx seed",
+    "generate": "pnpm --filter @org/contracts generate",
+    "generate:proto": "pnpm --filter @org/contracts generate:proto",
+    "generate:graphql": "pnpm --filter @org/contracts generate:graphql"
   },
   "private": true,
   "devDependencies": {

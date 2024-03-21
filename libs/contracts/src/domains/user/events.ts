@@ -6,7 +6,8 @@ export const USER_EVENT_TYPES = {
   SETTINGS_UPDATED: 'user.settings_updated',
 } as const;
 
-export type UserEventType = (typeof USER_EVENT_TYPES)[keyof typeof USER_EVENT_TYPES];
+export type UserEventType =
+  (typeof USER_EVENT_TYPES)[keyof typeof USER_EVENT_TYPES];
 
 export interface UserCreatedDomainEvent {
   type: typeof USER_EVENT_TYPES.USER_CREATED;

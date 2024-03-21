@@ -11,7 +11,24 @@
       "import": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./grpc": {
+      "types": "./src/generated/grpc/index.ts",
+      "import": "./src/generated/grpc/index.ts"
+    },
+    "./graphql": {
+      "types": "./src/generated/graphql/index.ts",
+      "import": "./src/generated/graphql/index.ts"
+    },
     "./package.json": "./package.json"
   },
-  "dependencies": {}
+  "scripts": {
+    "generate": "bash ../../tools/scripts/generate-all.sh",
+    "generate:proto": "bash ../../tools/scripts/generate-proto.sh",
+    "generate:graphql": "bash ../../tools/scripts/generate-graphql.sh"
+  },
+  "devDependencies": {
+    "@graphql-codegen/cli": "^6.3.1",
+    "@graphql-codegen/typescript": "^5.0.10",
+    "@graphql-codegen/typescript-resolvers": "^5.1.8"
+  }
 }

@@ -7,7 +7,8 @@ export const AUTH_EVENT_TYPES = {
   LOGIN_FAILED: 'login.failed',
 } as const;
 
-export type AuthEventType = (typeof AUTH_EVENT_TYPES)[keyof typeof AUTH_EVENT_TYPES];
+export type AuthEventType =
+  (typeof AUTH_EVENT_TYPES)[keyof typeof AUTH_EVENT_TYPES];
 
 export interface UserLoggedInEvent {
   type: typeof AUTH_EVENT_TYPES.USER_LOGGED_IN;
