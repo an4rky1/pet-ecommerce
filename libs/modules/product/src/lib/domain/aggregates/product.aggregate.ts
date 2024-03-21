@@ -1,6 +1,11 @@
 import { AggregateRoot } from '@nestjs/cqrs';
 import { ProductId } from '../value-objects/product-id.vo';
-import { ProductCreatedEvent, ProductUpdatedEvent, ProductDeactivatedEvent, ProductStockUpdatedEvent } from '../events';
+import {
+  ProductCreatedEvent,
+  ProductUpdatedEvent,
+  ProductDeactivatedEvent,
+  ProductStockUpdatedEvent,
+} from '../events';
 
 export class Product extends AggregateRoot {
   private constructor(
@@ -37,7 +42,9 @@ export class Product extends AggregateRoot {
       now,
     );
 
-    product.apply(new ProductCreatedEvent(product.id.toString(), product.name, product.sku));
+    product.apply(
+      new ProductCreatedEvent(product.id.toString(), product.name, product.sku),
+    );
     return product;
   }
 
@@ -52,7 +59,9 @@ export class Product extends AggregateRoot {
     this.price = price;
     this.sku = sku;
     this.updatedAt = new Date();
-    this.apply(new ProductUpdatedEvent(this.id.toString(), this.name, this.sku));
+    this.apply(
+      new ProductUpdatedEvent(this.id.toString(), this.name, this.sku),
+    );
   }
 
   updateStock(quantity: number): void {
@@ -70,7 +79,9 @@ export class Product extends AggregateRoot {
   activate(): void {
     this.isActive = true;
     this.updatedAt = new Date();
-    this.apply(new ProductUpdatedEvent(this.id.toString(), this.name, this.sku));
+    this.apply(
+      new ProductUpdatedEvent(this.id.toString(), this.name, this.sku),
+    );
   }
 
   getId(): string {
@@ -99,5 +110,9 @@ export class Product extends AggregateRoot {
 
   getIsActive(): boolean {
     return this.isActive;
+  }
+
+  getUpdatedAt(): Date {
+    return this.updatedAt;
   }
 }

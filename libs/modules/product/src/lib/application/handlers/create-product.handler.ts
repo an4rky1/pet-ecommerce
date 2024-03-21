@@ -1,17 +1,23 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Inject } from '@nestjs/common';
 import { CreateProductCommand } from '../commands/create-product.command';
-import { IProductRepository, IDomainEventPublisher } from '../../domain/ports';
-import { Product } from '../../domain/aggregates';
+import { IProductRepository } from '../../domain/ports/product-repository.port';
+import { Product } from '../../domain/aggregates/product.aggregate';
 
 @CommandHandler(CreateProductCommand)
 export class CreateProductHandler implements ICommandHandler<CreateProductCommand> {
   constructor(
-    @Inject(IProductRepository) private readonly productRepo: IProductRepository,
-    @Inject(IDomainEventPublisher) private readonly eventPublisher: IDomainEventPublisher,
+    @Inject(IProductRepository)
+    private readonly productRepo: IProductRepository,
   ) {}
 
-  async execute({ name, description, price, sku, stock }: CreateProductCommand) {
+  async execute({
+    name,
+    description,
+    price,
+    sku,
+    stock,
+  }: CreateProductCommand) {
     const existing = await this.productRepo.findBySku(sku);
     if (existing) {
       return { productId: existing.getId() };
@@ -19,10 +25,6 @@ export class CreateProductHandler implements ICommandHandler<CreateProductComman
 
     const product = Product.create(name, description, price, sku, stock);
     await this.productRepo.save(product);
-
-    const events = product.getUncommittedEvents();
-    await this.eventPublisher.publishMany(events as any);
-    product.uncommit();
 
     return { productId: product.getId() };
   }

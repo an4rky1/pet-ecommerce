@@ -1,10 +1,8 @@
 import { Controller, Get, Post, Put, Param, Body } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import {
-  CreateProductCommand,
-  UpdateProductCommand,
-} from '../../application/commands';
-import { GetProductByIdQuery } from '../../application/queries';
+import { CreateProductCommand } from '../../application/commands/create-product.command';
+import { UpdateProductCommand } from '../../application/commands/update-product.command';
+import { GetProductByIdQuery } from '../../application/queries/get-product-by-id.query';
 
 @Controller('products')
 export class ProductRestController {
@@ -20,13 +18,16 @@ export class ProductRestController {
   }
 
   @Post()
-  async createProduct(@Body() body: { 
-    name: string; 
-    description: string; 
-    price: number; 
-    sku: string;
-    stock?: number;
-  }) {
+  async createProduct(
+    @Body()
+    body: {
+      name: string;
+      description: string;
+      price: number;
+      sku: string;
+      stock?: number;
+    },
+  ) {
     const command = new CreateProductCommand(
       body.name,
       body.description,
@@ -41,10 +42,11 @@ export class ProductRestController {
   @Put(':id')
   async updateProduct(
     @Param('id') id: string,
-    @Body() body: { 
-      name: string; 
-      description: string; 
-      price: number; 
+    @Body()
+    body: {
+      name: string;
+      description: string;
+      price: number;
       sku: string;
     },
   ) {

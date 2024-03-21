@@ -5,7 +5,7 @@ import {
   ProductUpdatedEvent,
   ProductDeactivatedEvent,
   ProductStockUpdatedEvent,
-} from '../../domain/events/';
+} from '../../domain/events/product.events';
 
 @Injectable()
 export class ProductEventConsumer
@@ -15,8 +15,13 @@ export class ProductEventConsumer
     IEventHandler<ProductDeactivatedEvent>,
     IEventHandler<ProductStockUpdatedEvent>
 {
-  async handle(event: ProductStockUpdatedEvent) {
-    console.log('Product stock updated:', event);
+  async handle(
+    event:
+      | ProductCreatedEvent
+      | ProductUpdatedEvent
+      | ProductDeactivatedEvent
+      | ProductStockUpdatedEvent,
+  ) {
+    console.log('Product event:', event);
   }
 }
-

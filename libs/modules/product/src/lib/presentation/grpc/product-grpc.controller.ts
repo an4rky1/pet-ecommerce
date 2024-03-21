@@ -1,11 +1,9 @@
 import { Controller } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
-import {
-  CreateProductCommand,
-  UpdateProductCommand,
-} from '../../application/commands';
-import { GetProductByIdQuery } from '../../application/queries';
+import { CreateProductCommand } from '../../application/commands/create-product.command';
+import { UpdateProductCommand } from '../../application/commands/update-product.command';
+import { GetProductByIdQuery } from '../../application/queries/get-product-by-id.query';
 
 @Controller('product-grpc')
 export class ProductGrpcController {
@@ -27,10 +25,10 @@ export class ProductGrpcController {
   }
 
   @GrpcMethod('ProductService', 'CreateProduct')
-  async createProduct(data: { 
-    name: string; 
-    description: string; 
-    price: number; 
+  async createProduct(data: {
+    name: string;
+    description: string;
+    price: number;
     sku: string;
     stock?: number;
   }) {
@@ -46,11 +44,11 @@ export class ProductGrpcController {
   }
 
   @GrpcMethod('ProductService', 'UpdateProduct')
-  async updateProduct(data: { 
-    id: string; 
-    name?: string; 
-    description?: string; 
-    price?: number; 
+  async updateProduct(data: {
+    id: string;
+    name?: string;
+    description?: string;
+    price?: number;
     sku?: string;
     stock?: number;
   }) {
@@ -68,7 +66,7 @@ export class ProductGrpcController {
   }
 
   @GrpcMethod('ProductService', 'DeleteProduct')
-  async deleteProduct(data: { id: string }) {
+  async deleteProduct(_data: { id: string }) {
     // We don't have a delete command handler yet, but we can add it later
     // For now, we'll just return success
     return { success: true };

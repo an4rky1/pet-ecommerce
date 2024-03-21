@@ -1,16 +1,16 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { ICommandHandler, IEventPublisher } from '@org/core';
+import { ICommandHandler } from '@nestjs/cqrs';
 import { DeleteProductCommand } from '../commands/delete-product.command';
-import { IProductRepository } from '../../domain/ports';
-import { PRODUCT_EVENT_TYPES, ProductDeletedDomainEvent } from '@org/contracts';
+import { IProductRepository } from '../../domain/ports/product-repository.port';
 
 @Injectable()
-export class DeleteProductCommandHandler
-  implements ICommandHandler<DeleteProductCommand, void>
-{
+export class DeleteProductCommandHandler implements ICommandHandler<
+  DeleteProductCommand,
+  void
+> {
   constructor(
-    @Inject(IProductRepository) private readonly productRepo: IProductRepository,
-    @Inject(IEventPublisher) private readonly eventPublisher: IEventPublisher
+    @Inject(IProductRepository)
+    private readonly productRepo: IProductRepository,
   ) {}
 
   async execute(command: DeleteProductCommand): Promise<void> {
@@ -20,13 +20,5 @@ export class DeleteProductCommandHandler
     }
 
     await this.productRepo.delete(command.productId);
-
-    const event: ProductDeletedDomainEvent = {
-      type: PRODUCT_EVENT_TYPES.PRODUCT_DELETED,
-      aggregateId: command.productId,
-      productId: command.productId,
-      occurredAt: new Date().toISOString(),
-    };
-    await this.eventPublisher.publish(event);
   }
 }
