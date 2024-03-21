@@ -17,7 +17,7 @@ export class Product extends AggregateRoot {
     private stock: number,
     private isActive: boolean,
     readonly createdAt: Date,
-    private updatedAt: Date,
+    private updatedAt: Date
   ) {
     super();
   }
@@ -27,7 +27,7 @@ export class Product extends AggregateRoot {
     description: string,
     price: number,
     sku: string,
-    stock: number = 0,
+    stock: number
   ): Product {
     const now = new Date();
     const product = new Product(
@@ -39,11 +39,11 @@ export class Product extends AggregateRoot {
       stock,
       true,
       now,
-      now,
+      now
     );
 
     product.apply(
-      new ProductCreatedEvent(product.id.toString(), product.name, product.sku),
+      new ProductCreatedEvent(product.id.toString(), product.name, product.sku)
     );
     return product;
   }
@@ -52,7 +52,7 @@ export class Product extends AggregateRoot {
     name: string,
     description: string,
     price: number,
-    sku: string,
+    sku: string
   ): void {
     this.name = name;
     this.description = description;
@@ -60,7 +60,7 @@ export class Product extends AggregateRoot {
     this.sku = sku;
     this.updatedAt = new Date();
     this.apply(
-      new ProductUpdatedEvent(this.id.toString(), this.name, this.sku),
+      new ProductUpdatedEvent(this.id.toString(), this.name, this.sku)
     );
   }
 
@@ -80,7 +80,7 @@ export class Product extends AggregateRoot {
     this.isActive = true;
     this.updatedAt = new Date();
     this.apply(
-      new ProductUpdatedEvent(this.id.toString(), this.name, this.sku),
+      new ProductUpdatedEvent(this.id.toString(), this.name, this.sku)
     );
   }
 

@@ -5,5 +5,6 @@ export class CreateProductCommand {
     readonly price: number,
     readonly sku: string,
     readonly stock: number,
+    readonly categoryId?: string,
   ) {}
 }

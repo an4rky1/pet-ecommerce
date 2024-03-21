@@ -13,6 +13,7 @@ import { SERVICE, getKafkaConfig } from '@org/shared';
 import { ProductEntity } from './infrastructure/persistence/entities/product.entity';
 import { TypeOrmProductRepository } from './infrastructure/persistence/repositories/product.repository.impl';
 import { ProductMapper } from './infrastructure/persistence/mappers/product.mapper';
+import { CategoryGrpcClient } from './infrastructure/clients/category-grpc.client';
 
 import {
   CreateProductHandler,
@@ -53,6 +54,7 @@ const QueryHandlers = [GetProductByIdHandler];
     },
     TypeOrmProductRepository,
     ProductMapper,
+    CategoryGrpcClient,
   ],
   controllers: [ProductGrpcController],
   exports: [IProductRepository, CqrsModule],

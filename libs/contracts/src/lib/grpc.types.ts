@@ -125,6 +125,44 @@ export interface GrpcDeleteProductResponse {
 
 import { Observable } from 'rxjs';
 
+export interface GrpcCategoryService {
+  GetCategoryById(data: { id: string }): Observable<GrpcCategoryResponse>;
+  ListCategories(data: {
+    page: number;
+    limit: number;
+  }): Observable<GrpcListCategoriesResponse>;
+  CreateCategory(data: {
+    name: string;
+    description?: string;
+  }): Observable<GrpcCategoryResponse>;
+  UpdateCategory(data: {
+    id: string;
+    name?: string;
+    description?: string;
+  }): Observable<GrpcCategoryResponse>;
+  DeleteCategory(data: { id: string }): Observable<GrpcDeleteCategoryResponse>;
+}
+
+export interface GrpcCategoryResponse {
+  id: string;
+  name: string;
+  description: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GrpcListCategoriesResponse {
+  categories: GrpcCategoryResponse[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface GrpcDeleteCategoryResponse {
+  success: boolean;
+}
+
 export interface GrpcProductService {
   GetProductById(data: { id: string }): Observable<GrpcProductResponse>;
   ListProducts(data: {
