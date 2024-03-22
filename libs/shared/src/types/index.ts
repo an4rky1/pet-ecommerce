@@ -33,3 +33,30 @@ export interface RedisConfig {
   url: string;
   ttl: number;
 }
+
+// Pagination types
+export interface PaginationParams {
+  page?: number;
+  limit?: number;
+  offset?: number;
+}
+
+export interface SortParams {
+  field: string;
+  order: 'ASC' | 'DESC';
+}
+
+export interface PaginationQuery extends PaginationParams {
+  sort?: string;
+  order?: 'ASC' | 'DESC';
+}
+
+export interface PaginatedResult<T> {
+  data: T[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+}

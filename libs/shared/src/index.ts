@@ -1,12 +1,12 @@
 // Shared library - common types, constants, utilities and configs
 
-// Types
+// Types (including PaginationParams, PaginatedResult, etc.)
 export type * from './types/index.js';
 
-// Constants
+// Constants (including DEFAULT_PAGE, DEFAULT_LIMIT, etc.)
 export * from './constants/index.js';
 
-// Utilities
+// Utilities (including getPaginationParams, createPaginatedResult)
 export * from './utils/index.js';
 
 // Configuration
