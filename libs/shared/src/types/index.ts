@@ -76,3 +76,61 @@ export function success<T>(data: T): Result<T, never> {
 export function failure<E = string>(error: E, code?: string): Result<never, E> {
   return { success: false, error, code };
 }
+
+// AppError class for throwing errors
+import { ERROR_CODES } from '../constants/errors.js';
+
+export class AppError extends Error {
+  constructor(
+    public message: string,
+    public code: string = ERROR_CODES.UNKNOWN,
+    public statusCode: number = 500,
+  ) {
+    super(message);
+    this.name = 'AppError';
+  }
+
+  static badRequest(message: string, code?: string): AppError {
+    return new AppError(message, code || ERROR_CODES.VALIDATION_ERROR, 400);
+  }
+
+  static unauthorized(message?: string, code?: string): AppError {
+    return new AppError(
+      message || 'Unauthorized',
+      code || ERROR_CODES.UNAUTHORIZED,
+      401,
+    );
+  }
+
+  static forbidden(message?: string, code?: string): AppError {
+    return new AppError(
+      message || 'Forbidden',
+      code || ERROR_CODES.FORBIDDEN,
+      403,
+    );
+  }
+
+  static notFound(message?: string, code?: string): AppError {
+    return new AppError(
+      message || 'Not found',
+      code || ERROR_CODES.NOT_FOUND,
+      404,
+    );
+  }
+
+  static conflict(message?: string, code?: string): AppError {
+    return new AppError(
+      message || 'Conflict',
+      code || ERROR_CODES.CONFLICT,
+      409,
+    );
+  }
+
+  static internal(message?: string, code?: string): AppError {
+    return new AppError(
+      message || 'Internal server error',
+      code || ERROR_CODES.INTERNAL_SERVER_ERROR,
+      500,
+    );
+  }
+}

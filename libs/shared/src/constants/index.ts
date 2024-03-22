@@ -1,4 +1,5 @@
 export * from './kafka.js';
+export * from './errors.js';
 
 export const SERVICE_NAMES = {
   API_GATEWAY: 'api-gateway',
