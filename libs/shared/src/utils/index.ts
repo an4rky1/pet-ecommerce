@@ -4,7 +4,7 @@ import {
   MAX_LIMIT,
   type PaginatedResult,
 } from '../constants/index.js';
-import type { PaginationParams } from '../types/index.js';
+import type { PaginationParams, Result, AsyncResult } from '../types/index.js';
 
 export function generateId(prefix = ''): string {
   const timestamp = Date.now().toString(36);
@@ -25,6 +25,15 @@ export async function retry<T>(
     if (maxAttempts <= 1) throw err;
     return sleep(delayMs).then(() => retry(fn, maxAttempts - 1, delayMs));
   });
+}
+
+// Result helpers
+export function success<T>(data: T): Result<T, never> {
+  return { success: true, data };
+}
+
+export function failure<E = string>(error: E, code?: string): Result<never, E> {
+  return { success: false, error, code };
 }
 
 // Pagination helpers
