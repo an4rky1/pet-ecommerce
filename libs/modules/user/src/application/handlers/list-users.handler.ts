@@ -10,13 +10,23 @@ export interface UserListItem {
   isActive: boolean;
 }
 
- 
+export interface ListUsersResult {
+  users: UserListItem[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrev: boolean;
+  };
+}
+
 @QueryHandler(ListUsersQuery)
 export class ListUsersHandler implements IQueryHandler<
   ListUsersQuery,
-  { users: UserListItem[]; total: number; page: number; limit: number }
+  ListUsersResult
 > {
-   
   constructor(@Inject(IUserRepository) _userRepo: IUserRepository) {
     /* empty */
   }
@@ -24,9 +34,14 @@ export class ListUsersHandler implements IQueryHandler<
   async execute({ page, limit }: ListUsersQuery) {
     return {
       users: [],
-      total: 0,
-      page,
-      limit,
+      meta: {
+        total: 0,
+        page,
+        limit,
+        totalPages: 0,
+        hasNext: false,
+        hasPrev: false,
+      },
     };
   }
 }

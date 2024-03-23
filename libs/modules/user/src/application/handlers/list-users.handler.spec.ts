@@ -41,7 +41,7 @@ describe('ListUsersHandler', () => {
     const query = new ListUsersQuery(3, 10);
     const result = await handler.execute(query);
 
-    expect(result.page).toBe(3);
-    expect(result.limit).toBe(10);
+    expect(result.meta.page).toBe(3);
+    expect(result.meta.limit).toBe(10);
   });
 });

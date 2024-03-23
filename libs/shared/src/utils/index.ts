@@ -1,7 +1,5 @@
 import {
-  DEFAULT_PAGE,
-  DEFAULT_LIMIT,
-  MAX_LIMIT,
+  PAGINATION_DEFAULTS,
   type PaginatedResult,
 } from '../constants/index.js';
 import type { PaginationParams, Result, AsyncResult } from '../types/index.js';
@@ -38,8 +36,11 @@ export function failure<E = string>(error: E, code?: string): Result<never, E> {
 
 // Pagination helpers
 export function getPaginationParams(page?: number, limit?: number) {
-  const validPage = Math.max(1, page || DEFAULT_PAGE);
-  const validLimit = Math.min(Math.max(1, limit || DEFAULT_LIMIT), MAX_LIMIT);
+  const validPage = Math.max(1, page || PAGINATION_DEFAULTS.PAGE);
+  const validLimit = Math.min(
+    Math.max(1, limit || PAGINATION_DEFAULTS.LIMIT),
+    PAGINATION_DEFAULTS.MAX_LIMIT,
+  );
   const offset = (validPage - 1) * validLimit;
   return { page: validPage, limit: validLimit, offset };
 }
@@ -53,11 +54,13 @@ export function createPaginatedResult<T>(
   const totalPages = Math.ceil(total / limit);
   return {
     data,
-    total,
-    page,
-    limit,
-    totalPages,
-    hasNext: page < totalPages,
-    hasPrev: page > 1,
+    meta: {
+      total,
+      page,
+      limit,
+      totalPages,
+      hasNext: page < totalPages,
+      hasPrev: page > 1,
+    },
   };
 }

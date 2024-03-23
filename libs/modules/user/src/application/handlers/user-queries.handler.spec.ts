@@ -129,8 +129,22 @@ describe('ListUsersQueryHandler', () => {
 
   it('should return paginated users list', async () => {
     const users = [
-      { id: 'user-1', email: 'user1@example.com', name: 'User 1', avatar: null, createdAt: new Date(), updatedAt: new Date() },
-      { id: 'user-2', email: 'user2@example.com', name: 'User 2', avatar: null, createdAt: new Date(), updatedAt: new Date() },
+      {
+        id: 'user-1',
+        email: 'user1@example.com',
+        name: 'User 1',
+        avatar: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: 'user-2',
+        email: 'user2@example.com',
+        name: 'User 2',
+        avatar: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
     ];
 
     jest.spyOn(userRepo, 'list').mockResolvedValue({ users, total: 2 });
@@ -139,9 +153,9 @@ describe('ListUsersQueryHandler', () => {
     const result: ListUsersResult = await handler.execute(query);
 
     expect(result.users).toEqual(users);
-    expect(result.total).toBe(2);
-    expect(result.page).toBe(1);
-    expect(result.limit).toBe(20);
+    expect(result.meta.total).toBe(2);
+    expect(result.meta.page).toBe(1);
+    expect(result.meta.limit).toBe(20);
   });
 
   it('should return empty list when no users', async () => {
@@ -151,6 +165,6 @@ describe('ListUsersQueryHandler', () => {
     const result: ListUsersResult = await handler.execute(query);
 
     expect(result.users).toEqual([]);
-    expect(result.total).toBe(0);
+    expect(result.meta.total).toBe(0);
   });
 });

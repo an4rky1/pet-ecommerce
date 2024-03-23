@@ -21,7 +21,17 @@ export class ProductGrpcController {
   @GrpcMethod('ProductService', 'ListProducts')
   async listProducts(data: { page: number; limit: number }) {
     // For now, we'll return an empty list since we don't have a list query handler yet
-    return { products: [], total: 0, page: data.page, limit: data.limit };
+    return {
+      products: [],
+      meta: {
+        total: 0,
+        page: data.page,
+        limit: data.limit,
+        totalPages: 0,
+        hasNext: false,
+        hasPrev: false,
+      },
+    };
   }
 
   @GrpcMethod('ProductService', 'CreateProduct')

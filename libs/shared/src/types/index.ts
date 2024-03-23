@@ -1,3 +1,4 @@
+import { ERROR_CODES } from '../constants/errors.js';
 export type ServiceName =
   | 'api-gateway'
   | 'auth-service'
@@ -53,22 +54,22 @@ export interface PaginationQuery extends PaginationParams {
 
 export interface PaginatedResult<T> {
   data: T[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-  hasNext: boolean;
-  hasPrev: boolean;
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrev: boolean;
+  };
 }
 
-// Result/Either pattern for service responses
 export type Result<T, E = string> =
   | { success: true; data: T }
   | { success: false; error: E; code?: string };
 
 export type AsyncResult<T, E = string> = Promise<Result<T, E>>;
 
-// Helper functions
 export function success<T>(data: T): Result<T, never> {
   return { success: true, data };
 }
@@ -76,9 +77,6 @@ export function success<T>(data: T): Result<T, never> {
 export function failure<E = string>(error: E, code?: string): Result<never, E> {
   return { success: false, error, code };
 }
-
-// AppError class for throwing errors
-import { ERROR_CODES } from '../constants/errors.js';
 
 export class AppError extends Error {
   constructor(

@@ -37,8 +37,9 @@ export const DEFAULT_TIMEOUT = 30000;
 export const DEFAULT_RETRY_ATTEMPTS = 3;
 export const DEFAULT_RETRY_DELAY = 1000;
 
-// Pagination defaults
-export const DEFAULT_PAGE = 1;
-export const DEFAULT_LIMIT = 10;
-export const MAX_LIMIT = 100;
-export const DEFAULT_SORT_ORDER = 'DESC' as const;
+export const PAGINATION_DEFAULTS = {
+  PAGE: 1,
+  LIMIT: 10,
+  MAX_LIMIT: 100,
+  SORT_ORDER: 'DESC',
+} as const;

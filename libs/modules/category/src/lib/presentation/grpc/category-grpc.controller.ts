@@ -21,7 +21,17 @@ export class CategoryGrpcController {
   @GrpcMethod('CategoryService', 'ListCategories')
   async listCategories(data: { page: number; limit: number }) {
     // For now, we'll return an empty list since we don't have a list query handler yet
-    return { categories: [], total: 0, page: data.page, limit: data.limit };
+    return {
+      categories: [],
+      meta: {
+        total: 0,
+        page: data.page,
+        limit: data.limit,
+        totalPages: 0,
+        hasNext: false,
+        hasPrev: false,
+      },
+    };
   }
 
   @GrpcMethod('CategoryService', 'CreateCategory')

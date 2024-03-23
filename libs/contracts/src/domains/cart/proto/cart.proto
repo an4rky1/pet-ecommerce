@@ -3,7 +3,7 @@ syntax = "proto3";
 package cart;
 
 service CartService {
-  rpc GetCartByUserId (GetCartByUserIdRequest) returns (CartResponse);
+  rpc GetCartByUserId (GetCartByUserIdRequest) returns (GetCartByUserIdResponse);
   rpc AddItemToCart (AddItemToCartRequest) returns (AddItemToCartResponse);
   rpc RemoveItemFromCart (RemoveItemFromCartRequest) returns (RemoveItemFromCartResponse);
   rpc UpdateItemQuantity (UpdateItemQuantityRequest) returns (UpdateItemQuantityResponse);

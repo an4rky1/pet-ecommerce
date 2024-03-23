@@ -48,6 +48,16 @@ notification:
 web:
 	cd apps/web && pnpm dev
 
+## Code Generation
+generate:
+	pnpm generate
+
+generate-proto:
+	pnpm generate:proto
+
+generate-graphql:
+	pnpm generate:graphql
+
 ## Dev Tools
 db-auth-shell:
 	docker exec -it saas-pg-user psql -U postgres -d auth_db
