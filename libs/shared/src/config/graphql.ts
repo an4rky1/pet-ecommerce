@@ -1,6 +1,5 @@
 import { getEnvValue } from './env.js';
 import { PORT } from './ports.js';
-import { NODE_ENV } from './env.js';
 
 export const GRAPHQL_PATH = getEnvValue('GRAPHQL_PATH', '/graphql');
 

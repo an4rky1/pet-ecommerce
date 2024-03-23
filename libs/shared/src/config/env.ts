@@ -1,5 +1,7 @@
 export function getEnvValue(key: string, fallback: string): string {
-  return process.env[key] !== undefined ? process.env[key]! : fallback;
+  return process.env[key] !== undefined
+    ? (process.env[key] as string)
+    : fallback;
 }
 
 export function getEnvNum(key: string, fallback: number): number {

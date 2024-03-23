@@ -10,14 +10,23 @@ import {
 } from '@org/core';
 import { GatewayModule } from '@org/gateway';
 import { gatewayEnvSchema } from '../env.schema';
-import { ENV, GRPC } from '@org/shared';
+import { GRPC, getEnvValue, getEnvArray, getEnvNum } from '@org/shared';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ envFilePath: '../../.env', schema: gatewayEnvSchema }),
+    ConfigModule.forRoot({
+      envFilePath: '../../.env',
+      schema: gatewayEnvSchema,
+    }),
     GraphQLGatewayModule.forRoot(),
     HttpModule.forRoot({ timeout: 5000, retries: 3 }),
-    HealthModule.forRoot({ enableDisk: true, enableMemory: true, enableRedis: true, enableKafka: true, memoryThresholdMB: 200 }),
+    HealthModule.forRoot({
+      enableDisk: true,
+      enableMemory: true,
+      enableRedis: true,
+      enableKafka: true,
+      memoryThresholdMB: 200,
+    }),
     GrpcModule.forClient({
       name: 'AUTH_SERVICE',
       package: GRPC.AUTH_PACKAGE,
@@ -30,11 +39,15 @@ import { ENV, GRPC } from '@org/shared';
       protoPath: GRPC.USER_PROTO,
       url: GRPC.USER_URL,
     }),
-    RedisModule.forRoot({ url: ENV.REDIS_URL, ttl: ENV.REDIS_TTL, keyPrefix: 'gateway:' }),
+    RedisModule.forRoot({
+      url: getEnvValue('REDIS_URL', 'redis://localhost:6379'),
+      ttl: getEnvNum('REDIS_TTL', 3600),
+      keyPrefix: 'gateway:',
+    }),
     KafkaModule.forRoot({
-      brokers: ENV.KAFKA_BROKERS,
+      brokers: getEnvArray('KAFKA_BROKERS', ['localhost:9092']),
       clientId: 'api-gateway',
-      groupId: ENV.KAFKA_GROUP_ID,
+      groupId: 'api-gateway-group',
     }),
     GatewayModule,
   ],

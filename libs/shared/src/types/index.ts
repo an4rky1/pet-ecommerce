@@ -80,9 +80,9 @@ export function failure<E = string>(error: E, code?: string): Result<never, E> {
 
 export class AppError extends Error {
   constructor(
-    public message: string,
+    public override message: string,
     public code: string = ERROR_CODES.UNKNOWN,
-    public statusCode: number = 500,
+    public statusCode = 500,
   ) {
     super(message);
     this.name = 'AppError';
